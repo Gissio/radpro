@@ -21,17 +21,20 @@
 #include "../ui/history.h"
 #include "../ui/system.h"
 
-static uint8_t getHistoryLogValue(float value)
+uint8_t getHistoryLogValue(float value)
 {
     if (value < HISTORY_VALUE_MIN)
         return 0;
 
-    uint32_t logValue = (int32_t)(HISTORY_DECADE * log10f(value / HISTORY_VALUE_MIN));
+    uint32_t logValue = (int32_t)((HISTORY_DECADE * LOG10E) * logf(value / HISTORY_VALUE_MIN));
 
 #if defined(RADPRO_RAW_COUNTER)
     return MIN(logValue, HISTORY_NO_DATA - 1);
 #else
-    return MIN(logValue, UCHAR_MAX);
+    if (logValue > UCHAR_MAX)
+        logValue = UCHAR_MAX;
+
+    return logValue;
 #endif
 }
 
@@ -85,7 +88,12 @@ void updateRawHistory(const PulsePeriod *period)
     }
 }
 
-static void drawHistoryView(void)
+void advanceHistoryTab(void)
+{
+    // The H240 has only the session graph.
+}
+
+void drawHistoryView(void)
 {
     const Unit *unit = &pulseUnits[DOSE_UNITS_CPM].rate;
     drawTitleBar(getString(STRING_HISTORY));
@@ -115,7 +123,6 @@ typedef struct
 {
     uint32_t timeInterval;
 
-    uint32_t cumulativeTime;
     float cumulativePulseCount;
 
     uint8_t logValues[HISTORY_BIN_NUM];
@@ -193,7 +200,7 @@ void loadHistory(void)
     if (startDatalogRead())
     {
         Dose prevDose;
-        DatalogRecord record;
+        DatalogRecord record = {0};
 
         if (readDatalog(&record))
         {
@@ -203,8 +210,19 @@ void loadHistory(void)
             {
                 reloadWatchdog();
 
-                if (!record.sessionStart)
+                // Skip session starts and pulse count discontinuities
+                if (!record.sessionStart &&
+                    (record.dose.pulseCount >= prevDose.pulseCount))
                 {
+                    int32_t intervalTime = record.dose.time - prevDose.time;
+                    uint32_t intervalPulseCount = record.dose.pulseCount - prevDose.pulseCount;
+
+                    // The data log holds raw pulse counts: compensate dead
+                    // time from the record's average rate
+                    if (intervalTime > 0)
+                        intervalPulseCount = (uint32_t)(intervalPulseCount *
+                                                        getDeadTimeCompensationFactor((float)intervalPulseCount / intervalTime));
+
                     for (uint32_t historyIndex = 0; historyIndex < HISTORY_TAB_NUM; historyIndex++)
                     {
                         const History *history = &histories[historyIndex];
@@ -219,9 +237,6 @@ void loadHistory(void)
 
                         if (recordStart < recordEnd)
                         {
-                            int32_t intervalTime = record.dose.time - prevDose.time;
-                            uint32_t intervalPulseCount = record.dose.pulseCount - prevDose.pulseCount;
-
                             if ((record.dose.time > state->binStart) &&
                                 (record.dose.time <= state->binEnd))
                             {
@@ -291,28 +306,27 @@ void loadHistory(void)
 
 void updateHistory(void)
 {
+    // Each bin averages the instantaneous rate over all its seconds (also
+    // those with a wide confidence interval, such as right after a rate
+    // change: skipping them would delay drops and could leave bins empty)
+    float rate = getInstantaneousRate();
+
     for (uint32_t historyIndex = 0; historyIndex < HISTORY_TAB_NUM; historyIndex++)
     {
         const History *history = &histories[historyIndex];
         HistoryState *historyState = &historyStates[historyIndex];
 
-        if (isInstantaneousRateConfidenceGood() && (getInstantaneousRate() >= 0))
-        {
-            historyState->cumulativeTime++;
-            historyState->cumulativePulseCount += getInstantaneousRate();
-        }
+        historyState->cumulativePulseCount += rate;
 
         historyState->timeInterval++;
         if (historyState->timeInterval >= history->binInterval)
         {
-            float binRate = historyState->cumulativeTime ? historyState->cumulativePulseCount / historyState->cumulativeTime : 0;
+            float binRate = historyState->cumulativePulseCount / history->binInterval;
             for (uint32_t i = 0; i < HISTORY_BIN_NUM - 1; i++)
                 historyState->logValues[i] = historyState->logValues[i + 1];
             historyState->logValues[HISTORY_BIN_NUM - 1] = getHistoryLogValue(binRate);
 
             historyState->timeInterval = 0;
-
-            historyState->cumulativeTime = 0;
             historyState->cumulativePulseCount = 0;
         }
     }
@@ -320,14 +334,12 @@ void updateHistory(void)
 
 // History view
 
-static void advanceHistoryTab(void)
+void advanceHistoryTab(void)
 {
-    historyTab++;
-    if (historyTab >= HISTORY_TAB_NUM)
-        historyTab = HISTORY_TAB_10_MINUTES;
+    historyTab = getNextMeasurementTab(historyTab, HISTORY_TAB_NUM);
 }
 
-static void drawHistoryView(void)
+void drawHistoryView(void)
 {
     const HistoryState *historyState = &historyStates[historyTab];
     const Unit *rateUnit = &pulseUnits[settings.doseUnits].rate;
@@ -341,38 +353,4 @@ static void drawHistoryView(void)
                 getHistoryLogValue(rateAlerts[settings.rateWarning] / pulseUnits[DOSE_UNITS_SIEVERTS].rate.scale),
                 getHistoryLogValue(rateAlerts[settings.rateAlarm] / pulseUnits[DOSE_UNITS_SIEVERTS].rate.scale));
 }
-
 #endif
-
-void onHistoryViewEvent(ViewEvent event)
-{
-    if (onMeasurementViewEvent(event))
-        return;
-
-    switch (event)
-    {
-#if !defined(RADPRO_RAW_COUNTER)
-    case EVENT_KEY_BACK:
-        advanceHistoryTab();
-
-        requestViewUpdate();
-
-        break;
-#endif
-
-#if defined(VOICE)
-    case EVENT_KEY_PLAY:
-        playVoiceInstantaneousRate();
-
-        break;
-#endif
-
-    case EVENT_DRAW:
-        drawHistoryView();
-
-        break;
-
-    default:
-        break;
-    }
-}

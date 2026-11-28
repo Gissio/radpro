@@ -6,11 +6,11 @@ This manual provides technical reference for the **Rad Pro** custom firmware.
 
 ### Instantaneous Rate
 
-The **instantaneous radiation rate** is calculated by dividing the number of pulses, minus one, by the time interval between the first and last pulse within the averaging window.
+The **instantaneous radiation rate** is calculated by dividing the number of pulses in the averaging window by the window's length. The window always ends at the current second. With adaptive averaging, the window is the shortest that holds the target number of pulses, and the pulse count is then reduced by one, which keeps the estimate unbiased; if no window holds enough pulses, the longest available one is used. See [Instantaneous Rate Averaging](#instantaneous-rate-averaging).
 
 ### Average Rate
 
-Calculates the **average radiation rate** over a time window, using the same formula as the instantaneous rate.
+The **average radiation rate** is calculated by dividing the number of pulses by the time since the average started. When averaging until a confidence level is reached, the pulse count is reduced by one, which keeps the estimate unbiased.
 
 ### Cumulative Dose
 
@@ -18,7 +18,7 @@ The **cumulative dose** tracks the total number of pulses recorded during the me
 
 ### History
 
-At startup, the **history** is loaded from the data log and updates every second using the instantaneous rate.
+At startup, the **history** is loaded from the data log, with dead-time compensation applied from each record's average rate. It then updates every second: each history bin holds the instantaneous rate averaged over the bin.
 
 To clear the history, go to **Settings > Data log > Reset**.
 
@@ -98,15 +98,23 @@ To start logging:
 
 ## Instantaneous Rate Averaging
 
+<img src="img/menu-instantaneous.png" alt="Instantaneous rate averaging menu" width="320px"/>
+
 Choose from these averaging options to balance response speed and precision:
 
-* **Adaptive fast:** Averages the last 20 pulses, targeting a ±50% confidence interval. Ideal for general use. See response curves: [instantaneousaveraging-adaptivefast.ipynb](../tests/instantaneousaveraging-adaptivefast.ipynb)
-* **Adaptive precision:** Extends **Adaptive fast** with a minimum 5-second averaging time for greater precision at high radiation levels, but slower response. See response curves: [instantaneousaveraging-adaptiveprecision.ipynb](../tests/instantaneousaveraging-adaptiveprecision.ipynb)
-* **Fixed intervals (1 minute, 30 seconds and 10 seconds):** Uses a fixed averaging window. If zero or one pulse is detected during the averaging interval, the rate registers as zero.
+* **Adaptive fast:** Averages over the shortest time that holds 20 pulses, for a ±50% confidence interval. Ideal for general use.
+* **Adaptive precision:** Averages over the shortest time that holds 100 pulses, for a ±20% confidence interval. More precise, but slower to respond: at background levels it can average over up to about 17 minutes.
+* **1 minute:** Counts the pulses of the last minute.
+
+With adaptive averaging, Rad Pro also checks every second whether the recent pulses are statistically consistent with the rest of the averaging window. When the rate has clearly changed, averaging restarts from the change, so the reading follows large rises and drops within seconds.
+
+See [measurement-sim](../tests/measurement-sim/README.md) for simulated response times and precision.
 
 ## Instantaneous Rate Alerts
 
-Alerts trigger only when the confidence interval falls below 75% to reduce false alarms.
+Alerts trigger when the instantaneous rate reaches the alert threshold. To reduce false alarms, with adaptive averaging they trigger only when the confidence interval is narrower than ±75%, and with **1 minute** averaging only once a full minute has been measured after powering on or resetting the instantaneous rate. The same applies to the maximum rate.
+
+Once triggered, an alert stays active until the rate falls below the threshold by more than its confidence interval, that is, below threshold / (1 + confidence). For example, with a 1 µSv/h threshold, an alert ends below 0.67 µSv/h at ±50% confidence, and below 0.83 µSv/h at ±20%. An alarm returns to a warning the same way. This keeps an alert from restarting, and a dismissed alert from sounding again, while the rate hovers around the threshold.
 
 ## Dead-Time Compensation
 
@@ -120,11 +128,11 @@ $$n = \frac{m}{1 - m \tau}$$
 
 Where:
 
-* $m$: Uncompensated rate (counts per seconds).
+* $m$: Uncompensated rate (counts per second).
 * $\tau$: Dead time (seconds).
 * $n$: Compensated rate (counts per second).
   
-The compensation factor is capped at 10 to prevent overflow. Compensation applies to instantaneous rate, average rate, cumulative dose, and history but not to tube life pulse count or data logs.
+The compensation factor is capped at 10 to prevent overflow. Compensation applies to instantaneous rate, average rate, cumulative dose, and history but not to tube life pulse count or data logs. The instantaneous rate is compensated using its own reading; the average rate and cumulative dose are compensated second by second, using each second's pulse count. The history uses the compensated instantaneous rate, and when loaded from the data log, each record is compensated using its average rate.
 
 ## HV Profiles (If Supported)
 
@@ -264,6 +272,6 @@ Refer to the [communications protocol description](comm.md) for USB serial port 
 ## Further Resources
 
 * [Installation guides](../README.md#Installation) – For supported devices
-* [Rad Pro user's manual](user-manual.md) – Easy guide to using Rad Pro
+* [Rad Pro user's manual](users-manual.md) – Easy guide to using Rad Pro
 * [Ionizing radiation field guide](https://github.com/Gissio/ionizing-radiation-field-guide) – Learn about ionizing radiation
-* [Rad Pro developers's manual](developers-manual.md) – Technical details for developers
+* [Rad Pro developer's manual](developers-manual.md) – Technical details for developers

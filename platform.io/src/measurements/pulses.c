@@ -23,8 +23,10 @@
 #define PULSE_INDICATION_SENSITIVITY_MAX 600.0F
 #define PULSE_INDICATION_FACTOR_UNIT 0x10000
 #define PULSE_INDICATION_FACTOR_MASK (PULSE_INDICATION_FACTOR_UNIT - 1)
+#if defined(RADPRO_RAW_COUNTER)
 #define RAW_PULSE_SAMPLES 64
 #define RAW_PULSE_SAMPLE_MASK (RAW_PULSE_SAMPLES - 1)
+#endif
 
 static const Menu pulsesMenu;
 static const Menu pulsesIndicationMenu;
@@ -87,23 +89,21 @@ PulseUnits pulseUnits[] = {
      {STRING_EMPTY, 1}},
 };
 
-NOINLINE void buildPulseValueString(char *valueString, char *unitString, float value, uint32_t doseUnits, bool isDose)
+static const Unit *getPulseUnit(uint32_t doseUnits, bool isDose)
 {
     PulseUnits *units = &pulseUnits[doseUnits];
 
-    buildValueString(valueString, unitString, value, isDose ? &units->dose : &units->rate, doseUnitsMinMetricPrefix[doseUnits]);
+    return isDose ? &units->dose : &units->rate;
 }
 
 void drawPulseMeasurementValue(const char *title, float value, bool isDose, float confidence, MeasurementStyle style)
 {
-    char valueString[32];
-    char unitString[32];
-    strclr(valueString);
-    strclr(unitString);
-    buildPulseValueString(valueString, unitString, value, settings.doseUnits, isDose);
+    drawMeasurementValueWithUnit(title, value, getPulseUnit(settings.doseUnits, isDose), doseUnitsMinMetricPrefix[settings.doseUnits], confidence, style);
+}
 
-    drawTitleBar(title);
-    drawMeasurementValue(valueString, unitString, confidence, style);
+void drawPulseMeasurementInfo(const char *keyString, float value, uint32_t doseUnits, bool isDose, MeasurementStyle style)
+{
+    drawMeasurementInfoValue(keyString, value, getPulseUnit(doseUnits, isDose), doseUnitsMinMetricPrefix[doseUnits], style);
 }
 
 static struct
@@ -113,6 +113,12 @@ static struct
 
     Dose tubeDose;
 
+    uint32_t indicationFactor;
+    uint32_t indicationRemainder;
+
+    bool rateOverThreshold;
+
+    // onPulsesHeartbeat
 #if defined(RADPRO_RAW_COUNTER)
     volatile uint32_t rawSamples[RAW_PULSE_SAMPLES];
     volatile uint32_t sampledTime;
@@ -121,29 +127,22 @@ static struct
     uint32_t averageSkipSeconds;
     uint32_t rawWindowSeconds;
 #else
-    PulsePeriod currentPeriod;
-#endif
-
-    uint32_t indicationFactor;
-    uint32_t indicationRemainder;
-
-    bool rateOverThreshold;
-
-    // onPulsesHeartbeat
-#if !defined(RADPRO_RAW_COUNTER)
-    PulsePeriod previousPeriod;
-    uint32_t previousPeriodTick;
-#endif
+    uint32_t heartbeatPulseCount;
 
     // updatePulses
-#if !defined(RADPRO_RAW_COUNTER)
+    uint32_t previousHeartbeatPulseCount;
     uint32_t lossOfCountTimer;
-    float deadTimeCompensationRemainder;
 #endif
     bool previousTubeShorted;
     AlertLevel faultAlertLevel;
     bool faultAlertTriggered;
 
+#if !defined(RADPRO_RAW_COUNTER)
+    float deadTimeCompensationRemainder;
+#endif
+
+    // Selected menu
+    menu_size_t alertsMenuIndex;
 } pulses;
 
 void resetPulses(void)
@@ -152,11 +151,15 @@ void resetPulses(void)
 
     Dose tubeDose = pulses.tubeDose;
     memset(&pulses, 0, sizeof(pulses));
-    pulses.previousTubePulseCount = tubePulseCount;
+    uint32_t pulseCount = tubePulseCount;
+    pulses.previousTubePulseCount = pulseCount;
     pulses.tubeDose = tubeDose;
 #if defined(RADPRO_RAW_COUNTER)
     pulses.rawSamples[0] = tubeDose.pulseCount;
     pulses.reportedDose.pulseCount = tubeDose.pulseCount;
+#else
+    pulses.heartbeatPulseCount = pulseCount;
+    pulses.previousHeartbeatPulseCount = pulseCount;
 #endif
 
     updateDoseUnits();
@@ -168,7 +171,9 @@ void resetPulses(void)
 
     selectMenuItem(&pulsesMenu, 0);
     selectMenuItem(&pulsesIndicationMenu, 0);
-#if !defined(RADPRO_RAW_COUNTER)
+#if defined(RADPRO_RAW_COUNTER)
+    selectMenuItem(&doseUnitsMenu, settings.doseUnits - DOSE_UNITS_CPM);
+#else
     selectMenuItem(&pulsesThresholdMenu, settings.pulseThreshold);
 
     selectMenuItem(&rateWarningMenu, settings.rateWarning);
@@ -178,8 +183,6 @@ void resetPulses(void)
 
     selectMenuItem(&doseUnitsMenu, settings.doseUnits);
     selectMenuItem(&secondaryDoseUnitsMenu, settings.secondaryDoseUnits);
-#else
-    selectMenuItem(&doseUnitsMenu, settings.doseUnits - DOSE_UNITS_CPM);
 #endif
 }
 
@@ -203,32 +206,28 @@ void updateDoseUnits(void)
 #endif
 }
 
-#if !defined(RADPRO_RAW_COUNTER)
-void calculateRate(Rate *rate, PulsePeriod *period)
+void calculateRate(Rate *rate, uint32_t pulseCount, uint32_t time)
 {
-    uint32_t ticks = period->lastTick - period->firstTick;
-    uint32_t pulseCount = period->pulseCount;
-
-    if (pulseCount < 2)
+    float value = 0;
+    float confidence = 0;
+    if (pulseCount)
     {
-        rate->value = 0;
-        rate->confidence = 0;
-
-        return;
+        value = (float)pulseCount / time;
+        confidence = getConfidenceInterval(pulseCount);
     }
-
-    if (pulseCount > ticks)
-    {
-        // Improves precision with high radiation rates
-        pulseCount = addClamped(pulseCount, 1);
-        ticks = addClamped(ticks, 1);
-    }
-
-    rate->value = (float)(pulseCount - 1) * SYSTICK_FREQUENCY / ticks;
-    rate->confidence = getConfidenceInterval(pulseCount - 1);
+    rate->value = value;
+    rate->confidence = confidence;
 }
 
-#endif
+NOINLINE float getDeadTimeCompensationFactor(float rate)
+{
+    // Non-paralyzable model, capped at 10 (1 when compensation is off)
+    float denominator = 1.0F - rate * getTubeDeadTimeCompensation();
+    if (denominator < 0.1F)
+        denominator = 0.1F;
+
+    return 1.0F / denominator;
+}
 
 float getRateFactor(void)
 {
@@ -268,18 +267,10 @@ void onPulseTick(void)
 #if defined(RADPRO_RAW_COUNTER)
     if (!isMeasurementsEnabled())
         return;
-#endif
 
+#endif
     // Tube dose
     pulses.tubeDose.pulseCount += pulseCount;
-
-#if !defined(RADPRO_RAW_COUNTER)
-    // Current period
-    if (!pulses.currentPeriod.pulseCount)
-        pulses.currentPeriod.firstTick = currentTick;
-    pulses.currentPeriod.lastTick = currentTick;
-    pulses.currentPeriod.pulseCount += pulseCount;
-#endif
 
     // Pulse indication
     if (pulseCount && isMeasurementsEnabled())
@@ -311,10 +302,8 @@ void onPulsesHeartbeat(void)
     pulses.rawSamples[time & RAW_PULSE_SAMPLE_MASK] = pulses.tubeDose.pulseCount;
     pulses.sampledTime = time;
 #else
-    // Previous period
-    pulses.previousPeriod = pulses.currentPeriod;
-    pulses.previousPeriodTick = currentTick;
-    pulses.currentPeriod.pulseCount = 0;
+    // Pulse count snapshot (the main thread derives each second's count)
+    pulses.heartbeatPulseCount = pulses.previousTubePulseCount;
 #endif
 }
 
@@ -375,7 +364,7 @@ static void updateRawInstantaneousRate(Dose latest, PulsePeriod period)
         period.seconds = seconds;
         period.pulseCount = latest.pulseCount - previousCount;
     }
-    updateInstantaneousRate(0, &period);
+    updateInstantaneousRate(&period);
 }
 #endif
 
@@ -396,14 +385,18 @@ void updatePulses(void)
     };
     if (!period.seconds)
         return;
+    uint32_t pulseCount = period.pulseCount;
 #else
-    PulsePeriod period = pulses.previousPeriod;
+    // Pulses in the last second (a missed heartbeat adds its pulses here)
+    uint32_t heartbeatPulseCount = pulses.heartbeatPulseCount;
+    uint32_t pulseCount = heartbeatPulseCount - pulses.previousHeartbeatPulseCount;
+    pulses.previousHeartbeatPulseCount = heartbeatPulseCount;
 #endif
 
     // Fault alert
     AlertLevel faultAlertLevel = ALERTLEVEL_NONE;
 #if !defined(RADPRO_RAW_COUNTER)
-    if (period.pulseCount)
+    if (pulseCount)
         pulses.lossOfCountTimer = 0;
     else
         pulses.lossOfCountTimer++;
@@ -411,7 +404,7 @@ void updatePulses(void)
         faultAlertLevel = ALERTLEVEL_ALARM;
 #endif
 
-    bool tubeShorted = (!period.pulseCount && readTubeDet());
+    bool tubeShorted = (!pulseCount && readTubeDet());
     if (pulses.previousTubeShorted && tubeShorted)
         faultAlertLevel = ALERTLEVEL_ALARM;
     pulses.previousTubeShorted = tubeShorted;
@@ -428,21 +421,25 @@ void updatePulses(void)
     pulses.reportedDose = sample;
     updateCumulativeDose(&period);
 #else
-    updateInstantaneousRate(pulses.previousPeriodTick, &period);
+    updateInstantaneousRate(pulseCount);
 
-    // Compensate period
-    if (settings.tubeDeadTimeCompensation)
-    {
-        pulses.deadTimeCompensationRemainder += getDeadTimeCompensationFactor() * period.pulseCount;
-        period.pulseCount = (uint32_t)pulses.deadTimeCompensationRemainder;
-        pulses.deadTimeCompensationRemainder -= period.pulseCount;
-    }
+    // Dead-time compensation from this second's own pulse count (exact in
+    // every averaging mode; see tests/measurement-sim). When compensation is
+    // off, the factor is exactly 1 and the count passes through unchanged.
+    pulses.deadTimeCompensationRemainder += getDeadTimeCompensationFactor(pulseCount) * pulseCount;
+    pulseCount = (uint32_t)pulses.deadTimeCompensationRemainder;
+    pulses.deadTimeCompensationRemainder -= pulseCount;
 
-
-    updateAverageRate(&period);
-    updateCumulativeDose(&period);
+    // Average rate, cumulative dose, history
+    updateAverageRate(pulseCount);
+    updateCumulativeDose(pulseCount);
     updateHistory();
 #endif
+}
+
+Dose *getTubeDose(void)
+{
+    return &pulses.tubeDose;
 }
 
 void setTubeTime(uint32_t value)
@@ -631,7 +628,6 @@ static const Menu pulsesThresholdMenu = {
     onPulsesThresholdMenuSelect,
     showPulsesMenu,
 };
-
 #endif
 
 // Pulses menu
@@ -673,34 +669,22 @@ void showPulsesMenu(void)
 
 // Alerts
 
-static const char *buildAlertMenuOption(menu_size_t index, const float *alerts, const Unit *unit, float scale)
+static const char *buildPulseAlertMenuOption(menu_size_t index, const float *alerts, bool isDose)
 {
-    if (index == 0)
-        return getString(STRING_OFF);
+    // Alerts are stored in Sv/h and Sv
+    float value = alerts[index] / getPulseUnit(DOSE_UNITS_SIEVERTS, isDose)->scale;
 
-    char unitString[32];
-    float value = alerts[index] / scale;
-
-    strclr(menuOption);
-    strcpy(unitString, " ");
-    buildValueString(menuOption, unitString, value, unit, doseUnitsMinMetricPrefix[settings.doseUnits]);
-    strcat(menuOption, unitString);
-
-    return menuOption;
+    return buildAlertMenuOption(index, value, getPulseUnit(settings.doseUnits, isDose), doseUnitsMinMetricPrefix[settings.doseUnits]);
 }
-
-// Rate alerts
 
 static const char *buildRateAlertMenuOption(menu_size_t index)
 {
-    return buildAlertMenuOption(index, rateAlerts, &pulseUnits[settings.doseUnits].rate, pulseUnits[DOSE_UNITS_SIEVERTS].rate.scale);
+    return buildPulseAlertMenuOption(index, rateAlerts, false);
 }
-
-// Dose alerts
 
 static const char *buildDoseAlertMenuOption(menu_size_t index)
 {
-    return buildAlertMenuOption(index, doseAlerts, &pulseUnits[settings.doseUnits].dose, pulseUnits[DOSE_UNITS_SIEVERTS].dose.scale);
+    return buildPulseAlertMenuOption(index, doseAlerts, true);
 }
 
 // Rate warning menu

@@ -43,14 +43,8 @@ bool eraseFlash(uint32_t address)
     return true;
 }
 
-uint32_t getTubeTime(void) { return tubeDose.time; }
-uint32_t getTubePulseCount(void) { return tubeDose.pulseCount; }
-void setTubeTime(uint32_t value) { tubeDose.time = value; }
-void setTubePulseCount(uint32_t value) { tubeDose.pulseCount = value; }
-uint32_t getCumulativeDoseTime(void) { return cumulativeDose.time; }
-uint32_t getCumulativeDosePulseCount(void) { return cumulativeDose.pulseCount; }
-void setCumulativeDoseTime(uint32_t value) { cumulativeDose.time = value; }
-void setCumulativeDosePulseCount(uint32_t value) { cumulativeDose.pulseCount = value; }
+Dose *getTubeDose(void) { return &tubeDose; }
+Dose *getCumulativeDose(void) { return &cumulativeDose; }
 
 int main(void)
 {
@@ -74,5 +68,14 @@ int main(void)
     saveSettings();
     initSettings();
     assert(settings.doseUnits == DOSE_UNITS_CPS && tubeDose.pulseCount == 333);
+
+    // The legacy page ID must not expose records through the new layout.
+    const uint8_t legacyId[] = SETTINGS_VERSION;
+    memcpy(page.bytes + STATES_PAGE_ID_OFFSET, legacyId, sizeof(legacyId));
+    settings.doseUnits = DOSE_UNITS_CPM;
+    tubeDose.pulseCount = 0;
+    initSettings();
+    assert(settings.doseUnits == DOSE_UNITS_CPS && tubeDose.pulseCount == 0);
+    assert(stateOffset == STATES_PAGE_LASTSTATE_OFFSET);
     return 0;
 }

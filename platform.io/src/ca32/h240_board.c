@@ -97,15 +97,14 @@ void initKeyboardHardware(void)
         ca32GpioInput(CA32_GPIO_B, keyboardPins[i], CA32_GPIO_PULL_UP);
 }
 
-void onKeyboardTick(void)
+uint32_t readKeyboardKeys(void)
 {
+    uint32_t keys = 0;
     for (unsigned i = 0; i < KEY_NUM; i++)
-        keyboardKeyDown[i] = (keyboardKeyDown[i] << 1) |
-                             !ca32GpioRead(CA32_GPIO_B, keyboardPins[i]);
-}
+        if (!ca32GpioRead(CA32_GPIO_B, keyboardPins[i]))
+            keys |= 1U << i;
 
-void updateKeyboardState(void)
-{
+    return keys;
 }
 
 void initPower(bool wasWatchdogReset)

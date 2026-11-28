@@ -16,17 +16,23 @@
 
 void drawPowerOff(bool displayBatteryIcon)
 {
-    const mr_rectangle_t screen = {0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT};
+    char buffer[16];
+
     setFillColor(COLOR_CONTAINER_BACKGROUND);
+#if defined(H240)
     if (!displayBatteryIcon)
     {
-        drawRectangle(&screen);
+        drawRectangle(&(mr_rectangle_t){0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT});
         return;
     }
-
-    char buffer[16];
+#endif
+    // Always sets the font: the renderer reads its metrics even for an
+    // empty string
     setupBatteryIcon(buffer);
-    drawCenteredText(buffer, &screen,
+    if (!displayBatteryIcon)
+        strclr(buffer);
+    drawCenteredText(buffer,
+                     &(mr_rectangle_t){0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT},
                      &(mr_point_t){(DISPLAY_WIDTH / 2), ((DISPLAY_HEIGHT - FONT_SYMBOLS_LINE_HEIGHT) / 2)});
 }
 
@@ -53,14 +59,16 @@ void drawTitleBar(const char *title)
     getDeviceDateTime(&dateTime);
     if (dateTime.year >= RTC_YEAR_MIN)
     {
-        strclr(buffer);
-        if (settings.rtcTimeFormat == RTC_TIMEFORMAT_24_HOUR)
-            strcatUInt32(buffer, dateTime.hour, 2);
-        else
+        uint32_t hour = dateTime.hour;
+        uint32_t hourDigits = 2;
+        if (settings.rtcTimeFormat == RTC_TIMEFORMAT_12_HOUR)
         {
-            uint32_t hour = dateTime.hour % 12;
-            strcatUInt32(buffer, (hour == 0) ? 12 : hour, 1);
+            hour = (hour + 11) % 12 + 1; // 0 -> 12, 13 -> 1
+            hourDigits = 1;
         }
+
+        strclr(buffer);
+        strcatUInt32(buffer, hour, hourDigits);
         strcatChar(buffer, ':');
         strcatUInt32(buffer, dateTime.minute, 2);
 
@@ -108,7 +116,7 @@ void drawTitleBar(const char *title)
     // Shadow
 #if TITLEBAR_SHADOW_HEIGHT > 0
     setFillColor(COLOR_CONTAINER_GLOBAL_SHADOW);
-    drawRectangle(&(mr_rectangle_t){TITLEBAR_LEFT, TITLEBAR_BOTTOM - TITLEBAR_SHADOW_HEIGHT, TITLEBAR_WIDTH, 1});
+    drawRectangle(&(mr_rectangle_t){TITLEBAR_LEFT, TITLEBAR_BOTTOM - TITLEBAR_SHADOW_HEIGHT, TITLEBAR_WIDTH, TITLEBAR_SHADOW_HEIGHT});
 #endif
 
     // Set background

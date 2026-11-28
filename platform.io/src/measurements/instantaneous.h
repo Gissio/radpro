@@ -21,19 +21,22 @@ extern const Menu instantaneousMenu;
 
 void resetInstantaneousRate(void);
 
-void updateInstantaneousRate(uint32_t periodTick, PulsePeriod *period);
+#if defined(RADPRO_RAW_COUNTER)
+void updateInstantaneousRate(const PulsePeriod *period);
+uint32_t getRawInstantaneousWindow(void);
+#else
+void updateInstantaneousRate(uint32_t pulseCount);
+#endif
 
-float getDeadTimeCompensationFactor(void);
 
 float getInstantaneousRate(void);
-#if defined(RADPRO_RAW_COUNTER)
-uint32_t getRawInstantaneousWindow(void);
-#endif
 
 bool isInstantaneousRateConfidenceGood(void);
 
 AlertLevel getInstantaneousRateAlertLevel(void);
 
-void onInstantaneousRateViewEvent(ViewEvent event);
+void clearInstantaneousRate(void);
+void advanceInstantaneousRateTab(void);
+void drawInstantaneousRateView(void);
 
 #endif

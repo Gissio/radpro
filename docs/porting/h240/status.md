@@ -48,6 +48,8 @@ The packaged build keeps settings in RAM. `H240_STANDBY_FLASH_WRITE`
 enables an experimental settings backend that can program the dedicated
 state page only after the image checksum passes and measurement stops.
 Power loss while recycling that single page can lose the last saved state.
+The integrated build uses a new page identifier for this experimental
+format. It starts from defaults when it encounters older H240 settings.
 The journal partition is reserved. To enable continuous logging, an
 instrumented board test must show that the detector counts known pulses
 while flash programming and page erase are in progress. The current
@@ -89,8 +91,8 @@ PlatformIO Core 6.2.0 and ST STM32 20.0.0.
 isolated pulses, CPS/CPM formatting, timed acquisitions, graph rendering
 and display-fault guards. It also exercises the center-button timer,
 the USB and battery transitions, and mock registers for STOP and wake.
-The STOP build passed a full 128 KiB SWD update readback and booted into
-measurement on the tested board. Posting the normal power-key event via
+The pre-integration STOP build passed a full 128 KiB SWD update readback
+and booted into measurement on the tested board. Posting the normal power-key event via
 SWD stopped measurement, drove PA15 low and gated TIM14. The debug port
 then stopped serving memory requests while USB was reported connected.
 The firmware's USB detection state was unavailable at that point.

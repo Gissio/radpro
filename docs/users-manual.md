@@ -72,6 +72,7 @@ The **visual bar** on the instantaneous rate screen represents radiation levels 
 
 * Each step corresponds to a **10× increase**
 * Designed to make both low and high levels readable
+* On color displays, the zones above the rate warning and rate alarm levels are shaded (except in the night theme)
 
 This allows you to quickly recognize significant changes without focusing on exact values.
 
@@ -132,7 +133,7 @@ Alerts may use:
 
 * Alerts remain active until acknowledged
 * Acknowledging does **not** clear the condition
-* Visual indicators remain active while thresholds are exceeded
+* Visual indicators remain active while thresholds are exceeded; rate alerts end once the rate is clearly below the threshold
 
 ## 4. Data Logging
 

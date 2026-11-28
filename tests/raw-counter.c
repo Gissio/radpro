@@ -189,7 +189,7 @@ void updateView(void)
     sampleSecond(2);
     updateEvents();
     assert(getCumulativeDosePulseCount() == 6);
-    assert(getCumulativeDoseTime() == 2);
+    assert(getCumulativeDose()->time == 2);
     assert(getInstantaneousRate() == 2.0F);
     assert(getAverageRate() == 3.0F);
 
@@ -227,17 +227,17 @@ void updateView(void)
         assert(getInstantaneousRate() == (float)count);
     }
     assert(getCumulativeDosePulseCount() == 12);
-    assert(getCumulativeDoseTime() == 63);
+    assert(getCumulativeDose()->time == 63);
 
     char rateValue[32] = "";
     char rateUnit[32] = "";
-    buildPulseValueString(rateValue, rateUnit, getAverageRate(), DOSE_UNITS_CPS, false);
+    buildValueString(rateValue, rateUnit, getAverageRate(), &pulseUnits[DOSE_UNITS_CPS].rate, 0);
     assert(strcmp(rateValue, "0.190") == 0);
     assert(strcmp(rateUnit, STRING_CPS) == 0);
     assertRenderedValue(rateValue);
     rateValue[0] = '\0';
     rateUnit[0] = '\0';
-    buildPulseValueString(rateValue, rateUnit, getAverageRate(), DOSE_UNITS_CPM, false);
+    buildValueString(rateValue, rateUnit, getAverageRate(), &pulseUnits[DOSE_UNITS_CPM].rate, 0);
     assert(strcmp(rateValue, "11.43") == 0);
     assert(strcmp(rateUnit, STRING_CPM) == 0);
     assertRenderedValue(rateValue);
@@ -487,7 +487,6 @@ void initTube(void) {}
 void initRTC(void) {}
 void resetRTC(void) {}
 void initKeyboardHardware(void) {}
-void updateKeyboardState(void) {}
 void initDisplay(void) {}
 bool h240DisplayHealthy(void) { return panelHealthy; }
 void initView(void) {}
@@ -507,9 +506,9 @@ void h240SleepOnBattery(void)
     ++batteryStops;
 }
 float readBatteryVoltage(void) { return 3.8F; }
-void onKeyboardTick(void)
+uint32_t readKeyboardKeys(void)
 {
-    keyboardKeyDown[KEY_OK] = (keyboardKeyDown[KEY_OK] << 1) | centerDown;
+    return centerDown ? 1U << KEY_OK : 0;
 }
 bool isLockModeEnabled(void) { return false; }
 void setBacklight(bool value) { (void)value; }
@@ -534,6 +533,8 @@ void selectMenuItem(const Menu *menu, menu_size_t index)
 
 void __wrap_drawSplash(const char *message) { (void)message; }
 void __wrap_drawTitleBar(const char *title) { (void)title; }
+const uint8_t font_small[] = {0};
+void setFont(const uint8_t *font) { assert(font == font_small); }
 void setFillColor(ColorIndex color) { (void)color; }
 void drawRectangle(const mr_rectangle_t *rectangle)
 {
@@ -592,6 +593,11 @@ void drawImage(const mr_rectangle_t *rectangle, const mr_color_t *pixels)
 }
 
 mr_color_t getFillColor(ColorIndex color) { return color + 1; }
+void fillImageBuffer(mr_color_t *imageBuffer, int32_t start, int32_t end, ColorIndex colorIndex)
+{
+    for (int32_t i = start; i < end; i++)
+        imageBuffer[i] = getFillColor(colorIndex);
+}
 void setStrokeColor(ColorIndex color) { (void)color; }
 void drawText(const char *text, const mr_rectangle_t *rectangle, const mr_point_t *offset)
 {
