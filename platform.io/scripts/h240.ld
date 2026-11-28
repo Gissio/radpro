@@ -4,7 +4,7 @@ ENTRY(Reset_Handler)
 
 MEMORY
 {
-    FLASH (rx) : ORIGIN = 0x08000000, LENGTH = 40K
+    FLASH (rx) : ORIGIN = 0x08000000, LENGTH = 96K
     RAM (rwx) : ORIGIN = 0x20000000, LENGTH = 8K
 }
 
@@ -33,6 +33,7 @@ SECTIONS
     {
         . = ALIGN(4);
         __data_start = .;
+        *(.ramfunc .ramfunc.*)
         *(.data .data.*)
         . = ALIGN(4);
         __data_end = .;

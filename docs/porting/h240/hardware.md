@@ -21,6 +21,12 @@ positions run toward the GC-01 USB connector, with ground nearest it.
 | Backlight | PC12, TIM1 channel 2 | Live brightness and timeout behavior. |
 | Detector | PA10, active low, TIM3 | Factory input configuration and observed raw counts on Rad Pro. |
 | Converter drive | PA15 AF6, TIM14 channel 3 | Factory GPIO and timer readback. |
+| Pulse LED | PA11, active high | Factory indication routine at `0x08004258`. |
+| Vibrator | PB6, active high | Factory indication routine at `0x08005bd0`. |
+| Buzzer | PC13 AF6, TIM1 channel 1 | Factory PWM call at `0x08005374`. Channels 1 and 2 share the backlight timer period. |
+
+The feedback pin assignments come from the factory image. Confirm the
+three outputs together with the backlight on the board.
 
 Factory USB charge mode and Rad Pro standby are the starting states for
 SWD programming. Verify PA15 is low and TIM14 is gated before halting

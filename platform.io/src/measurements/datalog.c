@@ -16,6 +16,10 @@ void stopDatalog(void)
 {
 }
 
+void writeDatalogTimeChange(void)
+{
+}
+
 #else
 #include "../measurements/history.h"
 #include "../peripherals/flash.h"

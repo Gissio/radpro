@@ -15,7 +15,13 @@ enum
 };
 
 void ca32GpioOutput(unsigned port, unsigned pin, bool initialHigh);
-void ca32GpioInput(unsigned port, unsigned pin, bool pullUp);
+typedef enum
+{
+    CA32_GPIO_PULL_DOWN = 1U << 6,
+    CA32_GPIO_PULL_UP = 1U << 7,
+} CA32GpioPull;
+
+void ca32GpioInput(unsigned port, unsigned pin, CA32GpioPull pull);
 void ca32GpioAlternate(unsigned port, unsigned pin, unsigned function);
 void ca32GpioAnalog(unsigned port, unsigned pin, unsigned function);
 void ca32GpioWrite(unsigned port, unsigned pin, bool high);

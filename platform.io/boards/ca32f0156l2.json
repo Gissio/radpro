@@ -8,7 +8,7 @@
     "url": "https://www.zhwssz.com/produst20/",
     "upload": {
         "maximum_ram_size": 8192,
-        "maximum_size": 40960,
+        "maximum_size": 98304,
         "protocol": "custom",
         "protocols": ["custom"]
     },

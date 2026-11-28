@@ -4,7 +4,7 @@ source [file join [file dirname [info script]] openocd-support.tcl]
 rename targets builtin_targets
 proc targets {name} {}
 proc dump_image {path address length} {
-    global scenario commits env
+    global scenario commits env h240_page_plan
     if {$address != 0x08000000 || $length != 0x20000} {error "Unexpected dump bounds"}
     set filename [file tail $path]
     if {$filename eq "before.bin" && $scenario eq "wrong_preimage"} {
@@ -13,7 +13,7 @@ proc dump_image {path address length} {
         close $fd
         return
     }
-    if {$filename eq "after.bin" && $commits != 10} {error "Premature flash dump"}
+    if {$filename eq "after.bin" && $commits != [llength $h240_page_plan]} {error "Premature flash dump"}
     file copy -force [file join $env(H240_FLASH_TRIAL_DIR) expected-$filename] $path
 }
 
@@ -153,22 +153,29 @@ set file [open [file join $directory expected-after.bin] w]
 puts $file after
 close $file
 set h240_page_challenge 0x12345678
-set mock_mailbox 0x20000630
-set h240_page_loader [lrepeat 396 0xa5]
-set h240_page_plan {}
-foreach page {0x8001000 0x8002000 0x8003000 0x8004000 0x8005000 0x8006000 0x8007000 0x8008000 0x8009000 0x8000000} {
-    lappend h240_page_plan [list $page [expr {$page + 1}] [expr {$page + 2}] [lrepeat 1024 [expr {$page}]]]
+set mock_mailbox 0x2000062c
+set h240_page_loader [lrepeat 395 0xa5]
+proc make_plan {pages} {
+    set plan {}
+    for {set index 1} {$index <= $pages} {incr index} {
+        set page [expr {0x08000000 + ($index % $pages) * 4096}]
+        lappend plan [list $page [expr {$page + 1}] [expr {$page + 2}] [lrepeat 1024 $page]]
+    }
+    return $plan
 }
 foreach {scenario profile expected_halts expected_commits expected_clock_length expected_error} {
-    success pll 1 10 0 {}
-    restore_hsi hsi 1 10 6 {}
-    recovery_partial hsi 1 10 6 {}
+    success pll 1 32 0 {}
+    update hsi 1 24 6 {}
+    update_rtc hsi 1 24 6 {}
+    restore_hsi hsi 1 32 6 {}
+    recovery_partial hsi 1 32 6 {}
     recovery_not_loader hsi 0 0 0 {Readback differs}
+    wrong_order pll 0 0 0 {Unexpected page plan}
     wrong_preimage hsi 0 0 0 differ
     enabled_converter pll 0 0 0 {TIM14 clock gated}
     rejected_prepare pll 1 0 0 mailbox
     busy pll 1 1 0 {status 0x8000000a}
-    transient_read pll 1 10 0 {}
+    transient_read pll 1 32 0 {}
     persistent_read pll 1 1 0 {Simulated SWD read failure}
     wrong_relock pll 1 1 0 {control 0x00001c00}
     bad_pll_analog pll 1 0 0 {64 MHz programming profile}
@@ -180,6 +187,10 @@ foreach {scenario profile expected_halts expected_commits expected_clock_length 
     pll_lock_timeout hsi 1 0 5 {PLL lock}
     pll_switch_timeout hsi 1 0 6 {PLL clock switch}
 } {
+    set h240_page_plan [make_plan [expr {$scenario in {update update_rtc} ? 24 : 32}]]
+    if {$scenario eq "wrong_order"} {
+        set h240_page_plan [linsert [lrange $h240_page_plan 0 30] 0 [lindex $h240_page_plan 31]]
+    }
     set is_halted 0
     set halts 0
     set commits 0
@@ -209,6 +220,7 @@ foreach {scenario profile expected_halts expected_commits expected_clock_length 
         bad_hsi_tim3 {dict set clock_registers 0x40000400 1}
         bad_hsi_spi {dict set clock_registers 0x40013008 0x82}
         bad_hsi_fci {set controller_status 2}
+        update_rtc {dict set clock_registers 0x4002101c 0x18000002}
     }
     set h240_page_recovery [expr {$scenario in {recovery_partial recovery_not_loader}}]
     set ram {}
@@ -219,7 +231,8 @@ foreach {scenario profile expected_halts expected_commits expected_clock_length 
         set controller_control 0x1800
     }
     set wait_control [format 0x%08x [expr {$controller_control | 0x100}]]
-    set sequence [list {0x4002101c 0x10000002} {0x40021450 0x00000006} [list 0x40020410 $wait_control] \
+    set program_apb1 [expr {$scenario eq "update_rtc" ? "0x18000002" : "0x10000002"}]
+    set sequence [list [list 0x4002101c $program_apb1] {0x40021450 0x00000006} [list 0x40020410 $wait_control] \
         {0x40021004 0x00180000} {0x40021000 0x01008083} {0x40021004 0x00180002}]
     set failed [catch {h240_page_trial} result]
     if {$halts != $expected_halts || $commits != $expected_commits ||

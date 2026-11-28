@@ -65,7 +65,7 @@
 typedef struct
 {
     uint8_t end;
-    ColorIndex colorIndex;
+    uint8_t colorIndex;
 } FillSpan;
 
 static const FillSpan fillSpansSpace[] = {
@@ -101,6 +101,10 @@ void drawHistory(float scale, const char *unitString, uint32_t timeTicksNum, con
     for (uint32_t i = 0; i < HISTORY_BIN_NUM; i++)
     {
         uint32_t value = logValues[i];
+#if defined(RADPRO_RAW_COUNTER)
+        if (value == HISTORY_NO_DATA)
+            continue;
+#endif
         if (value)
         {
             if (value < minValue)
@@ -175,6 +179,9 @@ void drawHistory(float scale, const char *unitString, uint32_t timeTicksNum, con
     uint32_t timeTickIndex = 0;
     int16_t nextTimeTick = 0;
     int16_t previousY = 0;
+#if defined(RADPRO_RAW_COUNTER)
+    bool previousGap = true;
+#endif
     FillSpan fillSpansContent[32];
     for (int16_t x = 0; x < HISTORY_IMAGEBUFFER_WIDTH; x++)
     {
@@ -187,10 +194,19 @@ void drawHistory(float scale, const char *unitString, uint32_t timeTicksNum, con
             // Value
             int16_t bin = x - HISTORY_FRAME_LEFT;
 
-            int16_t y = getHistoryY(logValues[bin], valueOffset, valueScale);
-
+            uint8_t value = logValues[bin];
+#if defined(RADPRO_RAW_COUNTER)
+            bool gap = value == HISTORY_NO_DATA;
+            int16_t y = gap ? 0 : getHistoryY(value, valueOffset, valueScale);
+            if (previousGap)
+                previousY = y;
+            previousGap = gap;
+#else
+            bool gap = false;
+            int16_t y = getHistoryY(value, valueOffset, valueScale);
             if (bin == 0)
                 previousY = y;
+#endif
             int16_t minY = (y < previousY) ? y : previousY;
             int16_t maxY = (y > previousY) ? y : previousY;
             if (minY > HISTORY_CONTENT_TOP)
@@ -199,17 +215,20 @@ void drawHistory(float scale, const char *unitString, uint32_t timeTicksNum, con
 
             // Fill spans
             uint32_t fillSpanIndex = 0;
+            if (!gap)
+            {
 #if defined(DISPLAY_MONOCHROME)
-            fillSpansContent[fillSpanIndex++] = (FillSpan){minY, COLOR_INSTRUMENT_ENHANCED_TERTIARY};
-            fillSpansContent[fillSpanIndex++] = (FillSpan){maxY, COLOR_INSTRUMENT_ENHANCED_SECONDARY};
+                fillSpansContent[fillSpanIndex++] = (FillSpan){minY, COLOR_INSTRUMENT_ENHANCED_TERTIARY};
+                fillSpansContent[fillSpanIndex++] = (FillSpan){maxY, COLOR_INSTRUMENT_ENHANCED_SECONDARY};
 #elif defined(DISPLAY_COLOR)
-            fillSpansContent[fillSpanIndex++] = (FillSpan){MIN(minY, warningY), COLOR_INSTRUMENT_ENHANCED_TERTIARY};
-            fillSpansContent[fillSpanIndex++] = (FillSpan){MIN(maxY, warningY), COLOR_INSTRUMENT_ENHANCED_SECONDARY};
-            fillSpansContent[fillSpanIndex++] = (FillSpan){MIN(minY, alarmY), COLOR_INSTRUMENT_ENHANCED_TERTIARY_WARNING};
-            fillSpansContent[fillSpanIndex++] = (FillSpan){MIN(maxY, alarmY), COLOR_INSTRUMENT_ENHANCED_SECONDARY_WARNING};
-            fillSpansContent[fillSpanIndex++] = (FillSpan){minY, COLOR_INSTRUMENT_ENHANCED_TERTIARY_ALARM};
-            fillSpansContent[fillSpanIndex++] = (FillSpan){maxY, COLOR_INSTRUMENT_ENHANCED_SECONDARY_ALARM};
+                fillSpansContent[fillSpanIndex++] = (FillSpan){MIN(minY, warningY), COLOR_INSTRUMENT_ENHANCED_TERTIARY};
+                fillSpansContent[fillSpanIndex++] = (FillSpan){MIN(maxY, warningY), COLOR_INSTRUMENT_ENHANCED_SECONDARY};
+                fillSpansContent[fillSpanIndex++] = (FillSpan){MIN(minY, alarmY), COLOR_INSTRUMENT_ENHANCED_TERTIARY_WARNING};
+                fillSpansContent[fillSpanIndex++] = (FillSpan){MIN(maxY, alarmY), COLOR_INSTRUMENT_ENHANCED_SECONDARY_WARNING};
+                fillSpansContent[fillSpanIndex++] = (FillSpan){minY, COLOR_INSTRUMENT_ENHANCED_TERTIARY_ALARM};
+                fillSpansContent[fillSpanIndex++] = (FillSpan){maxY, COLOR_INSTRUMENT_ENHANCED_SECONDARY_ALARM};
 #endif
+            }
 
             // Time ticks
             const FillSpan *fillSpansBackground;

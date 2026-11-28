@@ -9,6 +9,7 @@
 #include <mcu-renderer-st7789.h>
 #include <stddef.h>
 
+#include "../peripherals/buzzer.h"
 #include "../peripherals/display.h"
 #include "../system/events.h"
 #include "../system/settings.h"
@@ -39,14 +40,17 @@
 #define TIM1_CCER (*(volatile uint16_t *)0x40012c20)
 #define TIM1_PSC (*(volatile uint16_t *)0x40012c28)
 #define TIM1_ARR (*(volatile uint32_t *)0x40012c2c)
+#define TIM1_CCR1 (*(volatile uint32_t *)0x40012c34)
 #define TIM1_CCR2 (*(volatile uint32_t *)0x40012c38)
 #define TIM1_BDTR (*(volatile uint16_t *)0x40012c44)
 #define TIM1_CH2_PWM1_PRELOAD ((6U << 12) | (1U << 11))
+#define TIM1_CH1_PWM1 (6U << 4)
+#define TIM1_CH1_ENABLE 1U
 #define TIM1_CH2_ENABLE (1U << 4)
 #define TIM1_MAIN_OUTPUT_ENABLE (1U << 15)
 #define TIM1_GENERATE_UPDATE 1U
 #define TIM1_ENABLE 1U
-#define BACKLIGHT_PERIOD (CA32_CORE_CLOCK_HZ / 2700U)
+#define TIM1_PERIOD (CA32_CORE_CLOCK_HZ / 2700U)
 
 enum
 {
@@ -56,6 +60,7 @@ enum
     DISPLAY_RESET = 10,
     DISPLAY_DC = 11,
     DISPLAY_BACKLIGHT = 12,
+    BUZZER_OUTPUT = 13,
 };
 
 extern mr_t mr;
@@ -103,8 +108,8 @@ void initBacklight(void)
 
     RCC_APB2ENR |= RCC_TIM1_ENABLE;
     TIM1_PSC = 0;
-    TIM1_ARR = BACKLIGHT_PERIOD - 1;
-    TIM1_CCR2 = BACKLIGHT_PERIOD;
+    TIM1_ARR = TIM1_PERIOD - 1;
+    TIM1_CCR2 = TIM1_PERIOD;
     TIM1_CCMR1 = (TIM1_CCMR1 & 0x00ff) | TIM1_CH2_PWM1_PRELOAD;
     TIM1_CCER = (TIM1_CCER & ~0x00f0) | TIM1_CH2_ENABLE;
     TIM1_EGR = TIM1_GENERATE_UPDATE;
@@ -120,9 +125,26 @@ void setBacklight(bool value)
     static const uint8_t highPercent[DISPLAY_BRIGHTNESS_NUM] = {80, 60, 40, 15};
 
     TIM1_CCR2 = value && !spiFault
-                    ? BACKLIGHT_PERIOD * highPercent[settings.displayBrightness] / 100U
-                    : BACKLIGHT_PERIOD;
+                    ? TIM1_PERIOD * highPercent[settings.displayBrightness] / 100U
+                    : TIM1_PERIOD;
 }
+
+#if defined(BUZZER)
+void initBuzzer(void)
+{
+    // Factory 0x08005374 shares the 2.7 kHz backlight timer on channel 1.
+    ca32GpioOutput(CA32_GPIO_C, BUZZER_OUTPUT, false);
+    TIM1_CCR1 = 0;
+    TIM1_CCMR1 = (TIM1_CCMR1 & 0xff00U) | TIM1_CH1_PWM1;
+    TIM1_CCER = (TIM1_CCER & ~0xfU) | TIM1_CH1_ENABLE;
+    ca32GpioAlternate(CA32_GPIO_C, BUZZER_OUTPUT, 6);
+}
+
+void setBuzzer(bool value)
+{
+    TIM1_CCR1 = value ? TIM1_PERIOD / 2U : 0;
+}
+#endif
 
 static bool waitSpi(uint16_t mask, uint16_t expected)
 {
@@ -230,6 +252,32 @@ void initDisplay(void)
 bool h240DisplayHealthy(void)
 {
     return panelInitialized && !spiFault;
+}
+
+void h240SuspendDisplay(void)
+{
+    ca32GpioOutput(CA32_GPIO_C, DISPLAY_BACKLIGHT, true);
+    ca32GpioOutput(CA32_GPIO_C, BUZZER_OUTPUT, false);
+    if (h240DisplayHealthy())
+    {
+        sendPanelCommand(MR_ST7789_DISPOFF, NULL, 0);
+        sleep(10);
+        sendPanelCommand(MR_ST7789_SLPIN, NULL, 0);
+    }
+    displayEnabled = false;
+    TIM1_CR1 &= ~TIM1_ENABLE;
+    RCC_APB2ENR &= ~(RCC_TIM1_ENABLE | RCC_SPI1_ENABLE);
+}
+
+void h240ResumeDisplay(void)
+{
+    initBacklight();
+#if defined(BUZZER)
+    initBuzzer();
+#endif
+    // The factory restores SPI and resets the panel before redrawing it.
+    if (h240DisplayHealthy())
+        panelInitialized = h240InitDisplayPanel(CA32_CORE_CLOCK_HZ);
 }
 
 void setDisplayEnabled(bool value)

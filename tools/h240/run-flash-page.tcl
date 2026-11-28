@@ -32,7 +32,7 @@ proc h240_page_require_idle {{expected -1}} {
 proc h240_page_require_program_clock {} {
     set rcc_cr [h240_word 0x40021000]
     set rcc_cfgr [h240_word 0x40021004]
-    set apb1 [h240_word 0x4002101c]
+    set apb1 [expr {[h240_word 0x4002101c] & ~0x08000000}]
     set analog [h240_word 0x40021450]
     if {$rcc_cr != 0x03008083 || $rcc_cfgr != 0x0018000a ||
         ($apb1 != 0x10000002 && $apb1 != 0x10000012) || $analog != 6} {
@@ -54,17 +54,19 @@ proc h240_page_prepare_clock {control} {
     h240_require_core 1
     h240_page_require_idle $control
     if {!($control & 0x100)} {
+        set apb1 [h240_word 0x4002101c]
         if {[h240_word 0x40021000] != 0x00008083 || [h240_word 0x40021004] != 0 ||
-            [h240_word 0x4002101c] != 2 || [h240_word 0x40021450] != 0 ||
+            ($apb1 & ~0x18000000) != 2 || [h240_word 0x40021450] != 0 ||
             ([h240_word 0x40021014] & 1) || ([h240_word 0x40000400] & 1) ||
             ([h240_word 0x40013008] & 0x82) != 2} {
             error "Expected the 16 MHz standby profile with DMA gated, TIM3 stopped and SPI1 idle"
         }
         # The flash controller requires the factory analog and wait-state settings before programming.
         h240_require_core 1
-        h240_write_word 0x4002101c 0x10000002
+        set apb1 [expr {$apb1 | 0x10000000}]
+        h240_write_word 0x4002101c $apb1
         h240_write_word 0x40021450 6
-        if {[h240_word 0x4002101c] != 0x10000002 || [h240_word 0x40021450] != 6} {
+        if {[h240_word 0x4002101c] != $apb1 || [h240_word 0x40021450] != 6} {
             error "Factory analog timing did not take effect"
         }
         h240_require_core 1
@@ -149,13 +151,16 @@ proc h240_page_trial {} {
     global env h240_page_challenge h240_page_loader h240_page_plan h240_page_recovery
     set directory $env(H240_FLASH_TRIAL_DIR)
     set entry 0x20000000
-    set mailbox 0x20000630
-    set stack 0x20000860
+    set mailbox [expr {$entry + 4 * [llength $h240_page_loader]}]
+    set stack [expr {(($mailbox + 55) & ~7) + 512}]
     set staging 0x20001000
-    set pages {0x8001000 0x8002000 0x8003000 0x8004000 0x8005000 0x8006000 0x8007000 0x8008000 0x8009000 0x8000000}
-    if {[llength $h240_page_plan] != [llength $pages] ||
-        $entry + 4 * [llength $h240_page_loader] != $mailbox || $mailbox + 48 > $stack ||
-        $stack > $staging || $staging + 4096 > 0x20002000} {error "Unexpected transaction layout"}
+    set page_count [llength $h240_page_plan]
+    if {$page_count ni {24 32} || $stack > $staging} {error "Unexpected transaction layout"}
+    set pages {}
+    for {set index 1} {$index < $page_count} {incr index} {
+        lappend pages [expr {0x08000000 + 4096 * $index}]
+    }
+    lappend pages 0x08000000
     foreach item $h240_page_plan page $pages {
         if {[llength $item] != 4 || [lindex $item 0] != $page || [llength [lindex $item 3]] != 1024} {
             error "Unexpected page plan"
@@ -212,7 +217,7 @@ proc h240_page_trial {} {
         h240_page_require_idle $current_control
         h240_page_require_program_clock
         h240_require_core 0
-        echo [format {Committing page %u of 10 at 0x%08x} $sequence $page]
+        echo [format {Committing page %u of %u at 0x%08x} $sequence $page_count $page]
         h240_write_word [expr {$mailbox + 8}] [expr {$h240_page_challenge ^ $sequence ^ 0x731ef2c0}]
         sleep 250
         h240_page_check_mailbox [h240_page_wait $mailbox 6] $h240_page_challenge $sequence $page $old_crc $new_crc 6 $locked_control

@@ -227,6 +227,7 @@ int main(void)
     request = stage(2, APP_END - PAGE_SIZE);
     request.before_crc = 0xf154670au;
     flash_page_mailbox.expected_before_crc = request.before_crc;
+    assert(prepare(&request, 2, UINT32_C(1) << 31) == BAD_PAGE);
     assert(prepare(&request, 2, 1) == 0);
     assert(commit(&request) == 0 && mock.programs == 4 && mock.erases == 2 && mock.locks == 2);
     assert(pageCrc(APP_END - PAGE_SIZE) == request.input_crc);

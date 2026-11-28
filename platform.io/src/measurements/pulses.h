@@ -68,6 +68,9 @@ void buildPulseValueString(char *valueString, char *unitString, float value, uin
 void drawPulseMeasurementValue(const char *title, float value, bool isDose, float confidence, MeasurementStyle style);
 
 void resetPulses(void);
+#if defined(RADPRO_RAW_COUNTER)
+void resetRawAverageWindow(void);
+#endif
 
 void updateDoseUnits(void);
 #if !defined(RADPRO_RAW_COUNTER)

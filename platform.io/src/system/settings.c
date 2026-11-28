@@ -8,6 +8,7 @@
  */
 
 #include <limits.h>
+#include <stddef.h>
 #include <stdbool.h>
 #if defined(SIMULATOR)
 #include <time.h>
@@ -42,6 +43,7 @@ static const Settings defaultSettings = {
 
 #if defined(RADPRO_RAW_COUNTER)
     .doseUnits = DOSE_UNITS_CPS,
+    .instantaneousAveraging = INSTANTANEOUSAVERAGING_ADAPTIVEFAST,
 #else
     .rateWarning = RATE_1_USVH,
     .rateAlarm = RATE_10_USVH,
@@ -79,7 +81,7 @@ static const Settings defaultSettings = {
 
 // State
 
-#if !defined(RADPRO_RAW_COUNTER)
+#if !defined(RADPRO_RAW_COUNTER) || defined(H240_STANDBY_FLASH_WRITE)
 
 typedef
 #if defined(__GNUC__)
@@ -92,7 +94,15 @@ typedef
     Dose tube;
     Dose dose;
     Settings settings;
+#if defined(H240_STANDBY_FLASH_WRITE)
+    uint32_t commit;
+#endif
 } State;
+
+#if defined(H240_STANDBY_FLASH_WRITE)
+#define H240_STATE_COMMITTED 0U
+_Static_assert(offsetof(State, commit) % FLASH_WORD_SIZE == 0, "Settings commit must be word-aligned");
+#endif
 
 static uint32_t stateOffset;
 
@@ -110,10 +120,10 @@ static bool validateStatePage(void)
     return memcmp(page, statesPageId, STATES_PAGE_ID_SIZE) == 0;
 }
 
-static void eraseStatePage(void)
+static bool eraseStatePage(void)
 {
-    eraseFlash(STATES_BASE);
-    writeFlash(STATES_BASE + STATES_PAGE_ID_OFFSET, statesPageId, STATES_PAGE_ID_SIZE);
+    return eraseFlash(STATES_BASE) &&
+           writeFlash(STATES_BASE + STATES_PAGE_ID_OFFSET, statesPageId, STATES_PAGE_ID_SIZE);
 }
 
 static bool validateState(const State *state)
@@ -121,6 +131,11 @@ static bool validateState(const State *state)
     const Settings *s = &state->settings;
 
     return (!s->empty &&
+#if defined(H240_STANDBY_FLASH_WRITE)
+            (state->commit == H240_STATE_COMMITTED) &&
+            (s->doseUnits == DOSE_UNITS_CPS || s->doseUnits == DOSE_UNITS_CPM) &&
+            (s->secondaryDoseUnits == DOSE_UNITS_CPS || s->secondaryDoseUnits == DOSE_UNITS_CPM) &&
+#endif
             (s->source < SOURCE_NUM) &&
             (s->instantaneousAveraging < INSTANTANEOUSAVERAGING_NUM) &&
             (s->averaging < AVERAGING_NUM) &&
@@ -154,10 +169,22 @@ static const State *loadLatestState(void)
     {
         // Find last state
         const uint8_t *page = readFlash(STATES_BASE, STATES_SIZE);
+#if defined(H240_STANDBY_FLASH_WRITE)
+        stateOffset = 0;
+#endif
 
         for (uint32_t offset = 0; offset < STATES_PAGE_LASTSTATE_OFFSET; offset += sizeof(State))
         {
             const State *state = (const State *)(page + offset);
+#if defined(H240_STANDBY_FLASH_WRITE)
+            // A failed write can leave occupied bytes in an uncommitted slot.
+            for (size_t i = 0; i < sizeof(State); ++i)
+                if (page[offset + i] != UINT8_MAX)
+                {
+                    stateOffset = offset + sizeof(State);
+                    break;
+                }
+#endif
             if (validateState(state))
             {
                 lastState = state;
@@ -174,15 +201,25 @@ static void appendState(State *state)
 {
     if (stateOffset >= STATES_PAGE_LASTSTATE_OFFSET)
     {
-        eraseStatePage();
-
+        if (!eraseStatePage())
+            return;
         stateOffset = 0;
     }
 
-    if (writeFlash(STATES_BASE + stateOffset, (uint8_t *)state, sizeof(State)))
+    uint32_t address = STATES_BASE + stateOffset;
+    const uint8_t *bytes = (const uint8_t *)state;
+#if defined(H240_STANDBY_FLASH_WRITE)
+    // A partially programmed commit word must not validate a slot.
+    const size_t commit = offsetof(State, commit);
+    if (writeFlash(address, bytes, commit))
+        writeFlash(address + commit, bytes + commit, FLASH_WORD_SIZE);
+    stateOffset += sizeof(State);
+#else
+    if (writeFlash(address, bytes, sizeof(State)))
         stateOffset += sizeof(State);
     else
         stateOffset = STATES_PAGE_LASTSTATE_OFFSET;
+#endif
 }
 
 #endif
@@ -199,7 +236,7 @@ void initSettings(void)
     settings.rtcTimeZone = 12 + (unixTime - localTime) / 3600;
 #endif
 
-#if !defined(RADPRO_RAW_COUNTER)
+#if !defined(RADPRO_RAW_COUNTER) || defined(H240_STANDBY_FLASH_WRITE)
     // Load state
     const State *state = loadLatestState();
     if (state)
@@ -221,9 +258,9 @@ void resetSettings(void)
 
 void saveSettings(void)
 {
-#if !defined(RADPRO_RAW_COUNTER)
+#if !defined(RADPRO_RAW_COUNTER) || defined(H240_STANDBY_FLASH_WRITE)
     // Save state
-    State state;
+    State state = {0};
 
     state.dose.time = getCumulativeDoseTime();
     state.dose.pulseCount = getCumulativeDosePulseCount();
@@ -231,6 +268,9 @@ void saveSettings(void)
     state.tube.pulseCount = getTubePulseCount();
 
     state.settings = settings;
+#if defined(H240_STANDBY_FLASH_WRITE)
+    state.commit = H240_STATE_COMMITTED;
+#endif
 
     appendState(&state);
 #endif
@@ -243,9 +283,7 @@ static ViewOption settingsMenuOptions[] = {
 #if !defined(RADPRO_RAW_COUNTER)
     {STRING_ALERTS, showAlertsMenu},
 #endif
-#if !defined(RADPRO_RAW_COUNTER) || defined(EMFMETER)
     {STRING_MEASUREMENTS, showMeasurementsMenu},
-#endif
 #if !defined(RADPRO_RAW_COUNTER)
     {STRING_GEIGER_TUBE, showTubeMenu},
     {STRING_DATALOG, showDatalogMenu},
@@ -254,7 +292,7 @@ static ViewOption settingsMenuOptions[] = {
 #if defined(SOUND)
     {STRING_SOUND, showSoundMenu},
 #endif
-#if !defined(RADPRO_RAW_COUNTER)
+#if !defined(RADPRO_RAW_COUNTER) || defined(CA32)
     {STRING_DATE_AND_TIME, showRTCMenu},
 #endif
 #if defined(POWER_MENU)

@@ -62,6 +62,9 @@ void resetInstantaneousRate(void)
 {
 #if defined(RADPRO_RAW_COUNTER)
     instantaneousTab = INSTANTANEOUS_TAB_RATE;
+    selectMenuItem(&instantaneousMenu,
+                   settings.instantaneousAveraging >= INSTANTANEOUSAVERAGING_60_SECONDS
+                       ? settings.instantaneousAveraging - 1 : 0);
 #else
     instantaneousTab = INSTANTANEOUS_TAB_BAR;
     selectMenuItem(&instantaneousMenu, settings.instantaneousAveraging);
@@ -353,9 +356,30 @@ void onInstantaneousRateViewEvent(ViewEvent event)
 
 // Instantaneous menu
 
+#if defined(RADPRO_RAW_COUNTER)
+uint32_t getRawInstantaneousWindow(void)
+{
+    switch (settings.instantaneousAveraging)
+    {
+    case INSTANTANEOUSAVERAGING_60_SECONDS:
+        return 60;
+    case INSTANTANEOUSAVERAGING_30_SECONDS:
+        return 30;
+    case INSTANTANEOUSAVERAGING_10_SECONDS:
+        return 10;
+    default:
+        return 1;
+    }
+}
+#endif
+
 static cstring instantaneousMenuOptions[] = {
+#if defined(RADPRO_RAW_COUNTER)
+    STRING_1_SECOND,
+#else
     STRING_ADAPTIVE_FAST,
     STRING_ADAPTIVE_PRECISION,
+#endif
     STRING_1_MINUTE,
     STRING_30_SECONDS,
     STRING_10_SECONDS,
@@ -363,14 +387,22 @@ static cstring instantaneousMenuOptions[] = {
 
 static const char *onInstantaneousMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
 {
+#if defined(RADPRO_RAW_COUNTER)
+    *menuStyle = (index ? index + 1 : 0) == settings.instantaneousAveraging;
+#else
     *menuStyle = (index == settings.instantaneousAveraging);
+#endif
 
     return getString(instantaneousMenuOptions[index]);
 }
 
 static void onInstantaneousMenuSelect(menu_size_t index)
 {
+#if defined(RADPRO_RAW_COUNTER)
+    settings.instantaneousAveraging = index ? index + 1 : 0;
+#else
     settings.instantaneousAveraging = index;
+#endif
 }
 
 static MenuState instantaneousMenuState;

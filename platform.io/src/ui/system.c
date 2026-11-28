@@ -16,15 +16,17 @@
 
 void drawPowerOff(bool displayBatteryIcon)
 {
-    char buffer[16];
-
+    const mr_rectangle_t screen = {0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT};
     setFillColor(COLOR_CONTAINER_BACKGROUND);
-    if (displayBatteryIcon)
-        setupBatteryIcon(buffer);
-    else
-        strclr(buffer);
-    drawCenteredText(buffer,
-                     &(mr_rectangle_t){0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT},
+    if (!displayBatteryIcon)
+    {
+        drawRectangle(&screen);
+        return;
+    }
+
+    char buffer[16];
+    setupBatteryIcon(buffer);
+    drawCenteredText(buffer, &screen,
                      &(mr_point_t){(DISPLAY_WIDTH / 2), ((DISPLAY_HEIGHT - FONT_SYMBOLS_LINE_HEIGHT) / 2)});
 }
 

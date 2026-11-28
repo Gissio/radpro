@@ -11,7 +11,9 @@
 
 #include "../peripherals/adc.h"
 #include "../peripherals/keyboard.h"
+#include "../peripherals/led.h"
 #include "../peripherals/tube.h"
+#include "../peripherals/vibrator.h"
 #include "../system/power.h"
 
 #define REG16(address) (*(volatile uint16_t *)(uintptr_t)(address))
@@ -58,6 +60,8 @@ enum
 {
     PowerHoldPin = 0, // PB0, driven high by the factory startup
     ChargerStatusPin = 9, // PB9, active low
+    PulseLEDPin = 11, // PA11, factory indication at 0x08004258
+    VibratorPin = 6, // PB6, factory indication at 0x08005bd0
     TubeDetectorPin = 10, // PA10, active low
     TubeConverterPin = 15, // PA15, TIM14_CH3
     ADCBatteryChannel = 3, // PB5
@@ -90,7 +94,7 @@ static const uint8_t keyboardPins[KEY_NUM] = {
 void initKeyboardHardware(void)
 {
     for (unsigned i = 0; i < KEY_NUM; i++)
-        ca32GpioInput(CA32_GPIO_B, keyboardPins[i], true);
+        ca32GpioInput(CA32_GPIO_B, keyboardPins[i], CA32_GPIO_PULL_UP);
 }
 
 void onKeyboardTick(void)
@@ -108,15 +112,38 @@ void initPower(bool wasWatchdogReset)
 {
     (void)wasWatchdogReset;
     ca32GpioOutput(CA32_GPIO_B, PowerHoldPin, true);
-    ca32GpioInput(CA32_GPIO_B, ChargerStatusPin, true);
+    ca32GpioInput(CA32_GPIO_B, ChargerStatusPin, CA32_GPIO_PULL_UP);
 }
 
 void setPowerEnabled(bool enabled)
 {
-    // shortcut: leave PB0 high during standby until its power routing is verified.
-    if (enabled)
-        ca32GpioWrite(CA32_GPIO_B, PowerHoldPin, true);
+    // The factory keeps PB0 asserted in both charging standby and battery STOP.
+    (void)enabled;
 }
+
+#if defined(PULSE_LED)
+void initPulseLED(void)
+{
+    ca32GpioOutput(CA32_GPIO_A, PulseLEDPin, false);
+}
+
+void setPulseLED(bool value)
+{
+    ca32GpioWrite(CA32_GPIO_A, PulseLEDPin, value);
+}
+#endif
+
+#if defined(VIBRATOR)
+void initVibrator(void)
+{
+    ca32GpioOutput(CA32_GPIO_B, VibratorPin, false);
+}
+
+void setVibrator(bool value)
+{
+    ca32GpioWrite(CA32_GPIO_B, VibratorPin, value);
+}
+#endif
 
 void initADC(void)
 {
@@ -179,7 +206,7 @@ bool readTubeDet(void)
 void initTubeHardware(void)
 {
     ca32GpioOutput(CA32_GPIO_A, TubeConverterPin, false);
-    ca32GpioInput(CA32_GPIO_A, TubeDetectorPin, true);
+    ca32GpioInput(CA32_GPIO_A, TubeDetectorPin, CA32_GPIO_PULL_UP);
 
     RCC_APB1ENR |= RCC_TIM3_ENABLE;
     TIM_CR1(TIM3_BASE) = 0;

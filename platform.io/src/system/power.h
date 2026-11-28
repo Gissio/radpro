@@ -24,6 +24,9 @@ void initPower(bool value);
 void setPowerEnabled(bool value);
 bool isUSBPowered(void);
 bool isBatteryCharging(void);
+#if defined(H240)
+void h240SleepOnBattery(void);
+#endif
 
 bool wasResetByWatchdog(void);
 void clearResetFlags(void);

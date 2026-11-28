@@ -6,7 +6,7 @@ import struct
 import zlib
 
 
-APPLICATION_SIZE = 40 * 1024
+APPLICATION_SIZE = 96 * 1024
 
 
 def prepare_image(image):

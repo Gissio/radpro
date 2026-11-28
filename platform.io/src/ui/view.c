@@ -90,7 +90,7 @@ void updateView(void)
     else
     {
 #if defined(DISPLAY_COLOR)
-        bool isDisplayActive = isBacklightActive() || settings.pulseDisplayFlash;
+        bool isDisplayActive = isBacklightActive() || (settings.pulseDisplayFlash && isPoweredOn());
         if (!isDisplayActive)
         {
             view.drawUpdate = false;

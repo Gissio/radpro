@@ -15,7 +15,6 @@
 #define GPIO_CONFIG_MASK 0xffffU
 #define GPIO_INPUT_MODE 1U
 #define GPIO_OUTPUT_MODE 2U
-#define GPIO_PULL_UP (1U << 7)
 #define GPIO_SPEED (3U << 8)
 #define GPIO_ALT_OUTPUT (1U << 13)
 #define GPIO_PAD_ENABLE (1U << 14)
@@ -32,14 +31,14 @@ void ca32GpioOutput(unsigned port, unsigned pin, bool initialHigh)
     configurePin(port, pin, GPIO_OUTPUT_MODE);
 }
 
-void ca32GpioInput(unsigned port, unsigned pin, bool pullUp)
+void ca32GpioInput(unsigned port, unsigned pin, CA32GpioPull pull)
 {
-    configurePin(port, pin, GPIO_INPUT_MODE | (pullUp ? GPIO_PULL_UP : 0U));
+    configurePin(port, pin, GPIO_INPUT_MODE | pull);
 }
 
 void ca32GpioAlternate(unsigned port, unsigned pin, unsigned function)
 {
-    uint32_t config = function | GPIO_PULL_UP;
+    uint32_t config = function | CA32_GPIO_PULL_UP;
     if (port == CA32_GPIO_C && (pin == 6U || pin == 8U) && function == 5U)
         config |= GPIO_ALT_OUTPUT;
 
@@ -55,8 +54,12 @@ void ca32GpioWrite(unsigned port, unsigned pin, bool high)
 {
     volatile uint32_t *reg = (volatile uint32_t *)(GPIO_OUTPUT_BASE + port * 4U);
     uint32_t bit = 1U << pin;
+    uint32_t interruptMask;
+    // Pulse feedback can update the same port from SysTick.
+    __asm__ volatile("mrs %0, primask\n\tcpsid i" : "=r"(interruptMask) : : "memory");
     uint32_t value = *reg;
     *reg = high ? (value | bit) : (value & ~bit);
+    __asm__ volatile("msr primask, %0" : : "r"(interruptMask) : "memory");
 }
 
 bool ca32GpioRead(unsigned port, unsigned pin)

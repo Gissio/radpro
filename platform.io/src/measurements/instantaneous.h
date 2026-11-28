@@ -26,6 +26,9 @@ void updateInstantaneousRate(uint32_t periodTick, PulsePeriod *period);
 float getDeadTimeCompensationFactor(void);
 
 float getInstantaneousRate(void);
+#if defined(RADPRO_RAW_COUNTER)
+uint32_t getRawInstantaneousWindow(void);
+#endif
 
 bool isInstantaneousRateConfidenceGood(void);
 

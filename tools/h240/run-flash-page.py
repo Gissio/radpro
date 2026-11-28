@@ -13,10 +13,12 @@ import zlib
 
 HERE = Path(__file__).resolve().parent
 FACTORY_SHA = "604638ea4dbdd9553c7803e87cf8ce7bdbf1ad0a3afc52028293f7fca92ed46f"
-LOADER_SHA = "13857b233cf4718050c90bcba6142b6b48563d3e673628153e5db81be0312e53"
+LOADER_SHA = "ff5b7fc8cc5153b6d55d5dd765e846c3a480b1e27670683caf7b134891069d84"
 FLASH_BASE = 0x08000000
 PAGE_SIZE = 4096
-APP_SIZE = 10 * PAGE_SIZE
+FLASH_SIZE = 128 * 1024
+APP_SIZE = 96 * 1024
+LEGACY_APP_SIZE = 40 * 1024
 
 
 def checked_bytes(path, expected):
@@ -26,34 +28,66 @@ def checked_bytes(path, expected):
     return data
 
 
-def application_image(factory, image):
-    if len(factory) != 128 * 1024 or not 196 <= len(image) <= APP_SIZE or len(image) % 4:
-        raise ValueError("Unexpected factory or Rad Pro image size")
+def application_image(image, size=APP_SIZE):
+    if not 196 <= len(image) <= size or len(image) % 4:
+        raise ValueError("Unexpected Rad Pro image size")
     stack, reset = struct.unpack_from("<II", image)
     checksum, = struct.unpack_from("<I", image, len(image) - 4)
     if stack != 0x20002000 or not reset & 1 or not 0x080000c1 <= reset < FLASH_BASE + len(image) - 4:
         raise ValueError("Unexpected Rad Pro boot vectors")
     if checksum != zlib.crc32(image[:-4]):
         raise ValueError("Rad Pro image CRC mismatch")
-    return image.ljust(APP_SIZE, b"\xff") + factory[APP_SIZE:]
+    return image.ljust(size, b"\xff")
 
 
-def recovery_image(factory, snapshot):
-    if len(snapshot) != len(factory) or snapshot[APP_SIZE:] != factory[APP_SIZE:]:
-        raise ValueError("Recovery preimage must be exactly 128 KiB with the original factory suffix")
-    return snapshot
+def transaction_images(args, factory, image):
+    if len(factory) != FLASH_SIZE:
+        raise ValueError("Factory backup must be exactly 128 KiB")
+    app = application_image(image)
+    if args.from_image and args.action not in ("migrate", "update"):
+        raise ValueError("--from-image requires migrate or update")
+    if args.snapshot and args.action not in ("update", "restore"):
+        raise ValueError("--snapshot requires update or restore")
+    if args.recovery_preimage:
+        if args.action != "restore" or args.snapshot:
+            raise ValueError("--recovery-preimage requires restore and replaces --snapshot")
+        snapshot = args.recovery_preimage.read_bytes()
+        if len(snapshot) != FLASH_SIZE:
+            raise ValueError("Recovery preimage must be exactly 128 KiB")
+        return snapshot, factory
+
+    if args.action == "install":
+        return factory, app.ljust(FLASH_SIZE, b"\xff")
+
+    if args.action in ("migrate", "update"):
+        if not args.from_image:
+            raise ValueError("migrate and update require --from-image with its SHA-256")
+        current_path, current_sha = args.from_image
+        current = checked_bytes(Path(current_path), current_sha)
+        if args.action == "migrate":
+            legacy = application_image(current, LEGACY_APP_SIZE) + factory[LEGACY_APP_SIZE:]
+            return legacy, app.ljust(FLASH_SIZE, b"\xff")
+    else:
+        current = image
+
+    if not args.snapshot:
+        raise ValueError("update and restore require --snapshot with the current 128 KiB capture")
+    snapshot = args.snapshot.read_bytes()
+    if len(snapshot) != FLASH_SIZE or snapshot[:APP_SIZE] != application_image(current):
+        raise ValueError("Snapshot must match the exact installed Rad Pro application and include its data pages")
+    return snapshot, app + snapshot[APP_SIZE:] if args.action == "update" else factory
 
 
 def words(data):
     return " ".join(f"0x{word:08x}" for (word,) in struct.iter_unpack("<I", data))
 
 
-def make_plan(directory, loader, before, after, recovery=False):
+def make_plan(directory, loader, before, after, page_range=FLASH_SIZE, recovery=False):
     # The vector page is changed only after all other pages have passed readback.
-    offsets = [*range(PAGE_SIZE, APP_SIZE, PAGE_SIZE), 0]
+    offsets = [*range(PAGE_SIZE, page_range, PAGE_SIZE), 0]
     while True:
         challenge = secrets.randbits(32)
-        if challenge not in (0, 0xffffffff) and (challenge & ~15) not in (0xa4b86310, 0x731ef2c0):
+        if challenge not in (0, 0xffffffff) and (challenge & ~63) not in (0xa4b86300, 0x731ef2c0):
             break
     plan = [
         f"set h240_page_recovery {int(recovery)}",
@@ -74,26 +108,24 @@ def make_plan(directory, loader, before, after, recovery=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("install", "restore"))
+    parser.add_argument("action", choices=("install", "migrate", "update", "restore"))
     parser.add_argument("factory", type=Path)
     parser.add_argument("image", type=Path)
     parser.add_argument("image_sha")
-    parser.add_argument("--recovery-preimage", type=Path, help="Fresh 128 KiB capture of an interrupted installation, for restore only")
+    parser.add_argument("--from-image", nargs=2, metavar=("IMAGE", "SHA256"), help="Exact installed Rad Pro image for migrate or update")
+    parser.add_argument("--snapshot", type=Path, help="Current full 128 KiB capture for update or ordinary restore")
+    parser.add_argument("--recovery-preimage", type=Path, help="Fresh 128 KiB capture of an interrupted transaction, for restore only")
     args = parser.parse_args()
     try:
         loader = checked_bytes(HERE / "flash-page.bin", LOADER_SHA)
         factory = checked_bytes(args.factory, FACTORY_SHA)
-        application = application_image(factory, checked_bytes(args.image, args.image_sha))
-        before, after = (factory, application) if args.action == "install" else (application, factory)
-        recovery = args.recovery_preimage is not None
-        if recovery:
-            if args.action != "restore":
-                raise ValueError("--recovery-preimage is only valid with restore")
-            before = recovery_image(factory, args.recovery_preimage.read_bytes())
+        image = checked_bytes(args.image, args.image_sha)
+        before, after = transaction_images(args, factory, image)
         build = HERE / "build"
         build.mkdir(exist_ok=True)
         directory = Path(tempfile.mkdtemp(prefix=f"h240-{args.action}.", dir=build))
-        make_plan(directory, loader, before, after, recovery)
+        page_range = APP_SIZE if args.action == "update" else FLASH_SIZE
+        make_plan(directory, loader, before, after, page_range, args.recovery_preimage is not None)
     except (OSError, ValueError) as error:
         parser.error(str(error))
 

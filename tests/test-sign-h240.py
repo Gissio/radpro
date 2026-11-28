@@ -7,6 +7,7 @@ from runpy import run_path
 from shutil import copyfile
 from struct import pack
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -16,8 +17,66 @@ SIGN_SPEC = spec_from_file_location("sign", ROOT / "tools/sign.py")
 SIGN = module_from_spec(SIGN_SPEC)
 SIGN_SPEC.loader.exec_module(SIGN)
 PREPARE = run_path(str(ROOT / "tools/h240/prepare-image.py"))["prepare_image"]
+INSTALLER = run_path(str(ROOT / "tools/h240/run-flash-page.py"))
 IMAGE_NAME = "radpro-h240-ca32f0156l2-fr-9.8.7-swd.bin"
 LOADER = b"Reviewed loader fixture"
+
+
+class H240TransactionTest(unittest.TestCase):
+    def test_migration_update_and_recovery_preserve_the_intended_regions(self):
+        app_size = 96 * 1024
+        legacy_size = 40 * 1024
+        flash_size = 128 * 1024
+        factory = b"\xf1" * flash_size
+        vectors = pack("<II", 0x20002000, 0x080000c1)
+        old = PREPARE(vectors.ljust(200, b"\xff"))
+        new = PREPARE(vectors.ljust(app_size - 4, b"\xf0") + b"\xff" * 4)
+        with TemporaryDirectory(prefix="radpro-transaction-h240-") as temp:
+            directory = Path(temp)
+            installed_image = directory / "old.bin"
+            installed_image.write_bytes(old)
+            snapshot = directory / "snapshot.bin"
+            create = INSTALLER["transaction_images"]
+            args = SimpleNamespace(action="install", from_image=None, snapshot=None, recovery_preimage=None)
+            self.assertEqual(create(args, factory, new), (factory, new.ljust(flash_size, b"\xff")))
+
+            args.action = "migrate"
+            args.from_image = (str(installed_image), sha256(old).hexdigest())
+            legacy = old.ljust(legacy_size, b"\xff") + factory[legacy_size:]
+            self.assertEqual(create(args, factory, new), (legacy, new.ljust(flash_size, b"\xff")))
+
+            args.action = "update"
+            args.snapshot = snapshot
+            snapshot.write_bytes(legacy)
+            with self.assertRaisesRegex(ValueError, "Snapshot must match"):
+                create(args, factory, new)
+            data = b"\xe1" * (flash_size - app_size)
+            before = old.ljust(app_size, b"\xff") + data
+            snapshot.write_bytes(before)
+            self.assertEqual(create(args, factory, new), (before, new + data))
+
+            plan = INSTALLER["make_plan"]
+            plan(directory, b"\0" * 4, before, new + data, app_size)
+            pages = [int(line.split()[0][1:], 16)
+                     for line in (directory / "plan.tcl").read_text().splitlines() if line.startswith(" {")]
+            self.assertEqual(pages, [*range(0x08001000, 0x08018000, 4096), 0x08000000])
+
+            args.action = "restore"
+            args.from_image = None
+            self.assertEqual(create(args, factory, old), (before, factory))
+            args.snapshot = None
+            args.recovery_preimage = snapshot
+            partial = b"\x0f" * flash_size
+            snapshot.write_bytes(partial)
+            self.assertEqual(create(args, factory, old), (partial, factory))
+            snapshot.write_bytes(partial[:-1])
+            with self.assertRaisesRegex(ValueError, "exactly 128 KiB"):
+                create(args, factory, old)
+
+    def test_rejects_image_past_partition_boundary(self):
+        raw = pack("<II", 0x20002000, 0x080000c1).ljust(96 * 1024 + 4, b"\xff")
+        with self.assertRaisesRegex(ValueError, "image size"):
+            PREPARE(raw)
 
 
 class H240PackageTest(unittest.TestCase):

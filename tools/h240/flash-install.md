@@ -37,7 +37,7 @@ Keep copies of both matching 128 KiB captures. The accepted factory
 SHA-256 is `604638ea4dbdd9553c7803e87cf8ce7bdbf1ad0a3afc52028293f7fca92ed46f`.
 A different factory image requires separate qualification.
 
-## Install or restore
+## Install or migrate
 
 In the same terminal, select and verify the packaged firmware.
 
@@ -49,24 +49,64 @@ python3 swd/run-flash-page.py install "$factory" "$image" "$image_sha"
 ```
 
 The runner verifies the packaged loader, the live preimage and the
-converter-off state before writing. It programs only the first ten
-4 KiB pages with the vector page last, then compares all 128 KiB.
+converter-off state before writing. It uses all 32 internal flash pages,
+with 96 KiB for the application, 4 KiB for settings and 28 KiB for the
+log. Installation initializes all eight data pages to `0xff`, writes
+the vectors last and compares all 128 KiB.
 After a successful full comparison, disconnect USB and battery power,
 then reconnect and verify the measurement screen. The core stays in the
 SRAM loader until this power cycle.
 
-For factory recovery from a complete installation, hold the center button
-to put Rad Pro in standby. Use the saved backup and the exact installed image
-with its hash.
+For a GC-01 running the earlier 40 KiB H240 build, hold the center button
+to enter Rad Pro standby. Use `migrate` instead of `install`, with the
+exact previous binary and its SHA-256. The migration verifies the earlier
+application and factory suffix together against live flash.
 
 ```sh
-python3 swd/run-flash-page.py restore "$factory" "$image" "$image_sha"
+old_image=path/to/previous-firmware.bin
+old_sha=$(sha256sum "$old_image" | cut -d ' ' -f 1) || exit
+python3 swd/run-flash-page.py migrate "$factory" "$image" "$image_sha" \
+  --from-image "$old_image" "$old_sha"
+```
+
+## Update or restore
+
+Connect USB power to the GC-01, then hold the center button to stop
+measurements. Confirm that the target remains accessible by completing
+two matching read-only captures in a fresh directory. If the target
+enters STOP and SWD stops responding, wake it and check that it detects
+USB power before trying again. Keep the original factory backup
+separately. Use either of
+the matching current captures as `snapshot`. For an update, point
+`old_image` and `old_sha` to the exact installed firmware and `image`
+and `image_sha` to the new package. Only the application pages are
+rewritten. The final 128 KiB comparison verifies that settings and log
+pages retain their captured bytes.
+
+```sh
+python3 swd/run-flash-page.py update "$factory" "$image" "$image_sha" \
+  --from-image "$old_image" "$old_sha" --snapshot "$snapshot"
+```
+
+For factory recovery from a complete installation, pass the **installed**
+binary and its hash, the current snapshot and the original factory backup.
+This replaces all 32 pages, including the Rad Pro settings and logs.
+
+```sh
+python3 swd/run-flash-page.py restore "$factory" "$old_image" "$old_sha" \
+  --snapshot "$snapshot"
 ```
 
 After a successful full comparison, power-cycle the GC-01 and verify the
-factory screen.
+intended firmware starts.
+
+## Recover an interrupted write
+
 If a write stops, leave the device powered and inspect the controller and
 loader before halt, reset or retry. The transaction log and captures are
 in the directory printed by the runner. Partial-write recovery requires the
 same verified SRAM loader, an idle error-free controller and a fresh
-128 KiB capture. Recovery after power loss during a write is unqualified.
+128 KiB capture. Use `restore` with `--recovery-preimage` in place of
+`--snapshot`. Pass the firmware file and hash from the interrupted
+transaction, and keep the transaction's `before.bin` if it contains
+Rad Pro data. Recovery after power loss during a write remains unqualified.

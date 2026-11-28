@@ -13,5 +13,7 @@
 // Initialize the panel and SPI with an idle bus. Backlight ownership is separate.
 bool h240InitDisplayPanel(uint32_t peripheralClockHz);
 bool h240DisplayHealthy(void);
+void h240SuspendDisplay(void);
+void h240ResumeDisplay(void);
 
 #endif

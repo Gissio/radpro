@@ -97,8 +97,10 @@ static void onPowerOnViewEvent(ViewEvent event)
     case EVENT_POSTDRAW:
         if (power.onViewState == POWERON_VIEW_SPLASH)
         {
-#if !defined(RADPRO_RAW_COUNTER)
+#if !defined(RADPRO_RAW_COUNTER) || defined(H240)
             initRTC();
+#endif
+#if !defined(RADPRO_RAW_COUNTER)
             loadHistory();
 #endif
         }
@@ -164,6 +166,7 @@ void powerOn(void)
     if (!h240DisplayHealthy())
     {
         powerOff();
+        startHeartbeatEvents();
         return;
     }
 #endif
@@ -181,7 +184,7 @@ void powerOn(void)
 #if defined(SOUND)
     resetSound();
 #endif
-#if !defined(RADPRO_RAW_COUNTER)
+#if !defined(RADPRO_RAW_COUNTER) || defined(H240)
     resetRTC();
 #endif
 #if !defined(H240)
@@ -242,16 +245,6 @@ static void onPowerOffViewEvent(ViewEvent event)
 
         break;
 
-    case EVENT_HEARTBEAT:
-        if (power.displayTimer)
-        {
-            power.displayTimer--;
-            if (power.displayTimer == 0)
-                cancelPowerOffBacklight();
-        }
-
-        break;
-
     default:
         break;
     }
@@ -266,7 +259,10 @@ static void powerOffWithBatteryIndicator(bool batteryIndicator)
     if (power.poweredOn)
     {
         setMeasurementsEnabled(false);
-#if !defined(RADPRO_RAW_COUNTER)
+#if defined(H240_STANDBY_FLASH_WRITE)
+        if (power.onViewState == POWERON_VIEW_SPLASH)
+            saveSettings();
+#elif !defined(RADPRO_RAW_COUNTER)
         saveSettings();
         stopDatalog();
 #endif
@@ -338,6 +334,9 @@ static const float batteryLow[1] = {
 
 void updatePowerState(void)
 {
+    if (!power.poweredOn && power.displayTimer && --power.displayTimer == 0)
+        cancelPowerOffBacklight();
+
 #if defined(H240)
     // Runs before the view heartbeat, which can start measurements after splash.
     if (power.poweredOn && !h240DisplayHealthy())
@@ -373,11 +372,23 @@ void updatePowerState(void)
 
     if (!power.previousUSBPowered && usbPowered)
     {
-        requestBacklightTrigger();
+#if defined(H240)
+        if (!power.poweredOn)
+            triggerPowerOffBacklight();
+        else
+#endif
+            requestBacklightTrigger();
         triggerVibration();
     }
 
     power.previousUSBPowered = usbPowered;
+
+#if defined(H240)
+    // Keep charge indication available on USB. Wait for the shutdown press to
+    // be released before arming the falling edge for the next center press.
+    if (!power.poweredOn && !power.displayTimer && !usbPowered && !isPowerKeyDown())
+        h240SleepOnBattery();
+#endif
 }
 
 float getBatteryVoltage(void)

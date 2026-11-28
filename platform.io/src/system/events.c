@@ -361,6 +361,8 @@ void cancelBacklight(void)
     syncTick();
 
     events.backlightTimer = 0;
+    events.requestedBacklightTimer = 0;
+    events.requestedBacklightReset = false;
     events.displayAwake = false;
 
     setBacklight(false);
