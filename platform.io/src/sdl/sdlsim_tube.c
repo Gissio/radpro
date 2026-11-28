@@ -67,7 +67,7 @@ void onTubeTick(void)
     uint32_t tubeTick = currentTick % 120000;
     if (tubeTick == 30000)
         tubeCPS = 100 * SIM_CPS;
-    else if (tubeTick == 31000)
+    else if (tubeTick == 35000)
         tubeCPS = SIM_CPS;
 #endif
 

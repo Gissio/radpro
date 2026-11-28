@@ -72,7 +72,8 @@
   * Fixed the game screen becoming unresponsive when the back key was pressed right after making a move.
   * The final move is now highlighted when the game ends.
 * Updated **mcu-renderer** to 1.0.20.
-* AI Disclaimer: Claude Code was used for debugging/optimization/code review.
+
+AI Disclaimer: Claude Code was used for code and documentation review.
 
 ## 3.1.1 "Aligned"
 
