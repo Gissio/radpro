@@ -668,9 +668,13 @@ void showAlertsMenu(void)
 // Measurements menu
 
 static const MenuOption measurementsMenuOptions[] = {
+#if defined(RADPRO_RAW_COUNTER)
+    {STRING_RATE, &doseUnitsMenu},
+#else
     {STRING_SOURCE_COMPENSATION, &sourceCompensationMenu},
     {STRING_DOSE_UNITS, &doseUnitsMenu},
     {STRING_SECONDARY_DOSE_UNITS, &secondaryDoseUnitsMenu},
+#endif
 #if defined(EMFMETER)
     {STRING_MAGNETIC_FIELD_UNITS, &magneticFieldUnitsMenu},
 #endif

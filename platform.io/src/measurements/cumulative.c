@@ -58,12 +58,20 @@ static bool isCumulativeDoseSaturated(void)
     return (cumulative.dose.time == UINT32_MAX) || (cumulative.dose.pulseCount == UINT32_MAX);
 }
 
+#if defined(RADPRO_RAW_COUNTER)
+void updateCumulativeDose(const PulsePeriod *period)
+#else
 void updateCumulativeDose(uint32_t pulseCount)
+#endif
 {
     if (isCumulativeDoseSaturated())
         return;
 
     // Update cumulative dose
+#if defined(RADPRO_RAW_COUNTER)
+    cumulative.dose.time = addClamped(cumulative.dose.time, period->seconds);
+    cumulative.dose.pulseCount = addClamped(cumulative.dose.pulseCount, period->pulseCount);
+#else
     cumulative.dose.time = addClamped(cumulative.dose.time, 1);
     cumulative.dose.pulseCount = addClamped(cumulative.dose.pulseCount, pulseCount);
 
@@ -71,6 +79,7 @@ void updateCumulativeDose(uint32_t pulseCount)
     float doseSieverts = pulseUnits[DOSE_UNITS_SIEVERTS].dose.scale * cumulative.dose.pulseCount;
     updateMeasurementAlertLevel(&cumulative.alertLevel,
                                 getMeasurementAlertLevel(doseSieverts, doseAlerts, settings.doseWarning, settings.doseAlarm));
+#endif
 
     cumulativeTab = updateMeasurementAlertTab(cumulativeTab, CUMULATIVE_TAB_ALERT,
                                               isTubeFaultAlertTriggered(), getTubeFaultAlertLevel());
@@ -115,7 +124,11 @@ void drawCumulativeDoseView(void)
         break;
 
     case CUMULATIVE_TAB_DOSE:
+#if defined(RADPRO_RAW_COUNTER)
+        drawPulseMeasurementInfo(getString(STRING_PULSES), cumulative.dose.pulseCount, settings.secondaryDoseUnits, true, style);
+#else
         drawPulseMeasurementInfo(getString(STRING_DOSE), cumulative.dose.pulseCount, settings.secondaryDoseUnits, true, style);
+#endif
 
         break;
 
@@ -130,4 +143,3 @@ void drawCumulativeDoseView(void)
         break;
     }
 }
-

@@ -25,6 +25,15 @@ extern const Menu doseAlarmMenu;
 extern const Menu doseUnitsMenu;
 extern const Menu secondaryDoseUnitsMenu;
 
+#if defined(RADPRO_RAW_COUNTER)
+typedef struct
+{
+    uint32_t seconds;
+    uint32_t pulseCount;
+} PulsePeriod;
+
+#endif
+
 typedef struct
 {
     uint32_t time;
@@ -57,6 +66,9 @@ void drawPulseMeasurementValue(const char *title, float value, bool isDose, floa
 void drawPulseMeasurementInfo(const char *keyString, float value, uint32_t doseUnits, bool isDose, MeasurementStyle style);
 
 void resetPulses(void);
+#if defined(RADPRO_RAW_COUNTER)
+void resetRawAverageWindow(void);
+#endif
 
 void updateDoseUnits(void);
 void calculateRate(Rate *rate, uint32_t pulseCount, uint32_t time);

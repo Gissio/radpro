@@ -17,6 +17,7 @@
 #include "../ui/menu.h"
 #include "../ui/system.h"
 
+#if !defined(RADPRO_RAW_COUNTER)
 // Cumulative pulse counts: the last 64 seconds, plus 64 entries at 16 s
 // boundaries (about 17 minutes). Windows above 64 s start on a boundary.
 #define INSTANTANEOUS_TIER1_LENGTH 64
@@ -34,6 +35,7 @@
 #define INSTANTANEOUS_CHANGE_THRESHOLD (22.0F / 2) // Compared with G / 2
 
 #define INSTANTANEOUS_RATE_CONFIDENCE_THRESHOLD 0.75F
+#endif
 
 typedef enum
 {
@@ -49,11 +51,13 @@ typedef enum
 
 static struct
 {
+#if !defined(RADPRO_RAW_COUNTER)
     uint32_t time;
     uint32_t pulseCount;
     uint32_t restartTime;
     uint32_t tier1PulseCounts[INSTANTANEOUS_TIER1_LENGTH];
     uint32_t tier2PulseCounts[INSTANTANEOUS_TIER2_LENGTH];
+#endif
 
     Rate rate;
 
@@ -70,11 +74,16 @@ void resetInstantaneousRate(void)
     if (settings.instantaneousAveraging >= INSTANTANEOUSAVERAGING_NUM)
         settings.instantaneousAveraging = INSTANTANEOUSAVERAGING_ADAPTIVEFAST;
 
+#if defined(RADPRO_RAW_COUNTER)
+    instantaneousTab = INSTANTANEOUS_TAB_RATE;
+    selectMenuItem(&instantaneousMenu, settings.instantaneousAveraging >= INSTANTANEOUSAVERAGING_60_SECONDS
+                                          ? settings.instantaneousAveraging - 1 : 0);
+#else
     instantaneousTab = INSTANTANEOUS_TAB_BAR;
+    selectMenuItem(&instantaneousMenu, settings.instantaneousAveraging);
+#endif
 
     clearInstantaneousRate();
-
-    selectMenuItem(&instantaneousMenu, settings.instantaneousAveraging);
 }
 
 void clearInstantaneousRate(void)
@@ -85,6 +94,18 @@ void clearInstantaneousRate(void)
         instantaneousTab = INSTANTANEOUS_TAB_BAR;
 }
 
+#if defined(RADPRO_RAW_COUNTER)
+void updateInstantaneousRate(const PulsePeriod *period)
+{
+    calculateRate(&instantaneous.rate, period->pulseCount, period->seconds);
+
+    if (instantaneous.rate.value > instantaneous.maxValue)
+        instantaneous.maxValue = instantaneous.rate.value;
+
+    instantaneousTab = updateMeasurementAlertTab(instantaneousTab, INSTANTANEOUS_TAB_ALERT,
+                                                 isTubeFaultAlertTriggered(), getTubeFaultAlertLevel());
+}
+#else
 static bool isTimedAveraging(void)
 {
     return (settings.instantaneousAveraging >= INSTANTANEOUSAVERAGING_60_SECONDS);
@@ -253,6 +274,7 @@ void updateInstantaneousRate(uint32_t pulseCount)
     instantaneousTab = updateMeasurementAlertTab(instantaneousTab, INSTANTANEOUS_TAB_ALERT,
                                                  isTubeFaultAlertTriggered(), getTubeFaultAlertLevel());
 }
+#endif
 
 float getInstantaneousRate(void)
 {
@@ -261,6 +283,9 @@ float getInstantaneousRate(void)
 
 bool isInstantaneousRateConfidenceGood(void)
 {
+#if defined(RADPRO_RAW_COUNTER)
+    return true;
+#else
     // Readings that may raise alerts and set Max: with 1 minute averaging,
     // once a full minute has been measured (the first seconds hold too few
     // pulses); with adaptive averaging, once the confidence interval is
@@ -270,6 +295,7 @@ bool isInstantaneousRateConfidenceGood(void)
 
     return (instantaneous.rate.confidence > 0.0F) &&
            (instantaneous.rate.confidence < INSTANTANEOUS_RATE_CONFIDENCE_THRESHOLD);
+#endif
 }
 
 AlertLevel getInstantaneousRateAlertLevel(void)
@@ -318,12 +344,16 @@ void drawInstantaneousRateView(void)
     if (instantaneousTab == INSTANTANEOUS_TAB_BAR)
     {
         float scale = pulseUnits[settings.doseUnits].rate.scale;
+#if defined(RADPRO_RAW_COUNTER)
+        drawMeasurementBar(instantaneous.rate.value * scale, doseUnitsBarMinExponent[settings.doseUnits], 0, 0);
+#else
         float microSievertPerHourScale = scale / pulseUnits[DOSE_UNITS_SIEVERTS].rate.scale;
 
         drawMeasurementBar(instantaneous.rate.value * scale,
                            doseUnitsBarMinExponent[settings.doseUnits],
                            rateAlerts[settings.rateWarning] * microSievertPerHourScale,
                            rateAlerts[settings.rateAlarm] * microSievertPerHourScale);
+#endif
     }
     else if (instantaneousTab != INSTANTANEOUS_TAB_ALERT)
         drawInstantaneousRateTab(style);
@@ -333,22 +363,55 @@ void drawInstantaneousRateView(void)
 
 // Instantaneous menu
 
+#if defined(RADPRO_RAW_COUNTER)
+uint32_t getRawInstantaneousWindow(void)
+{
+    switch (settings.instantaneousAveraging)
+    {
+    case INSTANTANEOUSAVERAGING_60_SECONDS:
+        return 60;
+    case INSTANTANEOUSAVERAGING_30_SECONDS:
+        return 30;
+    case INSTANTANEOUSAVERAGING_10_SECONDS:
+        return 10;
+    default:
+        return 1;
+    }
+}
+#endif
+
 static cstring instantaneousMenuOptions[] = {
+#if defined(RADPRO_RAW_COUNTER)
+    STRING_1_SECOND,
+#else
     STRING_ADAPTIVE_FAST,
     STRING_ADAPTIVE_PRECISION,
+#endif
     STRING_1_MINUTE,
+#if defined(RADPRO_RAW_COUNTER)
+    STRING_30_SECONDS,
+    STRING_10_SECONDS,
+#endif
 };
 
 static const char *onInstantaneousMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
 {
+#if defined(RADPRO_RAW_COUNTER)
+    *menuStyle = (index ? index + 1 : 0) == settings.instantaneousAveraging;
+#else
     *menuStyle = (index == settings.instantaneousAveraging);
+#endif
 
     return getString(instantaneousMenuOptions[index]);
 }
 
 static void onInstantaneousMenuSelect(menu_size_t index)
 {
+#if defined(RADPRO_RAW_COUNTER)
+    settings.instantaneousAveraging = index ? index + 1 : 0;
+#else
     settings.instantaneousAveraging = index;
+#endif
 }
 
 static MenuState instantaneousMenuState;

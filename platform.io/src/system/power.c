@@ -27,6 +27,10 @@
 #include "../ui/menu.h"
 #include "../ui/system.h"
 
+#if defined(H240)
+#include "../ca32/h240_display.h"
+#endif
+
 #define BATTERY_LEVEL_NUM 5
 
 // Battery voltages are compared as integers, in units of 0.1 mV
@@ -50,6 +54,7 @@ typedef enum
 // While powered off, the MCU only runs while it has power: during the
 // battery indicator (PWR_EN latched) or from USB. On battery, it loses power
 // when the indicator ends (hideBatteryIndicator() releases PWR_EN).
+// The H240 keeps its power rail enabled and enters STOP on battery.
 static struct
 {
     bool poweredOn;
@@ -91,8 +96,12 @@ static void loadPowerOnState(void)
     if (power.powerOnState != POWERON_SPLASH)
         return;
 
+#if !defined(RADPRO_RAW_COUNTER) || defined(H240)
     initRTC();
+#endif
+#if !defined(RADPRO_RAW_COUNTER)
     loadHistory();
+#endif
 
     power.powerOnState = POWERON_LOADED;
 }
@@ -119,14 +128,20 @@ static void onPowerOnViewEvent(ViewEvent event)
 
     case EVENT_HEARTBEAT:
         if (power.powerOnState == POWERON_FLASHFAILURE)
+        {
+#if !defined(RADPRO_RAW_COUNTER)
             power.powerOnState = POWERON_SPLASH;
+#endif
+        }
         else
         {
             // In case the splash post-draw was skipped (display inactive)
             loadPowerOnState();
 
             setMeasurementsEnabled(true);
+#if !defined(RADPRO_RAW_COUNTER)
             startDatalog();
+#endif
             setMeasurementView();
         }
 
@@ -168,19 +183,34 @@ void powerOn(void)
     if (isPoweredOn())
         return;
 
+#if defined(H240)
+    if (!h240DisplayHealthy())
+    {
+        powerOff();
+        startHeartbeatEvents();
+        return;
+    }
+#endif
+
     setPowerEnabled(true);
 
     resetPower();
     resetSettings();
     resetMeasurements();
+#if !defined(RADPRO_RAW_COUNTER)
     resetTube();
     resetDatalog();
+#endif
     resetDisplay();
 #if defined(SOUND)
     resetSound();
 #endif
+#if !defined(RADPRO_RAW_COUNTER) || defined(H240)
     resetRTC();
+#endif
+#if !defined(H240)
     resetRNG();
+#endif
 #if defined(GAME)
     resetGame();
 #endif
@@ -240,6 +270,7 @@ static void onPowerOffViewEvent(ViewEvent event)
 
         break;
 
+#if !defined(H240)
     case EVENT_HEARTBEAT:
         if (power.batteryIndicatorTimer)
         {
@@ -250,6 +281,7 @@ static void onPowerOffViewEvent(ViewEvent event)
 
         break;
 
+#endif
     default:
         break;
     }
@@ -264,8 +296,13 @@ static void powerOffWithBatteryIndicator(bool batteryIndicator)
     if (power.poweredOn)
     {
         setMeasurementsEnabled(false);
+#if defined(H240_STANDBY_FLASH_WRITE)
+        if (power.powerOnState != POWERON_FLASHFAILURE)
+            saveSettings();
+#elif !defined(RADPRO_RAW_COUNTER)
         saveSettings();
         stopDatalog();
+#endif
         setKeyboardMode(KEYBOARD_MODE_MEASUREMENT);
     }
 
@@ -332,6 +369,15 @@ static const uint16_t batteryLow[BATTERYTYPE_NUM] = {
 
 void updatePowerState(void)
 {
+#if defined(H240)
+    // Update before checking USB, which may start a fresh indicator timer.
+    if (!power.poweredOn && power.batteryIndicatorTimer && --power.batteryIndicatorTimer == 0)
+        hideBatteryIndicator();
+
+    if (power.poweredOn && !h240DisplayHealthy())
+        powerOff();
+#endif
+
     // Battery level
     float batteryVoltage = readBatteryVoltage();
     power.batteryVoltage = batteryVoltage;
@@ -371,6 +417,12 @@ void updatePowerState(void)
     }
 
     power.previousUSBPowered = usbPowered;
+
+#if defined(H240)
+    // Wait for release so the next center press can wake STOP via EXTI.
+    if (!power.poweredOn && !power.batteryIndicatorTimer && !usbPowered && !isPowerKeyDown())
+        h240SleepOnBattery();
+#endif
 }
 
 float getBatteryVoltage(void)
@@ -429,7 +481,7 @@ enum
 #if defined(USB_AUTOPOWER_ON)
     POWER_USB_AUTOPOWER_ON,
 #endif
-#if defined(DATA_MODE)
+#if defined(DATA_MODE) && !defined(RADPRO_RAW_COUNTER)
     POWER_DATA_MODE,
 #endif
 };
@@ -441,7 +493,7 @@ static cstring powerMenuOptions[] = {
 #if defined(USB_AUTOPOWER_ON)
     STRING_USB_AUTOPOWER_ON,
 #endif
-#if defined(DATA_MODE)
+#if defined(DATA_MODE) && !defined(RADPRO_RAW_COUNTER)
     STRING_DATAMODE,
 #endif
 };
@@ -464,7 +516,7 @@ static const char *onPowerMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
         break;
 #endif
 
-#if defined(DATA_MODE)
+#if defined(DATA_MODE) && !defined(RADPRO_RAW_COUNTER)
     case POWER_DATA_MODE:
         *menuStyle = settings.dataMode;
 
@@ -493,7 +545,7 @@ static void onPowerMenuSelect(menu_size_t index)
         break;
 #endif
 
-#if defined(DATA_MODE)
+#if defined(DATA_MODE) && !defined(RADPRO_RAW_COUNTER)
     case POWER_DATA_MODE:
         settings.dataMode = !settings.dataMode;
 

@@ -21,6 +21,85 @@
 #include "../ui/history.h"
 #include "../ui/system.h"
 
+uint8_t getHistoryLogValue(float value)
+{
+    if (value < HISTORY_VALUE_MIN)
+        return 0;
+
+    uint32_t logValue = (int32_t)((HISTORY_DECADE * LOG10E) * logf(value / HISTORY_VALUE_MIN));
+
+#if defined(RADPRO_RAW_COUNTER)
+    return MIN(logValue, HISTORY_NO_DATA - 1);
+#else
+    if (logValue > UCHAR_MAX)
+        logValue = UCHAR_MAX;
+
+    return logValue;
+#endif
+}
+
+#if defined(RADPRO_RAW_COUNTER)
+static struct
+{
+    uint32_t timeInterval;
+    uint32_t cumulativePulseCount;
+    uint8_t logValues[HISTORY_BIN_NUM];
+    bool gap;
+} liveHistory;
+
+void resetHistory(void)
+{
+    clearHistory();
+}
+
+void clearHistory(void)
+{
+    memset(&liveHistory, 0, sizeof(liveHistory));
+    memset(liveHistory.logValues, HISTORY_NO_DATA, sizeof(liveHistory.logValues));
+}
+
+static void appendLiveHistory(uint32_t bins, uint8_t value)
+{
+    bins = MIN(bins, HISTORY_BIN_NUM);
+    memmove(liveHistory.logValues, liveHistory.logValues + bins, HISTORY_BIN_NUM - bins);
+    memset(liveHistory.logValues + HISTORY_BIN_NUM - bins, value, bins);
+}
+
+void updateRawHistory(const PulsePeriod *period)
+{
+    const uint32_t binSeconds = 10 * 60 / (HISTORY_BIN_NUM - 1);
+    if (period->seconds > 1)
+    {
+        uint32_t tail = period->seconds % binSeconds + liveHistory.timeInterval;
+        appendLiveHistory(period->seconds / binSeconds + tail / binSeconds, HISTORY_NO_DATA);
+        liveHistory.timeInterval = tail % binSeconds;
+        liveHistory.cumulativePulseCount = 0;
+        liveHistory.gap = liveHistory.timeInterval != 0;
+        return;
+    }
+
+    liveHistory.cumulativePulseCount = addClamped(liveHistory.cumulativePulseCount, period->pulseCount);
+    if (++liveHistory.timeInterval == binSeconds)
+    {
+        appendLiveHistory(1, liveHistory.gap ? HISTORY_NO_DATA : getHistoryLogValue((float)liveHistory.cumulativePulseCount / binSeconds));
+        liveHistory.timeInterval = 0;
+        liveHistory.cumulativePulseCount = 0;
+        liveHistory.gap = false;
+    }
+}
+
+void advanceHistoryTab(void)
+{
+    // The H240 has only the session graph.
+}
+
+void drawHistoryView(void)
+{
+    const Unit *unit = &pulseUnits[DOSE_UNITS_CPM].rate;
+    drawTitleBar(getString(STRING_HISTORY));
+    drawHistory(unit->scale, unit->name, 10, STRING_HISTORY_10_MINUTES, liveHistory.logValues, 0, 0);
+}
+#else
 typedef enum
 {
     HISTORY_TAB_10_MINUTES,
@@ -82,19 +161,6 @@ typedef struct
     uint64_t cumulativePulseCountInt;
     float cumulativePulseCountFloat;
 } LoadHistoryState;
-
-uint8_t getHistoryLogValue(float value)
-{
-    if (value < HISTORY_VALUE_MIN)
-        return 0;
-
-    uint32_t logValue = (int32_t)((HISTORY_DECADE * LOG10E) * logf(value / HISTORY_VALUE_MIN));
-
-    if (logValue > UCHAR_MAX)
-        logValue = UCHAR_MAX;
-
-    return logValue;
-}
 
 static void updateLoadHistory(LoadHistoryState *state, uint8_t *logValues)
 {
@@ -287,3 +353,4 @@ void drawHistoryView(void)
                 getHistoryLogValue(rateAlerts[settings.rateWarning] / pulseUnits[DOSE_UNITS_SIEVERTS].rate.scale),
                 getHistoryLogValue(rateAlerts[settings.rateAlarm] / pulseUnits[DOSE_UNITS_SIEVERTS].rate.scale));
 }
+#endif

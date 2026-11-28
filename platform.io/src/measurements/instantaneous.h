@@ -21,7 +21,12 @@ extern const Menu instantaneousMenu;
 
 void resetInstantaneousRate(void);
 
+#if defined(RADPRO_RAW_COUNTER)
+void updateInstantaneousRate(const PulsePeriod *period);
+uint32_t getRawInstantaneousWindow(void);
+#else
 void updateInstantaneousRate(uint32_t pulseCount);
+#endif
 
 
 float getInstantaneousRate(void);

@@ -23,10 +23,16 @@
 #define PULSE_INDICATION_SENSITIVITY_MAX 600.0F
 #define PULSE_INDICATION_FACTOR_UNIT 0x10000
 #define PULSE_INDICATION_FACTOR_MASK (PULSE_INDICATION_FACTOR_UNIT - 1)
+#if defined(RADPRO_RAW_COUNTER)
+#define RAW_PULSE_SAMPLES 64
+#define RAW_PULSE_SAMPLE_MASK (RAW_PULSE_SAMPLES - 1)
+#endif
 
 static const Menu pulsesMenu;
 static const Menu pulsesIndicationMenu;
+#if !defined(RADPRO_RAW_COUNTER)
 static const Menu pulsesThresholdMenu;
+#endif
 
 static const char *buildRateAlertMenuOption(menu_size_t index);
 
@@ -113,16 +119,27 @@ static struct
     bool rateOverThreshold;
 
     // onPulsesHeartbeat
+#if defined(RADPRO_RAW_COUNTER)
+    volatile uint32_t rawSamples[RAW_PULSE_SAMPLES];
+    volatile uint32_t sampledTime;
+    volatile uint32_t sampleTick;
+    Dose reportedDose;
+    uint32_t averageSkipSeconds;
+    uint32_t rawWindowSeconds;
+#else
     uint32_t heartbeatPulseCount;
 
     // updatePulses
     uint32_t previousHeartbeatPulseCount;
     uint32_t lossOfCountTimer;
+#endif
     bool previousTubeShorted;
     AlertLevel faultAlertLevel;
     bool faultAlertTriggered;
 
+#if !defined(RADPRO_RAW_COUNTER)
     float deadTimeCompensationRemainder;
+#endif
 
     // Selected menu
     menu_size_t alertsMenuIndex;
@@ -136,9 +153,14 @@ void resetPulses(void)
     memset(&pulses, 0, sizeof(pulses));
     uint32_t pulseCount = tubePulseCount;
     pulses.previousTubePulseCount = pulseCount;
+    pulses.tubeDose = tubeDose;
+#if defined(RADPRO_RAW_COUNTER)
+    pulses.rawSamples[0] = tubeDose.pulseCount;
+    pulses.reportedDose.pulseCount = tubeDose.pulseCount;
+#else
     pulses.heartbeatPulseCount = pulseCount;
     pulses.previousHeartbeatPulseCount = pulseCount;
-    pulses.tubeDose = tubeDose;
+#endif
 
     updateDoseUnits();
 
@@ -149,6 +171,9 @@ void resetPulses(void)
 
     selectMenuItem(&pulsesMenu, 0);
     selectMenuItem(&pulsesIndicationMenu, 0);
+#if defined(RADPRO_RAW_COUNTER)
+    selectMenuItem(&doseUnitsMenu, settings.doseUnits - DOSE_UNITS_CPM);
+#else
     selectMenuItem(&pulsesThresholdMenu, settings.pulseThreshold);
 
     selectMenuItem(&rateWarningMenu, settings.rateWarning);
@@ -158,10 +183,15 @@ void resetPulses(void)
 
     selectMenuItem(&doseUnitsMenu, settings.doseUnits);
     selectMenuItem(&secondaryDoseUnitsMenu, settings.secondaryDoseUnits);
+#endif
 }
 
 void updateDoseUnits(void)
 {
+#if defined(RADPRO_RAW_COUNTER)
+    pulses.indicationFactor = PULSE_INDICATION_FACTOR_UNIT;
+    pulses.rateOverThreshold = true;
+#else
     float sensitivity = getTubeSensitivity();
 
     pulseUnits[DOSE_UNITS_SIEVERTS].rate.scale = (60.0F * 1E-6F) / sensitivity;
@@ -173,6 +203,7 @@ void updateDoseUnits(void)
         pulses.indicationFactor = PULSE_INDICATION_FACTOR_UNIT;
     else
         pulses.indicationFactor = (PULSE_INDICATION_FACTOR_UNIT * PULSE_INDICATION_SENSITIVITY_MAX) / sensitivity;
+#endif
 }
 
 void calculateRate(Rate *rate, uint32_t pulseCount, uint32_t time)
@@ -210,9 +241,11 @@ float getDoseFactor(void)
 
 void updatePulseThresholdExceeded(void)
 {
+#if !defined(RADPRO_RAW_COUNTER)
     float rateSievertsPerHour = pulseUnits[DOSE_UNITS_SIEVERTS].rate.scale * getInstantaneousRate();
 
     pulses.rateOverThreshold = settings.pulseThreshold ? rateSievertsPerHour >= rateAlerts[settings.pulseThreshold] : true;
+#endif
 }
 
 bool isPulseThresholdExceeded(void)
@@ -231,6 +264,11 @@ void onPulseTick(void)
     uint32_t pulseCount = currentPulseCount - pulses.previousTubePulseCount;
     pulses.previousTubePulseCount = currentPulseCount;
 
+#if defined(RADPRO_RAW_COUNTER)
+    if (!isMeasurementsEnabled())
+        return;
+
+#endif
     // Tube dose
     pulses.tubeDose.pulseCount += pulseCount;
 
@@ -250,31 +288,121 @@ void onPulseTick(void)
 
 void onPulsesHeartbeat(void)
 {
+#if defined(RADPRO_RAW_COUNTER)
+    pulses.sampleTick = currentTick;
+#endif
     if (!isMeasurementsEnabled())
         return;
 
     // Tube dose
     pulses.tubeDose.time += 1;
 
+#if defined(RADPRO_RAW_COUNTER)
+    uint32_t time = pulses.sampledTime + 1;
+    pulses.rawSamples[time & RAW_PULSE_SAMPLE_MASK] = pulses.tubeDose.pulseCount;
+    pulses.sampledTime = time;
+#else
     // Pulse count snapshot (the main thread derives each second's count)
     pulses.heartbeatPulseCount = pulses.previousTubePulseCount;
+#endif
 }
+
+#if defined(RADPRO_RAW_COUNTER)
+void resetRawAverageWindow(void)
+{
+    uint32_t time;
+    bool betweenSamples;
+    do
+    {
+        time = pulses.sampledTime;
+        uint32_t sampleTick = pulses.sampleTick;
+        betweenSamples = isMeasurementsEnabled() && currentTick != sampleTick;
+    } while (time != pulses.sampledTime);
+
+    // A new acquisition starts at the first complete sample boundary.
+    pulses.averageSkipSeconds = addClamped(time - pulses.reportedDose.time, betweenSamples);
+}
+
+static bool readRawPulseSample(uint32_t time, uint32_t *pulseCount)
+{
+    *pulseCount = pulses.rawSamples[time & RAW_PULSE_SAMPLE_MASK];
+    return pulses.sampledTime - time < RAW_PULSE_SAMPLES;
+}
+
+static void updateRawPulseIntervals(Dose before, Dose after)
+{
+    while (before.time != after.time)
+    {
+        uint32_t elapsed = after.time - before.time;
+        uint32_t seconds = elapsed < RAW_PULSE_SAMPLES ? 1 : elapsed - RAW_PULSE_SAMPLE_MASK;
+        uint32_t nextCount;
+        if (!readRawPulseSample(before.time + seconds, &nextCount))
+        {
+            seconds = elapsed;
+            nextCount = after.pulseCount;
+        }
+
+        // shortcut: older samples retain exact totals, with a gap in the chart when per-second timing has expired.
+        PulsePeriod period = {.seconds = seconds, .pulseCount = nextCount - before.pulseCount};
+        if (pulses.averageSkipSeconds)
+            pulses.averageSkipSeconds -= MIN(pulses.averageSkipSeconds, seconds);
+        else
+            updateAverageRate(&period);
+        updateRawHistory(&period);
+        before.time += seconds;
+        before.pulseCount = nextCount;
+    }
+}
+
+static void updateRawInstantaneousRate(Dose latest, PulsePeriod period)
+{
+    pulses.rawWindowSeconds = MIN(RAW_PULSE_SAMPLE_MASK, addClamped(pulses.rawWindowSeconds, period.seconds));
+    uint32_t seconds = MIN(pulses.rawWindowSeconds, getRawInstantaneousWindow());
+    uint32_t previousCount;
+    if (readRawPulseSample(latest.time - seconds, &previousCount))
+    {
+        period.seconds = seconds;
+        period.pulseCount = latest.pulseCount - previousCount;
+    }
+    updateInstantaneousRate(&period);
+}
+#endif
 
 void updatePulses(void)
 {
+#if defined(RADPRO_RAW_COUNTER)
+    // Keep all counts even when the main loop skips a heartbeat.
+    Dose sample;
+    do
+    {
+        sample.time = pulses.sampledTime;
+        sample.pulseCount = pulses.rawSamples[sample.time & RAW_PULSE_SAMPLE_MASK];
+    } while (sample.time != pulses.sampledTime);
+
+    PulsePeriod period = {
+        .seconds = sample.time - pulses.reportedDose.time,
+        .pulseCount = sample.pulseCount - pulses.reportedDose.pulseCount,
+    };
+    if (!period.seconds)
+        return;
+    uint32_t pulseCount = period.pulseCount;
+#else
     // Pulses in the last second (a missed heartbeat adds its pulses here)
     uint32_t heartbeatPulseCount = pulses.heartbeatPulseCount;
     uint32_t pulseCount = heartbeatPulseCount - pulses.previousHeartbeatPulseCount;
     pulses.previousHeartbeatPulseCount = heartbeatPulseCount;
+#endif
 
     // Fault alert
     AlertLevel faultAlertLevel = ALERTLEVEL_NONE;
+#if !defined(RADPRO_RAW_COUNTER)
     if (pulseCount)
         pulses.lossOfCountTimer = 0;
     else
         pulses.lossOfCountTimer++;
     if (pulses.lossOfCountTimer >= getLossOfCountTime())
         faultAlertLevel = ALERTLEVEL_ALARM;
+#endif
 
     bool tubeShorted = (!pulseCount && readTubeDet());
     if (pulses.previousTubeShorted && tubeShorted)
@@ -287,6 +415,12 @@ void updatePulses(void)
         setAlertPending(true);
 
     // Instantaneous rate
+#if defined(RADPRO_RAW_COUNTER)
+    updateRawInstantaneousRate(sample, period);
+    updateRawPulseIntervals(pulses.reportedDose, sample);
+    pulses.reportedDose = sample;
+    updateCumulativeDose(&period);
+#else
     updateInstantaneousRate(pulseCount);
 
     // Dead-time compensation from this second's own pulse count (exact in
@@ -300,6 +434,7 @@ void updatePulses(void)
     updateAverageRate(pulseCount);
     updateCumulativeDose(pulseCount);
     updateHistory();
+#endif
 }
 
 Dose *getTubeDose(void)
@@ -462,6 +597,7 @@ static const Menu pulsesIndicationMenu = {
 
 // Pulses threshold menu
 
+#if !defined(RADPRO_RAW_COUNTER)
 static const char *onPulsesThresholdMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
 {
     *menuStyle = (index == settings.pulseThreshold);
@@ -492,12 +628,15 @@ static const Menu pulsesThresholdMenu = {
     onPulsesThresholdMenuSelect,
     showPulsesMenu,
 };
+#endif
 
 // Pulses menu
 
 static const MenuOption pulsesMenuOptions[] = {
     {STRING_INDICATION, &pulsesIndicationMenu},
+#if !defined(RADPRO_RAW_COUNTER)
     {STRING_THRESHOLD, &pulsesThresholdMenu},
+#endif
 };
 
 static const char *onPulsesMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
@@ -651,28 +790,42 @@ const Menu doseAlarmMenu = {
 // Dose units menu
 
 static cstring doseUnitsMenuOptions[] = {
+#if !defined(RADPRO_RAW_COUNTER)
     STRING_SIEVERT,
     STRING_REM,
+#endif
     STRING_CPM,
     STRING_CPS,
 };
 
 static const char *onDoseUnitsMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
 {
+#if defined(RADPRO_RAW_COUNTER)
+    *menuStyle = (index + DOSE_UNITS_CPM == settings.doseUnits);
+#else
     *menuStyle = (index == settings.doseUnits);
-
+#endif
     return getString(doseUnitsMenuOptions[index]);
 }
 
 static void onDoseUnitsMenuSelect(menu_size_t index)
 {
+#if defined(RADPRO_RAW_COUNTER)
+    settings.doseUnits = index ? DOSE_UNITS_CPS : DOSE_UNITS_CPM;
+    settings.secondaryDoseUnits = index ? DOSE_UNITS_CPM : DOSE_UNITS_CPS;
+#else
     settings.doseUnits = index;
+#endif
 }
 
 static MenuState doseUnitsMenuState;
 
 const Menu doseUnitsMenu = {
+#if defined(RADPRO_RAW_COUNTER)
+    STRING_RATE,
+#else
     STRING_DOSE_UNITS,
+#endif
     &doseUnitsMenuState,
     ARRAY_SIZE(doseUnitsMenuOptions),
     onDoseUnitsMenuGetOption,
@@ -682,6 +835,7 @@ const Menu doseUnitsMenu = {
 
 // Secondary dose units menu
 
+#if !defined(RADPRO_RAW_COUNTER)
 static const char *onSecondaryDoseUnitsMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
 {
     *menuStyle = (index == settings.secondaryDoseUnits);
@@ -704,3 +858,4 @@ const Menu secondaryDoseUnitsMenu = {
     onSecondaryDoseUnitsMenuSelect,
     showMeasurementsMenu,
 };
+#endif

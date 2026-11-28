@@ -18,7 +18,11 @@ extern const Menu averageMenu;
 
 void resetAverageRate(void);
 
+#if defined(RADPRO_RAW_COUNTER)
+void updateAverageRate(const PulsePeriod *period);
+#else
 void updateAverageRate(uint32_t pulseCount);
+#endif
 
 float getAverageRate(void);
 

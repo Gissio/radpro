@@ -85,6 +85,10 @@ void drawHistory(float scale, const char *unitString, uint32_t timeTicksNum, con
     for (uint32_t i = 0; i < HISTORY_BIN_NUM; i++)
     {
         uint32_t value = logValues[i];
+#if defined(RADPRO_RAW_COUNTER)
+        if (value == HISTORY_NO_DATA)
+            continue;
+#endif
         if (value)
         {
             if (value < minValue)
@@ -197,7 +201,12 @@ void drawHistory(float scale, const char *unitString, uint32_t timeTicksNum, con
             fillHistoryColumn(column, y, y + 1, gridColorIndex);
         }
 
+#if defined(RADPRO_RAW_COUNTER)
+        // Missing intervals keep their grid and do not connect the trace.
+        if (isFrame && logValues[bin] != HISTORY_NO_DATA)
+#else
         if (isFrame)
+#endif
         {
             uint32_t logValue = logValues[bin];
             int32_t y = getHistoryY(logValue, valueOffset, valueScale);
@@ -205,7 +214,11 @@ void drawHistory(float scale, const char *unitString, uint32_t timeTicksNum, con
                 y = HISTORY_DATA_Y_MIN;
 
             // Line from the previous value, 1 pixel thick when flat
-            if (bin == 0)
+            if (bin == 0
+#if defined(RADPRO_RAW_COUNTER)
+                || logValues[bin - 1] == HISTORY_NO_DATA
+#endif
+            )
                 previousY = y;
             int32_t minY = MIN(y, previousY);
             int32_t maxY = MAX(y, previousY);

@@ -19,6 +19,13 @@ void drawPowerOff(bool displayBatteryIcon)
     char buffer[16];
 
     setFillColor(COLOR_CONTAINER_BACKGROUND);
+#if defined(H240)
+    if (!displayBatteryIcon)
+    {
+        drawRectangle(&(mr_rectangle_t){0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT});
+        return;
+    }
+#endif
     // Always sets the font: the renderer reads its metrics even for an
     // empty string
     setupBatteryIcon(buffer);
@@ -46,6 +53,7 @@ void drawTitleBar(const char *title)
     };
     setFillColor(COLOR_CONTAINER_GLOBAL);
 
+#if !defined(H240)
     // Time
     RTCDateTime dateTime;
     getDeviceDateTime(&dateTime);
@@ -68,6 +76,7 @@ void drawTitleBar(const char *title)
         setStrokeColor(COLOR_ELEMENT_ACTIVE);
         drawRowRight(buffer, &rectangle);
     }
+#endif
 
     // Battery icon
     setupBatteryIcon(buffer);

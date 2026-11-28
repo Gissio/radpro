@@ -17,7 +17,11 @@
 
 void resetCumulativeDose(void);
 
+#if defined(RADPRO_RAW_COUNTER)
+void updateCumulativeDose(const PulsePeriod *period);
+#else
 void updateCumulativeDose(uint32_t pulseCount);
+#endif
 
 Dose *getCumulativeDose(void);
 uint32_t getCumulativeDosePulseCount(void);

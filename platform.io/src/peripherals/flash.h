@@ -13,6 +13,15 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#if defined(H240)
+#define FLASH_BASE_ 0x08000000U
+#define FLASH_SIZE_ 0x20000U
+#define FIRMWARE_BASE FLASH_BASE_
+#define FIRMWARE_SIZE 0x18000U
+#define FLASH_PAGE_SIZE 0x1000U
+#define FLASH_WORD_SIZE 4U
+#endif
+
 #define FLASH_END_ (FLASH_BASE_ + FLASH_SIZE_)
 
 #define getFlashPageBase(value) (value & (~(FLASH_PAGE_SIZE - 1)))

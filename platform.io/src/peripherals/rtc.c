@@ -72,7 +72,15 @@ void setDeviceDateTime(const RTCDateTime *dateTime)
 
 void getDeviceDateTime(RTCDateTime *dateTime)
 {
-    getDateTimeFromTime(getDeviceTime() + getTimeZoneOffset(), dateTime);
+    uint32_t time = getDeviceTime();
+#if defined(H240)
+    if (!time)
+    {
+        *dateTime = (RTCDateTime){.year = RTC_YEAR_MIN, .month = 1, .day = 1};
+        return;
+    }
+#endif
+    getDateTimeFromTime(time + getTimeZoneOffset(), dateTime);
 }
 
 bool setDeviceTimeZone(float value)

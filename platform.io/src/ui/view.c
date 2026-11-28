@@ -88,7 +88,11 @@ void updateView(void)
     if (isBacklightTriggerRequested())
         view.drawUpdate = true;
 #if defined(DISPLAY_COLOR)
+#if defined(H240)
+    else if (!isBacklightActive() && !(settings.pulseDisplayFlash && isPoweredOn()))
+#else
     else if (!isBacklightActive() && !settings.pulseDisplayFlash)
+#endif
     {
         // Display off: nothing to draw
         view.drawUpdate = false;

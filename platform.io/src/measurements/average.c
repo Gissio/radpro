@@ -57,8 +57,10 @@ static struct
     uint32_t pulseCount;
     Rate rate;
 
+#if !defined(RADPRO_RAW_COUNTER)
     uint32_t snapshotPulseCount;
     Rate snapshotRate;
+#endif
     bool done;
 } average;
 
@@ -76,6 +78,9 @@ void resetAverageRate(void)
 void clearAverageRate(void)
 {
     memset(&average, 0, sizeof(average));
+#if defined(RADPRO_RAW_COUNTER)
+    resetRawAverageWindow();
+#endif
 
     if (averageTab == AVERAGE_TAB_ALERT)
         averageTab = AVERAGE_TAB_TIME;
@@ -107,7 +112,13 @@ static bool isAverageDone(void)
         return true;
 
     if (isTimeAveraging())
+    {
+#if defined(RADPRO_RAW_COUNTER)
+        if (settings.averaging == AVERAGING_UNLIMITED)
+            return false;
+#endif
         return average.rate.time >= getAveragingTime();
+    }
 
     float confidenceThreshold = getAveragingConfidenceThreshold();
 
@@ -115,11 +126,25 @@ static bool isAverageDone(void)
            (average.rate.confidence < confidenceThreshold);
 }
 
+#if defined(RADPRO_RAW_COUNTER)
+void updateAverageRate(const PulsePeriod *period)
+#else
 void updateAverageRate(uint32_t pulseCount)
+#endif
 {
     if (isAverageSaturated())
         return;
 
+    bool previousDone = average.done;
+#if defined(RADPRO_RAW_COUNTER)
+    if (!average.done)
+    {
+        average.rate.time = addClamped(average.rate.time, period->seconds);
+        average.pulseCount = addClamped(average.pulseCount, period->pulseCount);
+        calculateRate(&average.rate, average.pulseCount, average.rate.time);
+        average.done = isAverageDone();
+    }
+#else
     // Update average rate: n / t for timed averaging; confidence averaging
     // stops on the pulse count, so (n - 1) / t is unbiased
     average.rate.time = addClamped(average.rate.time, 1);
@@ -131,7 +156,6 @@ void updateAverageRate(uint32_t pulseCount)
     calculateRate(&average.rate, n, average.rate.time);
 
     // Snapshot is frozen once done
-    bool previousDone = average.done;
     average.done = isAverageDone();
 
     if (!previousDone || !average.done)
@@ -139,6 +163,7 @@ void updateAverageRate(uint32_t pulseCount)
         average.snapshotPulseCount = average.pulseCount;
         average.snapshotRate = average.rate;
     }
+#endif
 
     bool doneTriggered = (!previousDone && average.done);
     if (doneTriggered)
@@ -151,7 +176,11 @@ void updateAverageRate(uint32_t pulseCount)
 
 float getAverageRate(void)
 {
+#if defined(RADPRO_RAW_COUNTER)
+    return average.rate.value;
+#else
     return average.snapshotRate.value;
+#endif
 }
 
 // Average rate view
@@ -174,25 +203,34 @@ void advanceAverageRateTab(void)
 
 void drawAverageRateView(void)
 {
+#if defined(RADPRO_RAW_COUNTER)
+    const Rate *rate = &average.rate;
+    uint32_t pulseCount = average.pulseCount;
+    const char *pulseTitle = STRING_PULSES;
+#else
+    const Rate *rate = &average.snapshotRate;
+    uint32_t pulseCount = average.snapshotPulseCount;
+    const char *pulseTitle = STRING_DOSE;
+#endif
     MeasurementStyle style = average.done ? MEASUREMENTSTYLE_DONE : MEASUREMENTSTYLE_NORMAL;
 
-    drawPulseMeasurementValue(getString(STRING_AVERAGE), average.snapshotRate.value, false, average.snapshotRate.confidence, style);
+    drawPulseMeasurementValue(getString(STRING_AVERAGE), rate->value, false, rate->confidence, style);
 
     switch (averageTab)
     {
     case AVERAGE_TAB_TIME:
-        drawMeasurementInfoTime(getString(STRING_TIME), average.snapshotRate.time, style);
+        drawMeasurementInfoTime(getString(STRING_TIME), rate->time, style);
 
         break;
 
     case AVERAGE_TAB_RATE:
-        drawPulseMeasurementInfo(getString(STRING_RATE), average.snapshotRate.value, settings.secondaryDoseUnits, false, style);
+        drawPulseMeasurementInfo(getString(STRING_RATE), rate->value, settings.secondaryDoseUnits, false, style);
 
         break;
 
     case AVERAGE_TAB_DOSE:
         // Pulse count
-        drawPulseMeasurementInfo(getString(STRING_DOSE), average.snapshotPulseCount, DOSE_UNITS_CPM, true, style);
+        drawPulseMeasurementInfo(getString(pulseTitle), pulseCount, DOSE_UNITS_CPM, true, style);
 
         break;
 
@@ -237,6 +275,10 @@ static const char *onAverageMenuGetOption(menu_size_t index, MenuStyle *menuStyl
 
 static void onAverageMenuSelect(menu_size_t index)
 {
+#if defined(RADPRO_RAW_COUNTER)
+    if (settings.averaging != index)
+        clearAverageRate();
+#endif
     settings.averaging = index;
 }
 

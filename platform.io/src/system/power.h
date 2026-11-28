@@ -15,7 +15,7 @@
 
 #include "../ui/view.h"
 
-#if defined(BATTERY_REMOVABLE) || defined(USB_AUTOPOWER_ON) || defined(DATA_MODE)
+#if defined(BATTERY_REMOVABLE) || defined(USB_AUTOPOWER_ON) || (defined(DATA_MODE) && !defined(RADPRO_RAW_COUNTER))
 #define POWER_MENU
 #endif
 
@@ -24,6 +24,9 @@ void initPower(bool value);
 void setPowerEnabled(bool value);
 bool isUSBPowered(void);
 bool isBatteryCharging(void);
+#if defined(H240)
+void h240SleepOnBattery(void);
+#endif
 
 bool wasResetByWatchdog(void);
 void clearResetFlags(void);

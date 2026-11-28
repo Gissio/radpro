@@ -20,6 +20,10 @@
 #define HISTORY_BIN_NUM 201
 #endif
 
+#if defined(RADPRO_RAW_COUNTER)
+#define HISTORY_NO_DATA UINT8_MAX
+#endif
+
 #define HISTORY_VALUE_MIN 0.02F
 #define HISTORY_DECADE 40
 
