@@ -40,6 +40,10 @@
 // Seconds the battery indicator is shown while powered off
 #define BATTERY_INDICATOR_TIME 5
 
+// Consecutive low readings (one per second) before powering off, so a
+// single bad reading can't turn the device off
+#define BATTERY_LOW_READINGS 3
+
 typedef enum
 {
     POWERON_FLASHFAILURE, // Showing the checksum failure screen
@@ -61,6 +65,7 @@ static struct
 
     float batteryVoltage;
     uint8_t batteryLevel;
+    uint8_t batteryLowCount;
     bool previousUSBPowered;
 } power;
 
@@ -139,9 +144,11 @@ static void onPowerOnViewEvent(ViewEvent event)
 
 void boot(void)
 {
-#if !defined(START_POWERED)
+    // The first battery reading is taken while powered off, so the
+    // low-battery check never acts on it
     updatePowerState();
 
+#if !defined(START_POWERED)
     // The debounced power key state needs samples taken after
     // initKeyboard(): wait for a full keyboard sample window
     sleep(KEY_TICKS);
@@ -352,11 +359,16 @@ void updatePowerState(void)
     }
     power.batteryLevel = level;
 
-    // Low battery: power off
+    // Low battery: power off after BATTERY_LOW_READINGS consecutive low
+    // readings
     bool usbPowered = isUSBPowered();
+    uint32_t batteryLowCount = 0;
     if (power.poweredOn &&
         !usbPowered &&
         (voltage < batteryLow[settings.powerBatteryType]))
+        batteryLowCount = power.batteryLowCount + 1;
+    power.batteryLowCount = batteryLowCount;
+    if (batteryLowCount >= BATTERY_LOW_READINGS)
         powerOffWithBatteryIndicator(true);
 
     // USB connected: wake the display (powered off: show the battery

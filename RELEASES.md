@@ -62,6 +62,7 @@
 * Fixed the real-time clock not running when a previous firmware had left it on a different clock source; the clock is now reset.
 * Improved battery voltage measurement accuracy.
 * Fixed the battery level indicator switching back and forth between two levels when the battery voltage is near a level boundary.
+* The counter now turns off for low battery only after three consecutive low readings, so a single erroneous battery reading can no longer turn it off.
 * `radpro-tool` now discards data left over from a previous connection, which could shift every response by one.
 * Reduced firmware size and memory usage through code optimizations.
 * Updated the game engine to **mcu-max 2.0.0**:
