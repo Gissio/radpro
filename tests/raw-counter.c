@@ -34,6 +34,8 @@ static bool flashValid = true;
 static bool panelHealthy;
 static bool hvEnabled;
 static bool usbPowered;
+static float batteryVoltage = 3.8F;
+static bool batteryReadFailsOnce;
 static bool centerDown;
 static unsigned batteryStops;
 static unsigned blankDraws;
@@ -439,6 +441,7 @@ void updateView(void)
         updateEvents();
     }
     usbPowered = false;
+    batteryVoltage = 3.45F;
     sampleSecond(0);
     updateEvents();
     assert(batteryStops == stopsBeforeRelease + 1);
@@ -450,9 +453,11 @@ void updateView(void)
     centerDown = false;
     sampleTicks(SYSTICK_FREQUENCY / 4, 0);
     assert(getKeyboardEvent() == EVENT_KEY_TOGGLEBACKLIGHT);
+    assert(getBatteryLevel() == 0);
+    batteryVoltage = 3.9F;
     activeView(EVENT_KEY_TOGGLEBACKLIGHT);
     activeView(EVENT_DRAW);
-    assert(batteryDraws == 2);
+    assert(batteryDraws == 2 && getBatteryLevel() == 3);
     for (unsigned second = 0; second < 4; ++second)
     {
         sampleSecond(0);
@@ -471,6 +476,19 @@ void updateView(void)
     sampleSecond(0);
     updateEvents();
     assert(hvEnabled && getKeyboardEvent() == EVENT_NONE);
+
+    batteryReadFailsOnce = true;
+    updatePowerState();
+    assert(isPoweredOn() && hvEnabled && getBatteryLevel() == 3);
+
+    batteryVoltage = 0.0F;
+    updatePowerState();
+    assert(!isPoweredOn() && !hvEnabled && getBatteryLevel() == 3);
+
+    batteryVoltage = 2.9F;
+    powerOn();
+    updatePowerState();
+    assert(!isPoweredOn() && !hvEnabled && getBatteryLevel() == 0);
 
     exit(0);
 }
@@ -505,7 +523,16 @@ void h240SleepOnBattery(void)
     assert(!isMeasurementsEnabled() && !hvEnabled);
     ++batteryStops;
 }
-float readBatteryVoltage(void) { return 3.8F; }
+float readBatteryVoltage(void)
+{
+    if (batteryReadFailsOnce)
+    {
+        batteryReadFailsOnce = false;
+        return 0.0F;
+    }
+
+    return batteryVoltage;
+}
 uint32_t readKeyboardKeys(void)
 {
     return centerDown ? 1U << KEY_OK : 0;

@@ -69,6 +69,7 @@ static struct
     bool previousUSBPowered;
 } power;
 
+static uint32_t refreshBatteryLevel(void);
 static void powerOffWithBatteryIndicator(bool batteryIndicator);
 
 #if defined(POWER_MENU)
@@ -261,6 +262,9 @@ static void onPowerOffViewEvent(ViewEvent event)
     {
     case EVENT_KEY_TOGGLEBACKLIGHT:
         // Any key except power (which powers on, see updateView)
+#if defined(H240)
+        refreshBatteryLevel();
+#endif
         showBatteryIndicator();
 
         break;
@@ -367,19 +371,18 @@ static const uint16_t batteryLow[BATTERYTYPE_NUM] = {
 #endif
 };
 
-void updatePowerState(void)
+static uint32_t refreshBatteryLevel(void)
 {
-#if defined(H240)
-    // Update before checking USB, which may start a fresh indicator timer.
-    if (!power.poweredOn && power.batteryIndicatorTimer && --power.batteryIndicatorTimer == 0)
-        hideBatteryIndicator();
-
-    if (power.poweredOn && !h240DisplayHealthy())
-        powerOff();
-#endif
-
-    // Battery level
     float batteryVoltage = readBatteryVoltage();
+#if defined(H240)
+    // Retry an ADC timeout before using it for the low-battery cutoff.
+    if (batteryVoltage == 0.0F)
+    {
+        batteryVoltage = readBatteryVoltage();
+        if (batteryVoltage == 0.0F)
+            return 0;
+    }
+#endif
     power.batteryVoltage = batteryVoltage;
     uint32_t voltage = (uint32_t)(batteryVoltage * BATTERY_VOLTAGE_SCALE);
 
@@ -397,6 +400,22 @@ void updatePowerState(void)
             level = i + 1;
     }
     power.batteryLevel = level;
+
+    return voltage;
+}
+
+void updatePowerState(void)
+{
+#if defined(H240)
+    // Update before checking USB, which may start a fresh indicator timer.
+    if (!power.poweredOn && power.batteryIndicatorTimer && --power.batteryIndicatorTimer == 0)
+        hideBatteryIndicator();
+
+    if (power.poweredOn && !h240DisplayHealthy())
+        powerOff();
+#endif
+
+    uint32_t voltage = refreshBatteryLevel();
 
     // Low battery: power off
     bool usbPowered = isUSBPowered();
