@@ -66,12 +66,12 @@ void drawTitleBar(const char *title)
 
         setFont(font_small);
         setStrokeColor(COLOR_ELEMENT_ACTIVE);
-        drawRowRight(buffer, &rectangle);
+        drawRowRight(buffer, &rectangle, PADDING_RIGHT);
     }
 
     // Battery icon
     setupBatteryIcon(buffer);
-    drawRowRight(buffer, &rectangle);
+    drawRowRight(buffer, &rectangle, PADDING_RIGHT);
 
     // Alert icon
     AlertLevel alertLevel = getAlertLevel();
@@ -87,17 +87,17 @@ void drawTitleBar(const char *title)
             notificationIconFilled = isAlertPending();
 
         setStrokeColor(alertLevelColorIndex[alertLevel]);
-        drawRowRight(notificationIconFilled ? ";" : ":", &rectangle);
+        drawRowRight(notificationIconFilled ? ";" : ":", &rectangle, PADDING_RIGHT);
     }
 
     // Lock icon
     setStrokeColor(COLOR_ELEMENT_NEUTRAL);
     if (isLockModeEnabled())
-        drawRowRight("<", &rectangle);
+        drawRowRight("<", &rectangle, PADDING_RIGHT);
 
     // Sound icon
     if (isSoundIconActive())
-        drawRowRight(settings.pulseSound ? "9" : "8", &rectangle);
+        drawRowRight(settings.pulseSound ? "9" : "8", &rectangle, PADDING_RIGHT);
 
     // Title
     setFont(font_small);

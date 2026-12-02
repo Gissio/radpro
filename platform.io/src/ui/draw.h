@@ -31,6 +31,11 @@ typedef enum
     COLOR_AMPLIFIED_ENABLED_BACKGROUND,
     COLOR_ON_AMPLIFIED_ACTIVE,
 
+    COLOR_SCROLLBAR_TRACK,
+    COLOR_SCROLLBAR_THUMB,
+    COLOR_SCROLLBAR_TRACK_SELECTED,
+    COLOR_SCROLLBAR_THUMB_SELECTED,
+
     COLOR_RUNNING,
     COLOR_WARNING,
     COLOR_ALARM,
@@ -68,6 +73,11 @@ static_assert((COLOR_INSTRUMENT_ENHANCED_TERTIARY == (COLOR_INSTRUMENT_ENHANCED_
                   (COLOR_INSTRUMENT_ENHANCED_SECONDARY_ALARM == (COLOR_INSTRUMENT_ENHANCED_SECONDARY + 4)) &&
                   (COLOR_INSTRUMENT_ENHANCED_TERTIARY_ALARM == (COLOR_INSTRUMENT_ENHANCED_SECONDARY + 5)),
               "Alert level colors must be consecutive");
+
+// On a selected menu item, the scroll bar uses the color two entries later
+static_assert((COLOR_SCROLLBAR_TRACK_SELECTED == (COLOR_SCROLLBAR_TRACK + 2)) &&
+                  (COLOR_SCROLLBAR_THUMB_SELECTED == (COLOR_SCROLLBAR_THUMB + 2)),
+              "Scroll bar colors must be consecutive");
 
 // Metrics
 
@@ -193,7 +203,8 @@ void drawCenteredText(const char *text, const mr_rectangle_t *rectangle, const m
 void drawRightAlignedText(const char *text, const mr_rectangle_t *rectangle, const mr_point_t *offset);
 void drawCenteredMultilineText(const mr_rectangle_t *rectangle, const char *text);
 void drawRowLeft(const char *text, mr_rectangle_t *rectangle);
-void drawRowRight(const char *text, mr_rectangle_t *rectangle);
+// Draws text ending padding pixels left of rectangle->x, then moves rectangle->x to the text's left edge
+void drawRowRight(const char *text, mr_rectangle_t *rectangle, int16_t padding);
 
 void setupBatteryIcon(char *text);
 

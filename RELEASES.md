@@ -5,10 +5,16 @@
 * **Major highlights**
 
   * Added support for the GQ GMC-800V2.
-  * Redesigned the instantaneous rate averaging. Adaptive readings no longer read about 5% too high at low rates. **Adaptive precision** now averages 100 pulses (±20% confidence) instead of 20 pulses over at least 5 seconds. **1 minute** now counts the pulses of the last minute; it previously read too high at low rates (by about 50% with low-sensitivity tubes) and could show spikes. Adaptive averaging now restarts when the rate clearly changes, so readings follow large drops within seconds instead of minutes (for example, after moving away from a radioactive source). The 30 seconds and 10 seconds options were removed; counters set to them switch to **Adaptive fast**.
+  * Redesigned the instantaneous rate averaging:
+    * Adaptive readings no longer read about 5% too high at low rates.
+    * **Adaptive precision** now averages 100 pulses (±20% confidence) instead of 20 pulses over at least 5 seconds.
+    * **1 minute** now counts the pulses of the last minute; it previously read too high at low rates (by about 50% with low-sensitivity tubes) and could show spikes.
+    * Adaptive averaging now restarts when the rate clearly changes, so readings follow large drops within seconds instead of minutes (for example, after moving away from a radioactive source).
+    * The 30 seconds and 10 seconds options were removed; counters set to them switch to **Adaptive fast**.
   * Rate alerts now have hysteresis: once triggered at the alert threshold, they stay active until the rate is clearly below it. Alerts no longer restart repeatedly, and dismissed alerts no longer sound again, while the rate hovers around the threshold.
   * The game now plays reliably: the updated game engine (**mcu-max 2.0.0**) no longer crashes the counter (details under *Random generator and game* below).
   * On color displays, the visual bar now shades the zones above the rate warning and rate alarm levels (except in the night theme), so you can see how close the rate is to an alert before it gets there.
+  * Menus that do not fit on the screen now show a scroll bar, so you can see where you are in the menu and how long it is.
   * Added **Estonian** translation.
 
 * **Measurements and alerts**
@@ -86,7 +92,7 @@
 
 * **Computer connection (USB/serial protocol and `radpro-tool`)**
 
-  * Requests with unexpected arguments, malformed or out-of-range numbers or more than 63 characters, and requests received with lost characters, are now rejected with `ERROR` instead of being partially executed.
+  * Invalid requests are now rejected with `ERROR` instead of being partially executed: requests with unexpected arguments, with malformed or out-of-range numbers, longer than 63 characters, or received with lost characters.
   * Data log downloads interrupted on the counter (by a clock change, a logging mode change, a data log reset or powering off) now end with an `ERROR` record, instead of silently returning incomplete data.
   * Fixed `GET tubeType` returning the wrong tube name for tube types after M4011.
   * Fixed `GET tubeRate` returning incorrect values at very high count rates.
