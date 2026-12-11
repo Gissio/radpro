@@ -15,8 +15,8 @@
 
 #define FIRMWARE_AUTHOR "Gissio"
 #define FIRMWARE_NAME "Rad Pro"
-#define FIRMWARE_VERSION "3.2"
-#define SETTINGS_VERSION {'R','a','d','P','r','o','3','1'}
+#define FIRMWARE_VERSION "3.2.1"
+#define SETTINGS_VERSION {'R','a','d','P','r','o','3','2'}
 
 void initGPIO(void);
 

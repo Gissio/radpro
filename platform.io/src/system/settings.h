@@ -91,6 +91,7 @@ enum
 {
     DOSE_UNITS_SIEVERTS,
     DOSE_UNITS_REM,
+    DOSE_UNITS_ROENTGEN,
     DOSE_UNITS_CPM,
     DOSE_UNITS_CPS,
 
@@ -428,8 +429,8 @@ typedef struct
     unsigned int pulseThreshold : 4;
 
     unsigned int source : 4;
-    unsigned int doseUnits : 2;
-    unsigned int secondaryDoseUnits : 2;
+    unsigned int doseUnits : 3;
+    unsigned int secondaryDoseUnits : 3;
     unsigned int instantaneousAveraging : 3;
     unsigned int averaging : 5;
     unsigned int magneticFieldUnits : 1;

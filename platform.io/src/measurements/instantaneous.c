@@ -66,10 +66,6 @@ static InstantaneousTab instantaneousTab;
 
 void resetInstantaneousRate(void)
 {
-    // Settings from 3.1 may hold the removed 30 s and 10 s modes
-    if (settings.instantaneousAveraging >= INSTANTANEOUSAVERAGING_NUM)
-        settings.instantaneousAveraging = INSTANTANEOUSAVERAGING_ADAPTIVEFAST;
-
     instantaneousTab = INSTANTANEOUS_TAB_BAR;
 
     clearInstantaneousRate();

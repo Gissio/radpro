@@ -17,9 +17,9 @@
 #include "measurements/instantaneous.c"
 
 Settings settings;
-PulseUnits pulseUnits[4] = {{{0, 1}, {0, 1}}, {{0, 1}, {0, 1}}, {{0, 1}, {0, 1}}, {{0, 1}, {0, 1}}};
+PulseUnits pulseUnits[DOSE_UNITS_NUM] = {{{0, 1}, {0, 1}}, {{0, 1}, {0, 1}}, {{0, 1}, {0, 1}}, {{0, 1}, {0, 1}}, {{0, 1}, {0, 1}}};
 const float rateAlerts[16] = {0, 1, 3};
-const int8_t doseUnitsBarMinExponent[4];
+const int8_t doseUnitsBarMinExponent[DOSE_UNITS_NUM];
 
 static bool alertArmed;
 static float tubeDeadTimeCompensation;

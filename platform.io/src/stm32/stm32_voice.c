@@ -341,11 +341,11 @@ static void pushVoiceQueueNumber(float value, uint32_t unit)
 
 // Commands
 
-// Scales Sv and rem to the spoken µSv and mrem
-static const float voiceUnitScales[DOSE_UNITS_NUM] = {1E6F, 1E3F, 1.0F, 1.0F};
+// Scales Sv, rem and R to the spoken µSv, mrem and µR (R has no voice prompt)
+static const float voiceUnitScales[DOSE_UNITS_NUM] = {1E6F, 1E3F, 1E6F, 1.0F, 1.0F};
 static const uint8_t voiceUnits[2][DOSE_UNITS_NUM] = {
-    {VOICE_USVH, VOICE_MREMH, VOICE_CPM, VOICE_CPS},
-    {VOICE_USV, VOICE_MREM, VOICE_NONE, VOICE_NONE},
+    {VOICE_USVH, VOICE_MREMH, VOICE_NONE, VOICE_CPM, VOICE_CPS},
+    {VOICE_USV, VOICE_MREM, VOICE_NONE, VOICE_NONE, VOICE_NONE},
 };
 
 static void pushVoiceQueueMeasurement(float value, bool isDose)
