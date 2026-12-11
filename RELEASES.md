@@ -3,7 +3,7 @@
 ## 3.2.1
 
 * Added **Roentgen** dose units (R/h and R), using the usual 1 R = 0.01 Sv (1 µSv/h = 100 µR/h). Voice alerts read Roentgen rates in µR/h without saying the unit.
-* Updating resets the settings, the cumulative dose and the tube life statistics.
+* Improved the **Korean** translation.
 
 ## 3.2 "Gambit"
 

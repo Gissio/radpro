@@ -221,7 +221,7 @@
 #define STRING_THEME "테마"
 #define STRING_BRIGHTNESS "밝기"
 #define STRING_CONTRAST "대비"
-#define STRING_SLEEP "절전"
+#define STRING_SLEEP "화면 꺼짐"
 
 // Display theme menu items
 #define STRING_THEME_DAY "낮"
