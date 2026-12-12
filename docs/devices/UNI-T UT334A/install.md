@@ -21,7 +21,7 @@ Windows only:
 * **High voltage:** the HV section carries about 400 V. The SWD pads are away from it, but do not touch the HV parts while the device is open.
 * **Never connect the ST-LINK 3.3 V pin.** The board runs from its own battery (3.0 V). Powered from the ST-LINK, the MCU browns out during erase/program and the flash ends up half written.
 * **Never accept "unlock", "unsecure" or "remove read protection"** in any tool. On this MCU it erases the whole chip, including the system firmware.
-* Do not use STM32CubeProgrammer or ST-LINK Utility: the MCU is a Fudan FM33LC043N, not an STM32.
+* Do not use STM32CubeProgrammer or ST-LINK Utility.
 
 ## Step 1: Download the Firmware
 
