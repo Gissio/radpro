@@ -32,4 +32,4 @@ To recover your GQ GMC-800 Geiger counter, try the following steps:
 
 ## UNI-T UT334A
 
-To recover your UNI-T UT334A Geiger counter, follow the [installation instructions](devices/UNI-T%20UT334A/install.md). If the device stays dark after a failed session, see the troubleshooting notes in [Step 4](devices/UNI-T%20UT334A/install.md#step-4-flash-rad-pro).
+To recover your UNI-T UT334A Geiger counter, follow the [installation instructions](devices/UNI-T%20UT334A/install.md). If the device stays dark after a failed session, see the [troubleshooting notes](devices/UNI-T%20UT334A/install.md#troubleshooting).
