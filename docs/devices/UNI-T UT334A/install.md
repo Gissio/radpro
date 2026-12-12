@@ -2,8 +2,6 @@
 
 This guide explains how to install **Rad Pro** on UNI-T UT334A Geiger counters.
 
-The UT334A has no USB data connection: its USB-C socket only charges. Installing, updating and restoring always go through the SWD pads inside the device.
-
 ## What You'll Need
 
 * An **ST-LINK V2 programmer** (or compatible clone)
