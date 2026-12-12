@@ -29,3 +29,7 @@ To recover your GQ GMC-800 Geiger counter, try the following steps:
 1. **Power cycle the device:** Disconnect the USB cable, remove the battery, wait 10 seconds, then reinsert the battery and press the power button to restart the device.
 2. **Use the Rad Pro web installer:** If the power cycle does not resolve the issue, keep the battery removed and run the Rad Pro web installer to start the recovery process.
 3. **Reinstall original firmware:** If the issue persists, contact GQ Electronics at [support@gqelectronicsllc.com](mailto:support@gqelectronicsllc.com) with your device model and serial number to request the latest firmware update.
+
+## UNI-T UT334A
+
+To recover your UNI-T UT334A Geiger counter, follow the [installation instructions](devices/UNI-T%20UT334A/install.md). If the device stays dark after a failed session, see the troubleshooting notes in [Step 4](devices/UNI-T%20UT334A/install.md#step-4-flash-rad-pro).

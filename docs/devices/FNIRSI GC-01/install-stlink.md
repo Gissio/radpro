@@ -105,7 +105,7 @@ Rad Pro is flashed to the device.
 ## Step 5: Finish Up
 
 * Disconnect the ST-LINK
-* Reassemble the device0
+* Reassemble the device
 
 ## Step 6: Basic Controls
 

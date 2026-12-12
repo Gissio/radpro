@@ -1,6 +1,7 @@
 [base]
 platform = ststm32
-framework = cmsis
+; Referenced only via --defsym below, so the dependency finder can't see it
+lib_deps = qfplib
 build_flags =
     -flto
     -fno-move-loop-invariants
@@ -31,8 +32,16 @@ debug_build_flags =
 	-Og -g2 -ggdb2
     -DDEBUG
 
-[fs2011]
+[stm32]
 extends = base
+framework = cmsis
+
+[fm33]
+extends = base
+lib_ignore = libusb_stm32
+
+[fs2011]
+extends = stm32
 build_flags =
     ${base.build_flags}
     -DFS2011
@@ -68,7 +77,7 @@ build_flags =
     ${fs2011.build_flags}
 
 [bosean-fs600_fs1000]
-extends = base
+extends = stm32
 board = stm32g070cb
 build_flags =
     ${base.build_flags}
@@ -100,7 +109,7 @@ build_flags =
     -DKEYBOARD_2_KEYS
 
 [bosean-fs5000]
-extends = base
+extends = stm32
 board = stm32l431rc
 ; extra_scripts = pre:scripts/hardfloat.py
 build_flags =
@@ -121,7 +130,7 @@ build_flags =
 lib_ignore = libusb_stm32
 
 [fnirsi-gc01]
-extends = base
+extends = stm32
 build_flags =
     ${base.build_flags}
     -DGC01
@@ -156,7 +165,7 @@ build_flags =
     -DGAME
 
 [fnirsi-gc03]
-extends = base
+extends = stm32
 board = ch32f203rc
 build_flags =
     ${base.build_flags}
@@ -183,7 +192,7 @@ board_upload.offset_address = 0x08006000
 upload_flags = -c set CPUTAPID 0x2ba01477
 
 [gq-gmc800]
-extends = base
+extends = stm32
 board = gd32f303rc
 ; extra_scripts = pre:scripts/hardfloat.py
 build_flags =
@@ -208,7 +217,7 @@ lib_ignore = libusb_stm32
 upload_flags = -c set CPUTAPID 0x2ba01477
 
 [gq-gmc800v2]
-extends = base
+extends = stm32
 board = gd32f303rc
 ; extra_scripts = pre:scripts/hardfloat.py
 build_flags =
@@ -234,3 +243,19 @@ build_flags =
 board_build.ldscript = scripts/gmc800v2.ld
 board_upload.offset_address = 0x08005000
 upload_flags = -c set CPUTAPID 0x2ba01477
+
+[uni-t-ut334a]
+extends = fm33
+board = fm33lc043n
+build_flags =
+    ${base.build_flags}
+    -DUT334A
+    -DFIRMWARE_BASE=0x00000000
+    -DKEYBOARD_3_KEYS
+    -DDISPLAY_240X320
+    -DDISPLAY_COLOR
+    -DBUZZER
+    -DPULSE_LED
+    -DALERT_LED
+    -DGAME
+board_build.ldscript = scripts/ut334a.ld
