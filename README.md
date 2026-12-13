@@ -44,9 +44,9 @@ Supported devices:
 
 ## Tools & Software
 
-* [GeigerLog](https://sourceforge.net/projects/geigerlog/) – Data analysis software for PC
-* [Rad Pro Log Viewer](https://github.com/mayrthom/RadPro-LogViewer) – Data analysis app for Android
-* [Rad Pro WiFi Bridge](https://github.com/SunboX/radpro-wifi-bridge) – MQTT WiFi Bridge for Rad Pro
+* [GeigerLog](https://sourceforge.net/projects/geigerlog/) – A combination of data logger, presenter, and analyzer
+* [Rad Pro Log Viewer](https://github.com/mayrthom/RadPro-LogViewer) – Android app to visualize and store logged data from geigercounters running the RadPro firmware
+* [Rad Pro WiFi Bridge](https://github.com/SunboX/radpro-wifi-bridge) – A MQTT WiFi Bridge for Rad Pro-enabled commercially available Geiger counters
 * [Radiation map](https://github.com/pragamichele/Radiation-map) – Merges Geiger counter data logs with GPS tracks
 * [Rad Pro Live Logger](https://github.com/MarJerFi/RadPro-Live-Logger) – Lightweight real-time radiation monitoring, charting, and CSV data logging
 * [radscope](https://github.com/gaidardzhiev/radscope) – Programmable, stream-oriented scientific measurement system integrating radiation acquisition, statistical analysis and geospatial mapping.
