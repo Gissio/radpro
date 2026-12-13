@@ -49,6 +49,7 @@ Supported devices:
 * [Rad Pro WiFi Bridge](https://github.com/SunboX/radpro-wifi-bridge) – MQTT WiFi Bridge for Rad Pro
 * [Radiation map](https://github.com/pragamichele/Radiation-map) – Merges Geiger counter data logs with GPS tracks
 * [Rad Pro Live Logger](https://github.com/MarJerFi/RadPro-Live-Logger) – Lightweight real-time radiation monitoring, charting, and CSV data logging
+* [radscope](https://github.com/gaidardzhiev/radscope) – Programmable, stream-oriented scientific measurement system integrating radiation acquisition, statistical analysis and geospatial mapping.
 
 ## Acknowledgements
 

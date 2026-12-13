@@ -6,6 +6,8 @@
 * Added **Roentgen** dose units (R/h and R), using the usual 1 R = 0.01 Sv (1 µSv/h = 100 µR/h). Voice alerts read Roentgen rates in µR/h without saying the unit.
 * Improved the **Korean** translation.
 
+AI Disclaimer: Claude Code was used for code and documentation review.
+
 ## 3.2 "Gambit"
 
 * **Major highlights**
