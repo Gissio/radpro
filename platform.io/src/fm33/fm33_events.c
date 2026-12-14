@@ -13,6 +13,10 @@
 #include "../system/events.h"
 #include "../system/power.h"
 
+// The power key must be up this long before deep sleep: otherwise the long
+// press that powered off, or its release bounce, wakes the device at once
+#define POWER_KEY_RELEASE_TICKS 50
+
 static bool powerOffRequested;
 
 void initEvents(void)
@@ -50,6 +54,8 @@ void setPowerEnabled(bool value)
 
 void sleep(uint32_t value)
 {
+    static uint32_t powerKeyDownTick;
+
     uint32_t targetTick = currentTick + value;
     bool waiting;
 
@@ -57,10 +63,14 @@ void sleep(uint32_t value)
     {
         iwdt_reload();
 
+        if (!gpio_get(KEY_OK_PORT, KEY_OK_PIN))
+            powerKeyDownTick = currentTick;
+
         // Powered off: deep sleep until the power key or USB wakes the
         // device. With USB, the device stays awake to show the battery
         // indicator.
-        if (powerOffRequested && !isUSBPowered())
+        if (powerOffRequested && !isUSBPowered() &&
+            ((currentTick - powerKeyDownTick) >= POWER_KEY_RELEASE_TICKS))
             enterDeepSleep();
 
         // Check and sleep with IRQs masked, so a tick arriving between the

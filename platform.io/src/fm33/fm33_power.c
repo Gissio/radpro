@@ -70,6 +70,9 @@ static void setupOutputLow(GPIO_Type *port, uint32_t pin)
 
 void enterDeepSleep(void)
 {
+    // The RTC keeps time on LSCLK while off; the last reset put it on LPOSC
+    switchLSCLKToXTLF();
+
     __disable_irq();
 
     SysTick->CTRL = 0;
@@ -82,6 +85,10 @@ void enterDeepSleep(void)
 
     // HV converter supply and battery divider off
     gpio_clear(PWR_EN_PORT, PWR_EN_PIN);
+
+    // ADC reference buffer off (initADC() turns it on after the reset).
+    // VREF1p2 itself stays on: the BOR power-down reset needs it.
+    clear_bits(VREF->BUFCR, VREF_BUFCR_VREFBUFFER_EN);
 
     // Backlight, buzzer, LEDs off
     setupOutputLow(DISPLAY_BACKLIGHT_PORT, DISPLAY_BACKLIGHT_PIN);

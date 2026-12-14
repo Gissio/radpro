@@ -8,7 +8,8 @@
  *
  * The RTC runs on LSCLK: the 32.768 kHz crystal (XTLF) once it oscillates,
  * otherwise the internal LPOSC. The RTC is not reset by a system reset;
- * XTLF and LSCLK are.
+ * XTLF and LSCLK are. Waking from deep sleep resets the MCU, so LSCLK is
+ * switched to XTLF on power-on and again before each deep sleep.
  */
 
 #if defined(FM33)
@@ -35,7 +36,8 @@ typedef struct
     uint32_t year;
 } RTCRegisters;
 
-static bool rtcInitialized;
+// Cleared by a system reset, like LSCLKSEL
+static bool lsclkSwitchTried;
 
 static uint32_t encodeBCD(uint32_t value)
 {
@@ -107,30 +109,38 @@ static void setRTCRegisters(const RTCRegisters *registers, uint32_t weekday)
     }
 }
 
-void initRTC(void)
+void switchLSCLKToXTLF(void)
 {
-    // Called on every power-on: start the crystal only once
-    if (rtcInitialized)
+    // Once per boot: XTLF was started by initSystem()
+    if (lsclkSwitchTried)
         return;
 
-    rtcInitialized = true;
+    lsclkSwitchTried = true;
 
-    // XTLF was started by initSystem(), as a system reset stops it. Switch
-    // LSCLK to XTLF once it oscillates. Without it, LSCLK stays on LPOSC;
-    // LSCATS falls back to LPOSC should XTLF stop later.
-    for (uint32_t i = RTC_XTLF_STARTUP_TIMEOUT; i; i--)
+    // Switch LSCLK to XTLF once it oscillates (LFDETO = 1). Without it,
+    // LSCLK stays on LPOSC; LSCATS falls back to LPOSC should XTLF stop
+    // later. Waits without sleep(), which may enter deep sleep.
+    uint32_t startTick = currentTick;
+    while ((currentTick - startTick) < RTC_XTLF_STARTUP_TIMEOUT)
     {
+        iwdt_reload();
+
         if (get_bits(FDET->ISR, FDET_ISR_LFDETO))
         {
             clear_bits(RCC->SYSCLKCR, RCC_SYSCLKCR_LSCATS);
             RCC->LSCLKSEL = RCC_LSCLKSEL_XTLF;
             set_bits(RCC->SYSCLKCR, RCC_SYSCLKCR_LSCATS);
 
-            break;
+            return;
         }
 
-        syncTick();
+        __WFI();
     }
+}
+
+void initRTC(void)
+{
+    switchLSCLKToXTLF();
 
     // Power-on reset: start at 2000-01-01 00:00:00
     if (RTC->BKR0 != RTC_MAGIC)

@@ -25,4 +25,7 @@ void skipTubePulseInterval(void);
 // Sleeps until the power key or USB wakes the device, then resets it
 void enterDeepSleep(void);
 
+// Switches LSCLK (the RTC clock) to the crystal, once per boot (fm33_rtc.c)
+void switchLSCLKToXTLF(void);
+
 #endif
