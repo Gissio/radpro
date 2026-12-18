@@ -35,6 +35,30 @@ A previous client that closed the port before reading its response may leave tha
   OK FS2011 (STM32F051C8);Rad Pro 2.0/en;b5706d937087f975b5812810
   ```
 
+### Get Device Power
+
+* **Request**: `GET devicePower\r\n`
+* **Response**: `OK [value]\r\n`
+* **Description**: Returns the device's power state (`0`: off, `1`: on).
+* **Example**:
+
+  ```text
+  GET devicePower
+  OK 1
+  ```
+
+### Set Device Power
+
+* **Request**: `SET devicePower [value]\r\n`
+* **Response**: `OK\r\n`
+* **Description**: Sets the device's power state (`0`: off, `1`: on).
+* **Example**:
+
+  ```text
+  SET devicePower 1
+  OK
+  ```
+
 ### Get Device Battery Voltage
 
 * **Request**: `GET deviceBatteryVoltage\r\n`
@@ -47,7 +71,7 @@ A previous client that closed the port before reading its response may leave tha
   OK 1.421
   ```
 
-### GEt Device Date And Time
+### Get Device Date And Time
 
 * **Request**: `GET deviceTime\r\n`
 * **Response**: `OK [value]\r\n`
@@ -59,7 +83,7 @@ A previous client that closed the port before reading its response may leave tha
   OK 1690000000
   ```
 
-### SEt Device Date And Time
+### Set Device Date And Time
 
 * **Request**: `SET deviceTime [value]\r\n`
 * **Response**: `OK\r\n`
@@ -87,7 +111,7 @@ A previous client that closed the port before reading its response may leave tha
 
 * **Request**: `SET deviceTimeZone [value]\r\n`
 * **Response**: `OK\r\n`
-* **Description**: Sets the device's time zone offset from UTC (in hours).
+* **Description**: Sets the device's time zone offset from UTC (in hours), rounded to the nearest whole hour.
 * **Example**:
 
   ```text
@@ -227,7 +251,7 @@ A previous client that closed the port before reading its response may leave tha
   OK
   ```
 
-### Get tube PWM Duty Cycle (Supported Devices)
+### Get Tube PWM Duty Cycle (Supported Devices)
 
 * **Request**: `GET tubeHVDutyCycle\r\n`
 * **Response**: `OK [value]\r\n`
