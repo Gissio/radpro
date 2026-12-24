@@ -120,6 +120,9 @@ extern "C" {
  * @param textbuffer A user-provided buffer for rendering text, one byte per pixel.
  * It must hold at least the bounding box of the largest font used (width * height
  * bytes), otherwise text is not drawn. A larger buffer sends text in fewer transfers.
+ * It must be zero-filled (static buffers already are; clear one from malloc() or
+ * the stack with memset()). Text drawing leaves it zero-filled, so don't use it
+ * for anything else.
  * @param textbuffer_size  The size of the user-provided buffer.
  * @param sleep_callback A user-provided sleep callback.
  * @param set_reset_callback A user-provided set reset callback.

@@ -108,10 +108,12 @@ void mr_st7789_init(mr_t *mr,
     mr_send_sequence(mr, mr_st7789_init_sequence);
 
     // Set rotation
-    mr_set_chipselect(mr, true);
-    mr_send_command(mr, MR_ST7789_MADCTL);
-    mr_send_data(mr, mr_st7789_madctl[rotation]);
-    mr_set_chipselect(mr, false);
+    const uint8_t rotation_sequence[] = {
+        MR_SEND_COMMAND(MR_ST7789_MADCTL),
+        MR_SEND_DATA(mr_st7789_madctl[rotation]),
+        MR_END(),
+    };
+    mr_send_sequence(mr, rotation_sequence);
 }
 
 void mr_st7789_set_display(mr_t *mr,
@@ -139,14 +141,15 @@ static void mr_st7789_send_short(mr_t *mr,
     mr_send_data(mr, (value >> 0) & 0xff);
 }
 
+// Sends the address range from start for length addresses
 static void mr_st7789_send_addresses(mr_t *mr,
                                      uint8_t command,
-                                     uint16_t start_address,
-                                     uint16_t end_address)
+                                     uint16_t start,
+                                     uint16_t length)
 {
     mr_send_command(mr, command);
-    mr_st7789_send_short(mr, start_address);
-    mr_st7789_send_short(mr, end_address);
+    mr_st7789_send_short(mr, start);
+    mr_st7789_send_short(mr, start + length - 1);
 }
 
 static bool mr_st7789_setup_buffer(mr_t *mr,
@@ -161,13 +164,13 @@ static bool mr_st7789_setup_buffer(mr_t *mr,
     mr_st7789_send_addresses(mr,
                              MR_ST7789_CASET,
                              rectangle->x,
-                             rectangle->x + rectangle->width - 1);
+                             rectangle->width);
 
     // Set row addresses
     mr_st7789_send_addresses(mr,
                              MR_ST7789_RASET,
                              rectangle->y,
-                             rectangle->y + rectangle->height - 1);
+                             rectangle->height);
 
     // Write memory
     mr_send_command(mr, MR_ST7789_RAMWR);
@@ -185,10 +188,9 @@ static void mr_st7789_draw_rectangle(mr_t *mr,
     {
         mr_send_callback_t send16 = mr->send16_callback;
 
-        for (uint32_t i = 0;
-             i < ((uint32_t)rectangle->width *
-                  (uint32_t)rectangle->height);
-             i++)
+        for (uint32_t i = (uint32_t)rectangle->width * rectangle->height;
+             i;
+             i--)
             send16(mr->fill_color);
 
         mr_set_chipselect(mr, false);
@@ -204,21 +206,14 @@ static void mr_st7789_draw_bitmap(mr_t *mr,
     {
         mr_send_callback_t send16 = mr->send16_callback;
 
-        mr_point_t position;
-        for (position.y = rectangle->y;
-             position.y < rectangle->y + rectangle->height;
-             position.y++)
+        for (int32_t y = 0; y < rectangle->height; y++)
         {
-            uint32_t source_index = 0;
-
-            for (position.x = rectangle->x;
-                 position.x < rectangle->x + rectangle->width;
-                 position.x++)
-                send16(mr_get_bitmap_pixel(bitmap, source_index++)
+            for (int32_t x = 0; x < rectangle->width; x++)
+                send16(mr_get_bitmap_pixel(bitmap, x)
                            ? mr->stroke_color
                            : mr->fill_color);
 
-            bitmap += ((source_index + 7) >> 3);
+            bitmap += (rectangle->width + 7) >> 3;
         }
 
         mr_set_chipselect(mr, false);
@@ -235,10 +230,9 @@ static void mr_st7789_draw_image(mr_t *mr,
     {
         mr_send_callback_t send16 = mr->send16_callback;
 
-        for (uint32_t i = 0;
-             i < ((uint32_t)rectangle->width *
-                  (uint32_t)rectangle->height);
-             i++)
+        for (uint32_t i = (uint32_t)rectangle->width * rectangle->height;
+             i;
+             i--)
             send16(*image++);
 
         mr_set_chipselect(mr, false);
@@ -255,15 +249,10 @@ static void mr_st7789_draw_textbuffer(mr_t *mr,
     {
         mr_send_callback_t send16 = mr->send16_callback;
 
-        mr_point_t position;
-        for (position.y = 0;
-             position.y < rectangle->height;
-             position.y++)
+        for (int32_t y = 0; y < rectangle->height; y++)
         {
-            for (position.x = 0;
-                 position.x < rectangle->width;
-                 position.x++)
-                send16(mr->blend_table[buffer[position.x]]);
+            for (int32_t x = 0; x < rectangle->width; x++)
+                send16(mr->blend_table[buffer[x]]);
 
             buffer += buffer_pitch;
         }

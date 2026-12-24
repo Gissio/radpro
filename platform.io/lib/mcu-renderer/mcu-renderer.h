@@ -347,8 +347,10 @@ void mr_set_font(mr_t *mr,
  * @param rectangle The rectangle containing the text.
  * @param offset The upper (ascent) left corner of the text relative to the text rectangle.
  *
- * @return false if the text could not be drawn, because the display's text
- * buffer is smaller than the font's bounding box (width * height bytes).
+ * @return false if the text could not be drawn completely: the display's text
+ * buffer is smaller than the font's bounding box (width * height bytes), and
+ * nothing is drawn, or a glyph extends outside the font's bounding box, and the
+ * pixels outside are clipped.
  */
 bool mr_draw_text(mr_t *mr,
                   const char *str,

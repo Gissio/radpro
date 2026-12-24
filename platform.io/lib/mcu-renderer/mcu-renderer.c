@@ -128,12 +128,12 @@ static mr_charcode mr_decode_utf16(const uint8_t **strp)
 
 // Data decoding
 
-static uint8_t mr_get_unsigned_bits(mr_bitstream_t *br, uint8_t bitnum)
+static uint32_t mr_get_unsigned_bits(mr_bitstream_t *br, uint32_t bitnum)
 {
-    uint8_t start_bit_index = br->bit_index;
-    uint8_t end_bit_index = start_bit_index + bitnum;
+    uint32_t start_bit_index = br->bit_index;
+    uint32_t end_bit_index = start_bit_index + bitnum;
 
-    uint8_t value = (*br->data >> start_bit_index);
+    uint32_t value = *br->data >> start_bit_index;
 
     if (end_bit_index >= 8)
     {
@@ -146,21 +146,7 @@ static uint8_t mr_get_unsigned_bits(mr_bitstream_t *br, uint8_t bitnum)
 
     br->bit_index = end_bit_index;
 
-    value &= (1 << bitnum) - 1;
-
-    return value;
-}
-
-static int8_t mr_get_signed_bits(mr_bitstream_t *br,
-                                 uint8_t bitnum)
-{
-    int8_t value = (int8_t)mr_get_unsigned_bits(br, bitnum);
-
-    uint8_t shift = 8 - bitnum;
-    value <<= shift;
-    value >>= shift;
-
-    return value;
+    return value & ((1U << bitnum) - 1);
 }
 
 static int16_t mr_get_short(const int16_t *data)
@@ -242,39 +228,6 @@ static inline int16_t mr_max(int16_t a,
     return (a > b) ? a : b;
 }
 
-static bool mr_intersect_rectangles(const mr_rectangle_t *a,
-                                    const mr_rectangle_t *b,
-                                    mr_rectangle_t *out)
-{
-    int16_t a_min, a_max, b_min, b_max;
-
-    a_min = a->x;
-    a_max = a_min + a->width;
-    b_min = b->x;
-    b_max = b_min + b->width;
-
-    if ((a_min > b_max) ||
-        (b_min > a_max))
-        return false;
-
-    out->x = mr_max(a_min, b_min);
-    out->width = mr_min(a_max, b_max) - out->x;
-
-    a_min = a->y;
-    a_max = a_min + a->height;
-    b_min = b->y;
-    b_max = b_min + b->height;
-
-    if ((a_min > b_max) ||
-        (b_min > a_max))
-        return false;
-
-    out->y = mr_max(a_min, b_min);
-    out->height = mr_min(a_max, b_max) - out->y;
-
-    return true;
-}
-
 static inline bool mr_is_point_in_rect(const mr_point_t *p,
                                        const mr_rectangle_t *r)
 {
@@ -305,35 +258,21 @@ void mr_send_sequence(mr_t *mr,
 {
     mr_set_chipselect(mr, true);
 
-    while (true)
+    // MR_END() has no value byte
+    mr_sequence_t sequenceCommand;
+    while ((sequenceCommand = *sequence++) != MR_SEQ_END)
     {
-        mr_sequence_t sequenceCommand = *sequence++;
         uint8_t value = *sequence++;
 
-        switch (sequenceCommand)
-        {
-        case MR_SEQ_SLEEP:
+        if (sequenceCommand == MR_SEQ_SLEEP)
             mr->sleep_callback(value);
-
-            break;
-
-        case MR_SEQ_SET_RESET:
+        else if (sequenceCommand == MR_SEQ_SET_RESET)
             mr->set_reset_callback(value);
-
-            break;
-
-        case MR_SEQ_SEND_COMMAND:
-            mr_send_command(mr, value);
-
-            break;
-
-        case MR_SEQ_SEND_DATA:
-            mr_send_data(mr, value);
-
-            break;
-
-        case MR_SEQ_END:
-            return;
+        else
+        {
+            // MR_SEQ_SEND_COMMAND or MR_SEQ_SEND_DATA
+            mr_set_command(mr, sequenceCommand == MR_SEQ_SEND_COMMAND);
+            mr_send(mr, value);
         }
     }
 
@@ -408,9 +347,11 @@ void mr_draw_rectangle_framebuffer_color(mr_t *mr,
 
 // Image rendering
 
-void mr_draw_bitmap_framebuffer_monochrome_vertical(mr_t *mr,
-                                                    const mr_rectangle_t *rectangle,
-                                                    const uint8_t *bitmap)
+// Draws a bitmap into a monochrome vertical or a color framebuffer
+static MR_ALWAYS_INLINE void mr_draw_bitmap_framebuffer(mr_t *mr,
+                                                        const mr_rectangle_t *rectangle,
+                                                        const uint8_t *bitmap,
+                                                        bool is_monochrome)
 {
     mr_point_t position;
 
@@ -423,39 +364,33 @@ void mr_draw_bitmap_framebuffer_monochrome_vertical(mr_t *mr,
         for (position.x = rectangle->x;
              position.x < rectangle->x + rectangle->width;
              position.x++)
-            mr_set_pixel_framebuffer_monochrome_vertical(mr,
-                                                         &position,
-                                                         mr_get_bitmap_pixel(bitmap, source_index++)
-                                                             ? mr->stroke_color
-                                                             : mr->fill_color);
+        {
+            mr_color_t color = mr_get_bitmap_pixel(bitmap, source_index++)
+                                   ? mr->stroke_color
+                                   : mr->fill_color;
+
+            if (is_monochrome)
+                mr_set_pixel_framebuffer_monochrome_vertical(mr, &position, color);
+            else
+                mr_set_pixel_framebuffer_color(mr, &position, color);
+        }
 
         bitmap += ((source_index + 7) >> 3);
     }
+}
+
+void mr_draw_bitmap_framebuffer_monochrome_vertical(mr_t *mr,
+                                                    const mr_rectangle_t *rectangle,
+                                                    const uint8_t *bitmap)
+{
+    mr_draw_bitmap_framebuffer(mr, rectangle, bitmap, true);
 }
 
 void mr_draw_bitmap_framebuffer_color(mr_t *mr,
                                       const mr_rectangle_t *rectangle,
                                       const uint8_t *bitmap)
 {
-    mr_point_t position;
-
-    for (position.y = rectangle->y;
-         position.y < rectangle->y + rectangle->height;
-         position.y++)
-    {
-        uint32_t source_index = 0;
-
-        for (position.x = rectangle->x;
-             position.x < rectangle->x + rectangle->width;
-             position.x++)
-            mr_set_pixel_framebuffer_color(mr,
-                                           &position,
-                                           mr_get_bitmap_pixel(bitmap, source_index++)
-                                               ? mr->stroke_color
-                                               : mr->fill_color);
-
-        bitmap += ((source_index + 7) >> 3);
-    }
+    mr_draw_bitmap_framebuffer(mr, rectangle, bitmap, false);
 }
 
 void mr_draw_image_framebuffer_monochrome_vertical(mr_t *mr,
@@ -524,19 +459,31 @@ static void mr_update_blend_table(mr_t *mr)
                                            i);
 }
 
+// Scales a pixel value to alpha: round(value * 32 / max)
+#if defined(__ARM_FEATURE_IDIV)
+
 static inline uint8_t mr_get_alpha(uint8_t pixel_bitnum,
                                    uint8_t value)
 {
-    // Scale to 6 bits by replicating the value's bits
-    uint8_t alpha = 0;
+    uint32_t max_value = (1U << pixel_bitnum) - 1;
 
-    for (int8_t shift = 6 - pixel_bitnum;
-         shift > -pixel_bitnum;
-         shift -= pixel_bitnum)
-        alpha |= (shift >= 0) ? (value << shift) : (value >> -shift);
-
-    return (alpha + 1) >> 1;
+    return (value * 32 + max_value / 2) / max_value;
 }
+
+#else
+
+// Without a hardware divider: (value * factor + 128) >> 8 is exact for every
+// value of 1 to 8 bpp
+static const uint16_t mr_alpha_factors[] = {
+    8189, 2727, 1167, 544, 264, 128, 64, 32};
+
+static inline uint8_t mr_get_alpha(uint8_t pixel_bitnum,
+                                   uint8_t value)
+{
+    return (value * mr_alpha_factors[pixel_bitnum - 1] + 128) >> 8;
+}
+
+#endif
 
 // Glyph decoding
 
@@ -560,47 +507,49 @@ static void mr_init_glyph_decoder(mr_t *mr,
     decoder->repeat_index = 0;
 }
 
+// Returns the number of 1 bits before the next 0 bit
+static uint32_t mr_get_unary(mr_bitstream_t *bitstream)
+{
+    uint32_t value = 0;
+
+    while (mr_get_unsigned_bits(bitstream, 1))
+        value++;
+
+    return value;
+}
+
 // Decodes the next run of equal pixels of the current glyph.
 // Returns the run length and sets *value to the pixel value.
-static uint16_t mr_get_glyph_run(mr_glyph_decoder_t *decoder,
+static uint32_t mr_get_glyph_run(mr_glyph_decoder_t *decoder,
                                  uint8_t *value)
 {
     const mr_font_header_t *font_header = decoder->font_header;
     mr_bitstream_t *bitstream = &decoder->bitstream;
 
-    uint8_t pixel_bitnum = font_header->glyph_pixel_bitnum;
-    int16_t white_value = (1 << pixel_bitnum) - 1;
+    uint32_t pixel_bitnum = font_header->glyph_pixel_bitnum;
+    uint32_t white_value = (1U << pixel_bitnum) - 1;
 
-    uint16_t runlength;
+    uint32_t pixel_value;
+    uint32_t runlength;
 
     while (true)
     {
-        *value = mr_get_unsigned_bits(bitstream, pixel_bitnum);
+        pixel_value = mr_get_unsigned_bits(bitstream, pixel_bitnum);
 
-        if (*value &&
-            (*value != white_value))
-        {
-            runlength = 1;
-
+        runlength = 1;
+        if (pixel_value &&
+            (pixel_value != white_value))
             break;
-        }
 
         // Black or white run
-        int8_t runlength_bitnum = !*value
-                                      ? font_header->glyph_repeat_black_bitnum
-                                      : font_header->glyph_repeat_white_bitnum;
+        uint32_t runlength_bitnum = !pixel_value
+                                        ? font_header->glyph_repeat_black_bitnum
+                                        : font_header->glyph_repeat_white_bitnum;
 
-        uint16_t runlength_remainder =
-            mr_get_unsigned_bits(bitstream, runlength_bitnum);
+        runlength = mr_get_unsigned_bits(bitstream, runlength_bitnum);
+        runlength += mr_get_unary(bitstream) << runlength_bitnum;
 
-        uint16_t runlength_quotient = 0;
-        while (mr_get_unsigned_bits(bitstream, 1))
-            runlength_quotient++;
-
-        runlength = (runlength_quotient << runlength_bitnum) +
-                    runlength_remainder;
-
-        if (*value)
+        if (pixel_value)
         {
             runlength++;
 
@@ -611,13 +560,8 @@ static uint16_t mr_get_glyph_run(mr_glyph_decoder_t *decoder,
             break;
 
         // Repeat marker: the following runs are repeated
-        decoder->repeat_length = 2;
-        while (mr_get_unsigned_bits(bitstream, 1))
-            decoder->repeat_length++;
-
-        decoder->repeat_num = 1;
-        while (mr_get_unsigned_bits(bitstream, 1))
-            decoder->repeat_num++;
+        decoder->repeat_length = 2 + mr_get_unary(bitstream);
+        decoder->repeat_num = 1 + mr_get_unary(bitstream);
 
         decoder->repeat_index = decoder->repeat_length;
         decoder->repeat_bitstream = *bitstream;
@@ -638,6 +582,8 @@ static uint16_t mr_get_glyph_run(mr_glyph_decoder_t *decoder,
         }
     }
 
+    *value = pixel_value;
+
     return runlength;
 }
 
@@ -652,12 +598,18 @@ static mr_point_t mr_get_glyph_position(mr_t *mr,
 
 // Glyph drawing
 
-static void mr_draw_glyph_framebuffer_monochrome_vertical(mr_t *mr,
-                                                          const mr_point_t *pen,
-                                                          const mr_rectangle_t *rectangle)
+// Draws the glyph into a monochrome vertical framebuffer, where every non-blank
+// pixel is set to the stroke color, or into a color framebuffer, where pixels
+// are blended
+static MR_ALWAYS_INLINE void mr_draw_glyph_framebuffer(mr_t *mr,
+                                                       const mr_point_t *pen,
+                                                       const mr_rectangle_t *rectangle,
+                                                       bool is_monochrome)
 {
     mr_glyph_decoder_t decoder;
     mr_init_glyph_decoder(mr, &decoder);
+
+    uint8_t pixel_bitnum = decoder.font_header->glyph_pixel_bitnum;
 
     mr_point_t position = mr_get_glyph_position(mr, pen);
     int16_t start_x = position.x;
@@ -667,13 +619,22 @@ static void mr_draw_glyph_framebuffer_monochrome_vertical(mr_t *mr,
     while (y < mr->glyph.boundingbox_height)
     {
         uint8_t value;
-        uint16_t runlength = mr_get_glyph_run(&decoder, &value);
+        uint32_t runlength = mr_get_glyph_run(&decoder, &value);
+
+        mr_color_t color = is_monochrome
+                               ? mr->stroke_color
+                               : mr->blend_table[mr_get_alpha(pixel_bitnum, value)];
 
         while (runlength--)
         {
             if (value &&
                 mr_is_point_in_rect(&position, rectangle))
-                mr_set_pixel_framebuffer_monochrome_vertical(mr, &position, mr->stroke_color);
+            {
+                if (is_monochrome)
+                    mr_set_pixel_framebuffer_monochrome_vertical(mr, &position, color);
+                else
+                    mr_set_pixel_framebuffer_color(mr, &position, color);
+            }
 
             position.x++;
 
@@ -687,97 +648,80 @@ static void mr_draw_glyph_framebuffer_monochrome_vertical(mr_t *mr,
             }
         }
     }
+}
+
+static void mr_draw_glyph_framebuffer_monochrome_vertical(mr_t *mr,
+                                                          const mr_point_t *pen,
+                                                          const mr_rectangle_t *rectangle)
+{
+    mr_draw_glyph_framebuffer(mr, pen, rectangle, true);
 }
 
 static void mr_draw_glyph_framebuffer_color(mr_t *mr,
                                             const mr_point_t *pen,
                                             const mr_rectangle_t *rectangle)
 {
-    mr_glyph_decoder_t decoder;
-    mr_init_glyph_decoder(mr, &decoder);
-
-    uint8_t pixel_bitnum = decoder.font_header->glyph_pixel_bitnum;
-
-    mr_point_t position = mr_get_glyph_position(mr, pen);
-    int16_t start_x = position.x;
-    int16_t x = 0;
-    int16_t y = 0;
-
-    while (y < mr->glyph.boundingbox_height)
-    {
-        uint8_t value;
-        uint16_t runlength = mr_get_glyph_run(&decoder, &value);
-
-        mr_color_t color = mr->blend_table[mr_get_alpha(pixel_bitnum, value)];
-
-        while (runlength--)
-        {
-            if (value &&
-                mr_is_point_in_rect(&position, rectangle))
-                mr_set_pixel_framebuffer_color(mr, &position, color);
-
-            position.x++;
-
-            if (++x >= mr->glyph.boundingbox_width)
-            {
-                position.x = start_x;
-                position.y++;
-
-                x = 0;
-                y++;
-            }
-        }
-    }
+    mr_draw_glyph_framebuffer(mr, pen, rectangle, false);
 }
 
-// Draws the glyph's alpha values into the text buffer, keeping the maximum
-// where glyphs overlap
-static void mr_draw_glyph_textbuffer(mr_t *mr,
-                                     const mr_point_t *pen,
-                                     uint32_t buffer_pitch)
+// Draws the glyph's alpha values into the text buffer at buffer coordinates
+// (left, top), keeping the maximum where glyphs overlap. Pixels outside the
+// buffer are clipped. Returns false if any of the glyph's non-blank pixels were
+// clipped.
+static bool mr_draw_glyph_textbuffer(mr_t *mr,
+                                     int32_t left,
+                                     int32_t top,
+                                     int32_t buffer_pitch,
+                                     int32_t buffer_height)
 {
-    mr_point_t position = mr_get_glyph_position(mr, pen);
-
-    // Glyph doesn't fit in the text buffer
-    if ((position.x + mr->glyph.boundingbox_width) >= buffer_pitch)
-        return;
+    int32_t right = left + mr->glyph.boundingbox_width;
+    int32_t bottom = top + mr->glyph.boundingbox_height;
 
     mr_glyph_decoder_t decoder;
     mr_init_glyph_decoder(mr, &decoder);
 
     uint8_t pixel_bitnum = decoder.font_header->glyph_pixel_bitnum;
 
-    uint8_t *buffer_line = (uint8_t *)mr->buffer +
-                           buffer_pitch * position.y +
-                           position.x;
-    uint8_t *buffer = buffer_line;
-    int16_t x = 0;
-    int16_t y = 0;
+    bool is_clipped = false;
+    // Buffer coordinates of the current pixel
+    int32_t x = left;
+    int32_t y = top;
 
-    while (y < mr->glyph.boundingbox_height)
+    while (y < bottom)
     {
         uint8_t value;
-        uint16_t runlength = mr_get_glyph_run(&decoder, &value);
+        uint32_t runlength = mr_get_glyph_run(&decoder, &value);
 
         uint8_t alpha = mr_get_alpha(pixel_bitnum, value);
 
         while (runlength--)
         {
-            if (*buffer < alpha)
-                *buffer = alpha;
-
-            buffer++;
-
-            if (++x >= mr->glyph.boundingbox_width)
+            if (alpha)
             {
-                buffer_line += buffer_pitch;
-                buffer = buffer_line;
+                // Unsigned compares also reject negative coordinates
+                if (((uint32_t)x < (uint32_t)buffer_pitch) &&
+                    ((uint32_t)y < (uint32_t)buffer_height))
+                {
+                    uint8_t *buffer = (uint8_t *)mr->buffer +
+                                      buffer_pitch * y +
+                                      x;
 
-                x = 0;
+                    if (*buffer < alpha)
+                        *buffer = alpha;
+                }
+                else
+                    is_clipped = true;
+            }
+
+            if (++x >= right)
+            {
+                x = left;
                 y++;
             }
         }
     }
+
+    return !is_clipped;
 }
 
 // Text processing
@@ -832,9 +776,20 @@ static bool mr_get_glyph(mr_t *mr,
             uint8_t *field = (uint8_t *)&mr->glyph.boundingbox_left;
 
             for (int i = 0; i < 5; i++)
-                field[i] = (i < 2)
-                               ? mr_get_signed_bits(bitreader, field_bitnum[i])
-                               : mr_get_unsigned_bits(bitreader, field_bitnum[i]);
+            {
+                uint32_t bitnum = field_bitnum[i];
+                uint32_t value = mr_get_unsigned_bits(bitreader, bitnum);
+
+                // left and bottom are signed: sign-extend them
+                if (i < 2)
+                {
+                    uint32_t sign_bit = (1U << bitnum) >> 1;
+
+                    value = (value ^ sign_bit) - sign_bit;
+                }
+
+                field[i] = value;
+            }
 
             return true;
         }
@@ -946,6 +901,60 @@ bool mr_draw_string_framebuffer_color(mr_t *mr,
                                       mr_draw_glyph_framebuffer_color);
 }
 
+// A coordinate beyond any edge of the text rectangle
+#define MR_FAR 0x40000000
+
+// Draws the rectangle from (left, top) to (right, bottom), exclusive, clipped
+// to the text rectangle: from the text buffer, which starts at (left, top), or
+// with the fill color if buffer_pitch is 0
+static void mr_draw_textbuffer_rectangle(mr_t *mr,
+                                         const mr_rectangle_t *rectangle,
+                                         int32_t left,
+                                         int32_t top,
+                                         int32_t right,
+                                         int32_t bottom,
+                                         int32_t buffer_pitch)
+{
+    int32_t rectangle_right = rectangle->x + rectangle->width;
+    int32_t rectangle_bottom = rectangle->y + rectangle->height;
+
+    int32_t clipped_left = (left > rectangle->x) ? left : rectangle->x;
+    int32_t clipped_top = (top > rectangle->y) ? top : rectangle->y;
+    if (right > rectangle_right)
+        right = rectangle_right;
+    if (bottom > rectangle_bottom)
+        bottom = rectangle_bottom;
+
+    if ((clipped_left >= right) || (clipped_top >= bottom))
+        return;
+
+    mr_rectangle_t draw_rectangle = {
+        clipped_left,
+        clipped_top,
+        right - clipped_left,
+        bottom - clipped_top};
+
+    if (buffer_pitch)
+        mr->draw_textbuffer_callback(mr,
+                                     (uint8_t *)mr->buffer +
+                                         buffer_pitch * (clipped_top - top) +
+                                         (clipped_left - left),
+                                     buffer_pitch,
+                                     &draw_rectangle);
+    else
+        mr_draw_rectangle(mr, &draw_rectangle);
+}
+
+// Renders the string through a text buffer of buffer_pitch x font bounding box
+// height pixels. The buffer holds the columns from the left edge of the oldest
+// glyph not yet sent to the display. When the next glyph doesn't fit, the
+// columns left of that glyph are sent, the remaining columns are moved to the
+// start of the buffer, and blank space up to the glyph is filled directly, so
+// a buffer of one font bounding box always holds the next glyph. Blank space
+// left and right of the text is filled the same way.
+//
+// The buffer must be zero outside the columns in use: the user provides it
+// zero-filled, and each draw clears the columns it used.
 bool mr_draw_string_textbuffer(mr_t *mr,
                                const uint8_t *str,
                                const mr_rectangle_t *rectangle,
@@ -955,147 +964,140 @@ bool mr_draw_string_textbuffer(mr_t *mr,
     mr_rectangle_t font_boundingbox = mr_get_font_boundingbox(mr);
 
     // The text buffer must hold at least one font bounding box
-    int32_t buffer_pitch = mr->buffer_size / font_boundingbox.height;
+    int32_t buffer_height = font_boundingbox.height;
+    int32_t buffer_pitch = (buffer_height > 0)
+                               ? (int32_t)(mr->buffer_size / (uint32_t)buffer_height)
+                               : 0;
     if (buffer_pitch < font_boundingbox.width)
         return false;
 
-    // Pen in buffer coordinates
-    mr_point_t pen = {
-        0,
-        font_boundingbox.y + font_boundingbox.height};
-    // Buffer rectangle in screen coordinates
-    mr_rectangle_t buffer_rectangle = {
-        rectangle->x + offset->x,
-        rectangle->y + offset->y + mr_get_ascent(mr) - pen.y,
-        0,
-        font_boundingbox.height};
-    // String rectangle in screen coordinates
-    mr_rectangle_t text_rectangle = buffer_rectangle;
+    // Pen in buffer coordinates; the baseline is at the font's top
+    int32_t pen_x = offset->x;
+    int32_t pen_y = font_boundingbox.y + font_boundingbox.height;
+    // Buffer start in screen coordinates, and number of buffer columns in use
+    int32_t buffer_x = rectangle->x;
+    int32_t buffer_y = rectangle->y + offset->y + mr_get_ascent(mr) - pen_y;
+    int32_t buffer_bottom = buffer_y + buffer_height;
+    int32_t buffer_width = 0;
+
+    bool is_complete = true;
 
     mr_update_blend_table(mr);
 
     while (true)
     {
         bool has_glyph = mr_get_next_glyph(mr, &str, get_charcode_callback);
-        bool draw_buffer;
-        int16_t buffer_width_increment;
+        int32_t glyph_left = pen_x + mr->glyph.boundingbox_left;
+        int32_t glyph_right = glyph_left + mr->glyph.boundingbox_width;
 
+        // Number of columns to shift the buffer left by
+        int32_t shift;
         if (!has_glyph)
-            draw_buffer = true;
-        else
         {
-            if (!text_rectangle.width)
-            {
-                pen.x -= mr->glyph.boundingbox_left;
-                buffer_rectangle.x += mr->glyph.boundingbox_left;
-                text_rectangle.x += mr->glyph.boundingbox_left;
-            }
-
-            int16_t glyph_boundingbox_right =
-                mr->glyph.boundingbox_left +
-                mr->glyph.boundingbox_width;
-
-            int16_t buffer_next_width = pen.x + glyph_boundingbox_right;
-            buffer_width_increment = buffer_next_width - buffer_rectangle.width;
-
-            draw_buffer = (buffer_next_width >= buffer_pitch);
+            // End of string: send the whole buffer, and fill up to the
+            // right edge of the text rectangle
+            shift = MR_FAR;
         }
-
-        if (draw_buffer)
+        else if (!mr->glyph.boundingbox_width ||
+                 !mr->glyph.boundingbox_height)
         {
-            // The buffer rectangle is divided in:
-            // * A draw rectangle
-            // * A move rectangle
-            // * A clear rectangle
+            // Glyph without pixels
+            pen_x += mr->glyph.advance;
 
-            // Calculate move rectangle width
-            uint16_t move_rectangle_width;
-            if (has_glyph &&
-                (mr->glyph.boundingbox_left < 0))
-            {
-                move_rectangle_width = mr_min(-mr->glyph.boundingbox_left,
-                                              buffer_rectangle.width);
-            }
-            else
-                move_rectangle_width = 0;
+            continue;
+        }
+        else if (!buffer_width)
+            // Empty buffer: start it at the glyph's left edge
+            shift = glyph_left;
+        else if (glyph_right > buffer_pitch)
+            // Glyph doesn't fit: send the columns left of it. Columns
+            // already sent can't be reused, so a glyph extending left of
+            // the buffer is clipped.
+            shift = (glyph_left > 0) ? glyph_left : 0;
+        else
+            shift = 0;
 
-            buffer_rectangle.width -= move_rectangle_width;
+        if (shift > 0)
+        {
+            int32_t draw_width = (shift < buffer_width)
+                                     ? shift
+                                     : buffer_width;
+            int32_t move_width = buffer_width - draw_width;
 
-            // Send draw rectangle
-            mr_rectangle_t buffer_clipped_rectangle;
-            if (mr_intersect_rectangles(rectangle,
-                                        &buffer_rectangle,
-                                        &buffer_clipped_rectangle))
-            {
-                mr->draw_textbuffer_callback(mr,
-                                             (uint8_t *)mr->buffer +
-                                                 buffer_pitch *
-                                                     (buffer_clipped_rectangle.y - buffer_rectangle.y) +
-                                                 (buffer_clipped_rectangle.x - buffer_rectangle.x),
-                                             buffer_pitch,
-                                             &buffer_clipped_rectangle);
-            }
+            mr_draw_textbuffer_rectangle(mr,
+                                         rectangle,
+                                         buffer_x,
+                                         buffer_y,
+                                         buffer_x + draw_width,
+                                         buffer_bottom,
+                                         buffer_pitch);
 
-            // Update move and clear rectangles
+            // Blank space between the buffer and the glyph or the right
+            // edge
+            mr_draw_textbuffer_rectangle(mr,
+                                         rectangle,
+                                         buffer_x + buffer_width,
+                                         buffer_y,
+                                         buffer_x + shift,
+                                         buffer_bottom,
+                                         0);
+
+            // Move the columns the glyph overlaps to the buffer start, and
+            // clear the rest
             uint8_t *line = mr->buffer;
-            for (uint16_t y = 0; y < buffer_rectangle.height; y++)
+            for (int32_t y = 0; y < buffer_height; y++)
             {
-                memcpy(line, line + buffer_rectangle.width, move_rectangle_width);
-                memset(line + move_rectangle_width, 0, buffer_rectangle.width);
+                // Forward copy: the source is right of the destination
+                for (int32_t x = 0; x < buffer_width; x++)
+                    line[x] = (x < move_width) ? line[x + draw_width] : 0;
                 line += buffer_pitch;
             }
 
-            pen.x -= buffer_rectangle.width;
-            buffer_rectangle.x += buffer_rectangle.width;
-            buffer_rectangle.width = move_rectangle_width;
+            buffer_width = move_width;
         }
+
+        buffer_x += shift;
 
         if (!has_glyph)
             break;
 
-        mr_draw_glyph_textbuffer(mr,
-                                 &pen,
-                                 buffer_pitch);
+        pen_x -= shift;
+        glyph_left -= shift;
+        glyph_right -= shift;
 
-        pen.x += mr->glyph.advance;
-        buffer_rectangle.width += buffer_width_increment;
-        text_rectangle.width += buffer_width_increment;
+        is_complete &= mr_draw_glyph_textbuffer(mr,
+                                                glyph_left,
+                                                pen_y -
+                                                    (mr->glyph.boundingbox_bottom +
+                                                     mr->glyph.boundingbox_height),
+                                                buffer_pitch,
+                                                buffer_height);
+
+        if (glyph_right > buffer_pitch)
+            glyph_right = buffer_pitch;
+        if (glyph_right > buffer_width)
+            buffer_width = glyph_right;
+
+        pen_x += mr->glyph.advance;
     }
 
-    // Draw fill rectangles
-    if (!mr_intersect_rectangles(rectangle,
-                                 &text_rectangle,
-                                 &text_rectangle))
-        mr_draw_rectangle(mr, rectangle);
-    else
-    {
-        mr_rectangle_t fill_rectangle;
+    // Fill the text rectangle above and below the text
+    mr_draw_textbuffer_rectangle(mr,
+                                 rectangle,
+                                 -MR_FAR,
+                                 -MR_FAR,
+                                 MR_FAR,
+                                 buffer_y,
+                                 0);
+    mr_draw_textbuffer_rectangle(mr,
+                                 rectangle,
+                                 -MR_FAR,
+                                 buffer_bottom,
+                                 MR_FAR,
+                                 MR_FAR,
+                                 0);
 
-        fill_rectangle.x = rectangle->x;
-        fill_rectangle.y = rectangle->y;
-        fill_rectangle.width = rectangle->width;
-        fill_rectangle.height = text_rectangle.y - rectangle->y;
-        mr_draw_rectangle(mr, &fill_rectangle);
-
-        fill_rectangle.y = text_rectangle.y;
-        fill_rectangle.width = text_rectangle.x - rectangle->x;
-        fill_rectangle.height = text_rectangle.height;
-        mr_draw_rectangle(mr, &fill_rectangle);
-
-        fill_rectangle.x = text_rectangle.x + text_rectangle.width;
-        fill_rectangle.width = (rectangle->x + rectangle->width) -
-                               fill_rectangle.x;
-        mr_draw_rectangle(mr, &fill_rectangle);
-
-        fill_rectangle.x = rectangle->x;
-        fill_rectangle.y = text_rectangle.y + text_rectangle.height;
-        fill_rectangle.width = rectangle->width;
-        fill_rectangle.height = (rectangle->y + rectangle->height) -
-                                fill_rectangle.y;
-        mr_draw_rectangle(mr, &fill_rectangle);
-    }
-
-    return true;
+    return is_complete;
 }
 
 // Internal functions

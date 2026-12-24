@@ -5,6 +5,7 @@
 * Added support for the UNI-T UT334A.
 * Added **Roentgen** dose units (R/h and R), using the usual 1 R = 0.01 Sv (1 µSv/h = 100 µR/h). Voice alerts read Roentgen rates in µR/h without saying the unit.
 * Improved the **Korean** translation.
+* Updated **mcu-renderer** to 1.0.21.
 
 AI Disclaimer: Claude Code was used for code and documentation review.
 
