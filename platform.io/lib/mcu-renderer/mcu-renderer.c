@@ -7,8 +7,6 @@
  * License: MIT
  */
 
-#include <string.h>
-
 #include "mcu-renderer.h"
 
 #define MR_FONT_HEADER_SIZE 22
@@ -17,10 +15,13 @@
 // line when they have several callers
 #if defined(__GNUC__)
 #define MR_ALWAYS_INLINE inline __attribute__((always_inline))
+#define MR_NO_INLINE __attribute__((noinline))
 #elif defined(_MSC_VER)
 #define MR_ALWAYS_INLINE __forceinline
+#define MR_NO_INLINE __declspec(noinline)
 #else
 #define MR_ALWAYS_INLINE inline
+#define MR_NO_INLINE
 #endif
 
 typedef struct
@@ -62,31 +63,21 @@ static mr_charcode mr_decode_utf8(const uint8_t **strp)
 {
     const uint8_t *str = *strp;
     uint8_t lead = str[0];
-    uint32_t length;
-    mr_charcode codepoint;
+    uint32_t length = 1;
+    mr_charcode codepoint = lead;
 
-    if (!(lead >> 7))
+    if (lead & 0x80)
     {
-        length = 1;
-        codepoint = lead & 0x7f;
+        // The number of leading 1 bits is the sequence length
+        uint32_t mask = 0x40;
+        for (; lead & mask; mask >>= 1)
+            length++;
+
+        if ((length < 2) || (length > 4))
+            return 0;
+
+        codepoint = lead & (mask - 1);
     }
-    else if ((lead >> 5) == 0x06)
-    {
-        length = 2;
-        codepoint = lead & 0x1f;
-    }
-    else if ((lead >> 4) == 0x0e)
-    {
-        length = 3;
-        codepoint = lead & 0x0f;
-    }
-    else if ((lead >> 3) == 0x1e)
-    {
-        length = 4;
-        codepoint = lead & 0x07;
-    }
-    else
-        return 0;
 
     for (uint32_t i = 1; i < length; i++)
     {
@@ -128,23 +119,18 @@ static mr_charcode mr_decode_utf16(const uint8_t **strp)
 
 // Data decoding
 
+// Reads up to 8 bits. The byte after the last one used is always read too: this
+// is safe, as fonts end with a zero byte.
 static uint32_t mr_get_unsigned_bits(mr_bitstream_t *br, uint32_t bitnum)
 {
-    uint32_t start_bit_index = br->bit_index;
-    uint32_t end_bit_index = start_bit_index + bitnum;
+    const uint8_t *data = br->data;
+    uint32_t bit_index = br->bit_index;
 
-    uint32_t value = *br->data >> start_bit_index;
+    uint32_t value = (data[0] | (data[1] << 8)) >> bit_index;
 
-    if (end_bit_index >= 8)
-    {
-        br->data++;
-
-        value |= *br->data << (8 - start_bit_index);
-
-        end_bit_index -= 8;
-    }
-
-    br->bit_index = end_bit_index;
+    bit_index += bitnum;
+    br->data = data + (bit_index >> 3);
+    br->bit_index = bit_index & 0b111;
 
     return value & ((1U << bitnum) - 1);
 }
@@ -179,42 +165,27 @@ static int32_t mr_get_variable_length_word(const uint8_t **data)
 
 // Geometry
 
-#if defined(MCURENDERER_DISPLAY_ROTATION)
-
-static inline mr_point_t mr_rotate_point(mr_t *mr,
-                                         const mr_point_t *point)
+// Converts drawing coordinates to framebuffer coordinates. display_width and
+// display_height are the physical (unrotated) display size.
+static MR_ALWAYS_INLINE void mr_rotate_point(mr_t *mr,
+                                             int32_t *x,
+                                             int32_t *y)
 {
-    switch (mr->display_rotation)
+    // Rotating by 180 degrees mirrors both axes, by 90 and 270 degrees swaps
+    // the axes and mirrors one
+    int32_t point_x = *x;
+
+    if (mr->display_rotation & 1)
     {
-    default:
-        return *point;
-
-    case MR_DISPLAY_ROTATION_90:
-        return (mr_point_t){
-            mr->display_width - point->y,
-            point->x};
-
-    case MR_DISPLAY_ROTATION_180:
-        return (mr_point_t){
-            mr->display_width - point->x,
-            mr->display_height - point->y};
-
-    case MR_DISPLAY_ROTATION_270:
-        return (mr_point_t){
-            point->y,
-            mr->display_height - point->x};
+        *x = *y;
+        *y = point_x;
     }
+    if ((mr->display_rotation == MR_DISPLAY_ROTATION_90) ||
+        (mr->display_rotation == MR_DISPLAY_ROTATION_180))
+        *x = mr->display_width - 1 - *x;
+    if (mr->display_rotation >= MR_DISPLAY_ROTATION_180)
+        *y = mr->display_height - 1 - *y;
 }
-
-#else
-
-static inline mr_point_t mr_rotate_point(mr_t *mr,
-                                         const mr_point_t *point)
-{
-    return *point;
-}
-
-#endif
 
 static inline int16_t mr_min(int16_t a,
                              int16_t b)
@@ -228,29 +199,26 @@ static inline int16_t mr_max(int16_t a,
     return (a > b) ? a : b;
 }
 
-static inline bool mr_is_point_in_rect(const mr_point_t *p,
-                                       const mr_rectangle_t *r)
-{
-    return ((p->x >= r->x) &&
-            (p->x < (r->x + r->width)) &&
-            (p->y >= r->y) &&
-            (p->y < (r->y + r->height)));
-}
-
 // I/O
+
+static void mr_send_byte(mr_t *mr,
+                         uint8_t value,
+                         bool is_command)
+{
+    mr_set_command(mr, is_command);
+    mr_send(mr, value);
+}
 
 void mr_send_command(mr_t *mr,
                      uint8_t command)
 {
-    mr_set_command(mr, true);
-    mr_send(mr, command);
+    mr_send_byte(mr, command, true);
 }
 
 void mr_send_data(mr_t *mr,
                   uint8_t value)
 {
-    mr_set_command(mr, false);
-    mr_send(mr, value);
+    mr_send_byte(mr, value, false);
 }
 
 void mr_send_sequence(mr_t *mr,
@@ -269,11 +237,8 @@ void mr_send_sequence(mr_t *mr,
         else if (sequenceCommand == MR_SEQ_SET_RESET)
             mr->set_reset_callback(value);
         else
-        {
             // MR_SEQ_SEND_COMMAND or MR_SEQ_SEND_DATA
-            mr_set_command(mr, sequenceCommand == MR_SEQ_SEND_COMMAND);
-            mr_send(mr, value);
-        }
+            mr_send_byte(mr, value, sequenceCommand == MR_SEQ_SEND_COMMAND);
     }
 
     mr_set_chipselect(mr, false);
@@ -282,16 +247,18 @@ void mr_send_sequence(mr_t *mr,
 // Framebuffer pixels
 
 // Sets a monochrome framebuffer pixel. A color is on when its most
-// significant bit is set.
-static MR_ALWAYS_INLINE void mr_set_pixel_framebuffer_monochrome_vertical(mr_t *mr,
-                                                                          const mr_point_t *position,
-                                                                          mr_color_t color)
+// significant bit is set. Not inlined: with the rotation, it is much larger
+// than a call.
+static MR_NO_INLINE void mr_set_pixel_framebuffer_monochrome_vertical(mr_t *mr,
+                                                                      int32_t x,
+                                                                      int32_t y,
+                                                                      mr_color_t color)
 {
-    mr_point_t buffer_position = mr_rotate_point(mr, position);
+    mr_rotate_point(mr, &x, &y);
     uint8_t *buffer = (uint8_t *)mr->buffer +
-                      (buffer_position.y >> 3) * mr->display_width +
-                      buffer_position.x;
-    uint8_t mask = 1 << (buffer_position.y & 0b111);
+                      (y >> 3) * mr->display_width +
+                      x;
+    uint8_t mask = 1 << (y & 0b111);
 
     if (color >> 15)
         *buffer |= mask;
@@ -300,13 +267,14 @@ static MR_ALWAYS_INLINE void mr_set_pixel_framebuffer_monochrome_vertical(mr_t *
 }
 
 static MR_ALWAYS_INLINE void mr_set_pixel_framebuffer_color(mr_t *mr,
-                                                            const mr_point_t *position,
+                                                            int32_t x,
+                                                            int32_t y,
                                                             mr_color_t color)
 {
-    mr_point_t buffer_position = mr_rotate_point(mr, position);
+    mr_rotate_point(mr, &x, &y);
     mr_color_t *buffer = (mr_color_t *)mr->buffer +
-                         buffer_position.y * mr->display_width +
-                         buffer_position.x;
+                         y * mr->display_width +
+                         x;
 
     *buffer = color;
 }
@@ -316,32 +284,32 @@ static MR_ALWAYS_INLINE void mr_set_pixel_framebuffer_color(mr_t *mr,
 void mr_draw_rectangle_framebuffer_monochrome_vertical(mr_t *mr,
                                                        const mr_rectangle_t *rectangle)
 {
-    mr_point_t position;
+    int32_t x, y;
 
-    for (position.y = rectangle->y;
-         position.y < rectangle->y + rectangle->height;
-         position.y++)
+    for (y = rectangle->y;
+         y < rectangle->y + rectangle->height;
+         y++)
     {
-        for (position.x = rectangle->x;
-             position.x < rectangle->x + rectangle->width;
-             position.x++)
-            mr_set_pixel_framebuffer_monochrome_vertical(mr, &position, mr->fill_color);
+        for (x = rectangle->x;
+             x < rectangle->x + rectangle->width;
+             x++)
+            mr_set_pixel_framebuffer_monochrome_vertical(mr, x, y, mr->fill_color);
     }
 }
 
 void mr_draw_rectangle_framebuffer_color(mr_t *mr,
                                          const mr_rectangle_t *rectangle)
 {
-    mr_point_t position;
+    int32_t x, y;
 
-    for (position.y = rectangle->y;
-         position.y < rectangle->y + rectangle->height;
-         position.y++)
+    for (y = rectangle->y;
+         y < rectangle->y + rectangle->height;
+         y++)
     {
-        for (position.x = rectangle->x;
-             position.x < rectangle->x + rectangle->width;
-             position.x++)
-            mr_set_pixel_framebuffer_color(mr, &position, mr->fill_color);
+        for (x = rectangle->x;
+             x < rectangle->x + rectangle->width;
+             x++)
+            mr_set_pixel_framebuffer_color(mr, x, y, mr->fill_color);
     }
 }
 
@@ -353,26 +321,26 @@ static MR_ALWAYS_INLINE void mr_draw_bitmap_framebuffer(mr_t *mr,
                                                         const uint8_t *bitmap,
                                                         bool is_monochrome)
 {
-    mr_point_t position;
+    int32_t x, y;
 
-    for (position.y = rectangle->y;
-         position.y < rectangle->y + rectangle->height;
-         position.y++)
+    for (y = rectangle->y;
+         y < rectangle->y + rectangle->height;
+         y++)
     {
         uint32_t source_index = 0;
 
-        for (position.x = rectangle->x;
-             position.x < rectangle->x + rectangle->width;
-             position.x++)
+        for (x = rectangle->x;
+             x < rectangle->x + rectangle->width;
+             x++)
         {
             mr_color_t color = mr_get_bitmap_pixel(bitmap, source_index++)
                                    ? mr->stroke_color
                                    : mr->fill_color;
 
             if (is_monochrome)
-                mr_set_pixel_framebuffer_monochrome_vertical(mr, &position, color);
+                mr_set_pixel_framebuffer_monochrome_vertical(mr, x, y, color);
             else
-                mr_set_pixel_framebuffer_color(mr, &position, color);
+                mr_set_pixel_framebuffer_color(mr, x, y, color);
         }
 
         bitmap += ((source_index + 7) >> 3);
@@ -397,16 +365,16 @@ void mr_draw_image_framebuffer_monochrome_vertical(mr_t *mr,
                                                    const mr_rectangle_t *rectangle,
                                                    const mr_color_t *image)
 {
-    mr_point_t position;
+    int32_t x, y;
 
-    for (position.y = rectangle->y;
-         position.y < rectangle->y + rectangle->height;
-         position.y++)
+    for (y = rectangle->y;
+         y < rectangle->y + rectangle->height;
+         y++)
     {
-        for (position.x = rectangle->x;
-             position.x < rectangle->x + rectangle->width;
-             position.x++)
-            mr_set_pixel_framebuffer_monochrome_vertical(mr, &position, *image++);
+        for (x = rectangle->x;
+             x < rectangle->x + rectangle->width;
+             x++)
+            mr_set_pixel_framebuffer_monochrome_vertical(mr, x, y, *image++);
     }
 }
 
@@ -414,16 +382,16 @@ void mr_draw_image_framebuffer_color(mr_t *mr,
                                      const mr_rectangle_t *rectangle,
                                      const mr_color_t *image)
 {
-    mr_point_t position;
+    int32_t x, y;
 
-    for (position.y = rectangle->y;
-         position.y < rectangle->y + rectangle->height;
-         position.y++)
+    for (y = rectangle->y;
+         y < rectangle->y + rectangle->height;
+         y++)
     {
-        for (position.x = rectangle->x;
-             position.x < rectangle->x + rectangle->width;
-             position.x++)
-            mr_set_pixel_framebuffer_color(mr, &position, *image++);
+        for (x = rectangle->x;
+             x < rectangle->x + rectangle->width;
+             x++)
+            mr_set_pixel_framebuffer_color(mr, x, y, *image++);
     }
 }
 
@@ -507,13 +475,15 @@ static void mr_init_glyph_decoder(mr_t *mr,
     decoder->repeat_index = 0;
 }
 
-// Returns the number of 1 bits before the next 0 bit
-static uint32_t mr_get_unary(mr_bitstream_t *bitstream)
+// Reads a Rice code: the lowest bitnum bits of the value, and the rest of the
+// value in unary (as many 1 bits, and a 0 bit)
+static uint32_t mr_get_rice(mr_bitstream_t *bitstream,
+                            uint32_t bitnum)
 {
-    uint32_t value = 0;
+    uint32_t value = mr_get_unsigned_bits(bitstream, bitnum);
 
     while (mr_get_unsigned_bits(bitstream, 1))
-        value++;
+        value += 1U << bitnum;
 
     return value;
 }
@@ -546,8 +516,7 @@ static uint32_t mr_get_glyph_run(mr_glyph_decoder_t *decoder,
                                         ? font_header->glyph_repeat_black_bitnum
                                         : font_header->glyph_repeat_white_bitnum;
 
-        runlength = mr_get_unsigned_bits(bitstream, runlength_bitnum);
-        runlength += mr_get_unary(bitstream) << runlength_bitnum;
+        runlength = mr_get_rice(bitstream, runlength_bitnum);
 
         if (pixel_value)
         {
@@ -560,8 +529,8 @@ static uint32_t mr_get_glyph_run(mr_glyph_decoder_t *decoder,
             break;
 
         // Repeat marker: the following runs are repeated
-        decoder->repeat_length = 2 + mr_get_unary(bitstream);
-        decoder->repeat_num = 1 + mr_get_unary(bitstream);
+        decoder->repeat_length = 2 + mr_get_rice(bitstream, 0);
+        decoder->repeat_num = 1 + mr_get_rice(bitstream, 0);
 
         decoder->repeat_index = decoder->repeat_length;
         decoder->repeat_bitstream = *bitstream;
@@ -611,12 +580,15 @@ static MR_ALWAYS_INLINE void mr_draw_glyph_framebuffer(mr_t *mr,
 
     uint8_t pixel_bitnum = decoder.font_header->glyph_pixel_bitnum;
 
+    // Drawing coordinates of the glyph and of the current pixel
     mr_point_t position = mr_get_glyph_position(mr, pen);
-    int16_t start_x = position.x;
-    int16_t x = 0;
-    int16_t y = 0;
+    int32_t left = position.x;
+    int32_t right = left + mr->glyph.boundingbox_width;
+    int32_t bottom = position.y + mr->glyph.boundingbox_height;
+    int32_t x = left;
+    int32_t y = position.y;
 
-    while (y < mr->glyph.boundingbox_height)
+    while (y < bottom)
     {
         uint8_t value;
         uint32_t runlength = mr_get_glyph_run(&decoder, &value);
@@ -628,22 +600,20 @@ static MR_ALWAYS_INLINE void mr_draw_glyph_framebuffer(mr_t *mr,
         while (runlength--)
         {
             if (value &&
-                mr_is_point_in_rect(&position, rectangle))
+                (x >= rectangle->x) &&
+                (x < rectangle->x + rectangle->width) &&
+                (y >= rectangle->y) &&
+                (y < rectangle->y + rectangle->height))
             {
                 if (is_monochrome)
-                    mr_set_pixel_framebuffer_monochrome_vertical(mr, &position, color);
+                    mr_set_pixel_framebuffer_monochrome_vertical(mr, x, y, color);
                 else
-                    mr_set_pixel_framebuffer_color(mr, &position, color);
+                    mr_set_pixel_framebuffer_color(mr, x, y, color);
             }
 
-            position.x++;
-
-            if (++x >= mr->glyph.boundingbox_width)
+            if (++x >= right)
             {
-                position.x = start_x;
-                position.y++;
-
-                x = 0;
+                x = left;
                 y++;
             }
         }
@@ -732,9 +702,9 @@ static bool mr_get_glyph(mr_t *mr,
     const mr_font_header_t *font_header = mr_get_font_header(mr);
 
     // Search block
-    const uint8_t *block;
     const uint8_t *block_end = mr->font + MR_FONT_HEADER_SIZE;
-    mr_charcode block_charcode = -1;
+    const uint8_t *block = block_end;
+    mr_charcode block_charcode = 0;
 
     while (true)
     {
@@ -754,9 +724,6 @@ static bool mr_get_glyph(mr_t *mr,
         block_end = block_next + block_offset;
         block_charcode = block_charcode_next;
     }
-
-    if (block_charcode == -1)
-        return false;
 
     // Search glyph
     while (block < block_end)
@@ -1104,7 +1071,10 @@ bool mr_draw_string_textbuffer(mr_t *mr,
 
 void mr_init(mr_t *mr)
 {
-    memset(mr, 0, sizeof(mr_t));
+    // Not memset(): some C libraries' versions are much larger than this loop
+    uint8_t *data = (uint8_t *)mr;
+    for (uint32_t i = 0; i < sizeof(mr_t); i++)
+        data[i] = 0;
 }
 
 // API functions

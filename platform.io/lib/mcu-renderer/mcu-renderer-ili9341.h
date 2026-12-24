@@ -179,7 +179,7 @@ static inline void mr_ili9341_set_display(mr_t *mr,
  * Enables/disables ILI9341 sleep mode. Takes 120 ms to finish.
  *
  * @param mr The mcu-renderer instance.
- * @param value Display enable.
+ * @param value Display sleep.
  */
 static inline void mr_ili9341_set_sleep(mr_t *mr,
                                         bool value)

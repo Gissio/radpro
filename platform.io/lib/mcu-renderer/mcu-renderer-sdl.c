@@ -24,6 +24,8 @@ typedef struct
 
     uint8_t backlight;
 
+    mr_color_t *framebuffer;
+
     SDL_Window *sdl_window;
     SDL_Renderer *sdl_renderer;
     SDL_Texture *sdl_texture;
@@ -65,7 +67,8 @@ void mr_sdl_init(mr_t *mr,
     mr->display_width = width;
     mr->display_height = height;
 
-    mr->buffer = calloc(sizeof(mr_color_t) * width * height, 1);
+    display->framebuffer = calloc(sizeof(mr_color_t) * width * height, 1);
+    mr->buffer = display->framebuffer;
 
     display->display_type = display_type;
 
@@ -122,10 +125,94 @@ void mr_sdl_init(mr_t *mr,
     display->sdl_buffer = malloc(sizeof(SDL_Color) * width * height);
 }
 
+// Text buffer mode: mr->buffer is the text buffer, so the framebuffer functions
+// need mr->buffer to point to the framebuffer while they draw
+
+static void mr_sdl_draw_rectangle(mr_t *mr,
+                                  const mr_rectangle_t *rectangle)
+{
+    void *textbuffer = mr->buffer;
+
+    mr->buffer = ((mr_sdl_display_t *)mr->display)->framebuffer;
+    mr_draw_rectangle_framebuffer_color(mr, rectangle);
+    mr->buffer = textbuffer;
+}
+
+#if defined(MCURENDERER_BITMAP_SUPPORT)
+static void mr_sdl_draw_bitmap(mr_t *mr,
+                               const mr_rectangle_t *rectangle,
+                               const uint8_t *bitmap)
+{
+    void *textbuffer = mr->buffer;
+
+    mr->buffer = ((mr_sdl_display_t *)mr->display)->framebuffer;
+    mr_draw_bitmap_framebuffer_color(mr, rectangle, bitmap);
+    mr->buffer = textbuffer;
+}
+#endif
+
+#if defined(MCURENDERER_IMAGE_SUPPORT)
+static void mr_sdl_draw_image(mr_t *mr,
+                              const mr_rectangle_t *rectangle,
+                              const mr_color_t *image)
+{
+    void *textbuffer = mr->buffer;
+
+    mr->buffer = ((mr_sdl_display_t *)mr->display)->framebuffer;
+    mr_draw_image_framebuffer_color(mr, rectangle, image);
+    mr->buffer = textbuffer;
+}
+#endif
+
+static void mr_sdl_draw_textbuffer(mr_t *mr,
+                                   uint8_t *buffer,
+                                   uint32_t buffer_pitch,
+                                   mr_rectangle_t *rectangle)
+{
+    mr_color_t *dest = ((mr_sdl_display_t *)mr->display)->framebuffer +
+                       rectangle->y * mr->display_width +
+                       rectangle->x;
+
+    for (int32_t y = 0; y < rectangle->height; y++)
+    {
+        for (int32_t x = 0; x < rectangle->width; x++)
+            dest[x] = mr->blend_table[buffer[x]];
+
+        buffer += buffer_pitch;
+        dest += mr->display_width;
+    }
+}
+
+void mr_sdl_init_textbuffer(mr_t *mr,
+                            uint32_t width,
+                            uint32_t height,
+                            enum mr_sdl_display_type_t display_type,
+                            uint32_t upscale,
+                            const char *title,
+                            uint8_t *textbuffer,
+                            uint32_t textbuffer_size)
+{
+    mr_sdl_init(mr, width, height, display_type, upscale, title);
+
+    mr->buffer = textbuffer;
+    mr->buffer_size = textbuffer_size;
+
+    mr->draw_rectangle_callback = mr_sdl_draw_rectangle;
+    mr->draw_string_callback = mr_draw_string_textbuffer;
+    mr->draw_textbuffer_callback = mr_sdl_draw_textbuffer;
+#if defined(MCURENDERER_BITMAP_SUPPORT)
+    mr->draw_bitmap_callback = mr_sdl_draw_bitmap;
+#endif
+#if defined(MCURENDERER_IMAGE_SUPPORT)
+    mr->draw_image_callback = mr_sdl_draw_image;
+#endif
+}
+
 void mr_sdl_free(mr_t *mr)
 {
     mr_sdl_display_t *display = (mr_sdl_display_t *)mr->display;
 
+    free(display->framebuffer);
     free(display->sdl_buffer);
 
     SDL_DestroyTexture(display->sdl_texture);
@@ -135,8 +222,6 @@ void mr_sdl_free(mr_t *mr)
     SDL_Quit();
 
     free(display);
-
-    free(mr->buffer);
 }
 
 void mr_sdl_set_title(mr_t *mr,
@@ -222,7 +307,7 @@ void mr_sdl_refresh_display(mr_t *mr)
 {
     mr_sdl_display_t *display = (mr_sdl_display_t *)mr->display;
 
-    mr_color_t *framebuffer = (mr_color_t *)mr->buffer;
+    mr_color_t *framebuffer = display->framebuffer;
     SDL_Color *dest = display->sdl_buffer;
 
     if (display->enabled)
