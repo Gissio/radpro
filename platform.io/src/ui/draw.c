@@ -15,6 +15,10 @@
 #include FONT_LARGE
 #include FONT_MEDIUM
 #include FONT_SMALL
+#if defined(FONT_SMALL_MINI)
+#include FONT_SMALL_MINI
+#include FONT_SMALL_TINY
+#endif
 
 #include "../system/cmath.h"
 #include "../system/cstring.h"
@@ -190,7 +194,50 @@ static const mr_color_t displayColors[][3] = {
      mr_get_color(0xffffff),
      mr_get_color(0xeaa75e)},
 #endif
+
+    // Title bar background when a panel color is selected
+    {mr_get_color(0xd5e4fc),
+     mr_get_color(0x222e3e),
+     mr_get_color(0x0c1a14)},
 };
+
+// Colors that follow the panel color setting. The warning, alarm and running
+// colors never do, so they keep their meaning.
+#if defined(GAME)
+#define PANEL_COLORS_GAME (1U << COLOR_SELECTED_ENABLED_BACKGROUND)
+#else
+#define PANEL_COLORS_GAME 0
+#endif
+#define PANEL_COLORS ((1U << COLOR_AMPLIFIED_ENABLED_BACKGROUND) |   \
+                      (1U << COLOR_ON_AMPLIFIED_ACTIVE) |            \
+                      (1U << COLOR_SCROLLBAR_TRACK_SELECTED) |       \
+                      (1U << COLOR_INSTRUMENT_ENHANCED_SECONDARY) |  \
+                      (1U << COLOR_INSTRUMENT_ENHANCED_TERTIARY) |   \
+                      PANEL_COLORS_GAME |                            \
+                      (1U << COLOR_TITLEBAR_TINTED))
+
+static_assert(COLOR_TITLEBAR_TINTED < 32, "PANEL_COLORS must fit in 32 bits");
+
+// Panel colors: which channel of the blue original (red is the darkest, blue
+// the brightest) becomes the new red, green and blue, as RGB565 bit positions.
+// No orange or red, which would look like a warning or an alarm.
+#define DARK 11
+#define MID 6
+#define BRIGHT 0
+#define PANEL_COLOR(r, g, b) ((r) | ((g) << 4) | ((b) << 8))
+
+static const uint16_t panelColors[] = {
+    PANEL_COLOR(DARK, MID, BRIGHT),    // Default (not used)
+    PANEL_COLOR(DARK, MID, BRIGHT),    // Blue
+    PANEL_COLOR(DARK, BRIGHT, BRIGHT), // Cyan
+    PANEL_COLOR(DARK, BRIGHT, DARK),   // Green
+    PANEL_COLOR(MID, BRIGHT, DARK),    // Lime
+    PANEL_COLOR(MID, DARK, BRIGHT),    // Purple
+    PANEL_COLOR(BRIGHT, DARK, BRIGHT), // Pink
+    PANEL_COLOR(MID, MID, MID),        // Gray
+};
+
+static_assert((sizeof(panelColors) / sizeof(panelColors[0])) == DISPLAY_PANELCOLOR_NUM, "Every panel color needs an entry");
 
 #endif
 
@@ -222,7 +269,21 @@ NOINLINE mr_color_t getFillColor(ColorIndex colorIndex)
     // 0xffff for the colors in MONOCHROME_SET_COLORS, else 0x0000
     return -((MONOCHROME_SET_COLORS >> colorIndex) & 1);
 #elif defined(DISPLAY_COLOR)
-    return displayColors[colorIndex][settings.displayTheme];
+    uint32_t color = displayColors[colorIndex][settings.displayTheme];
+
+    if (settings.displayPanelColor && ((PANEL_COLORS >> colorIndex) & 1))
+    {
+        // The night theme is green instead of blue: swap green and blue
+        if (settings.displayTheme == DISPLAY_THEME_NIGHT)
+            color = (color & 0xf800) | ((color & 0x1f) << 6) | ((color >> 6) & 0x1f);
+
+        uint32_t shifts = panelColors[settings.displayPanelColor];
+        color = (((color >> (shifts & 0xf)) & 0x1f) << 11) |
+                (((color >> ((shifts >> 4) & 0xf)) & 0x1f) << 6) |
+                ((color >> (shifts >> 8)) & 0x1f);
+    }
+
+    return color;
 #endif
 }
 
@@ -486,6 +547,24 @@ void drawRowLeft(const char *text, mr_rectangle_t *rectangle)
     drawRow(text, rectangle, PADDING_LEFT);
 }
 
+// Draws a text row in the font size from the display settings
+void drawTextRowLeft(const char *text, mr_rectangle_t *rectangle)
+{
+#if defined(FONT_SMALL_MINI)
+    // Four entries, so every value of the 2-bit setting has a font
+    static const uint8_t *const textRowFonts[] = {
+        font_small,
+        font_small_mini,
+        font_small_tiny,
+        font_small,
+    };
+    setFont(textRowFonts[settings.displayFontSize]);
+#else
+    setFont(font_small);
+#endif
+    drawRowLeft(text, rectangle);
+}
+
 void drawRowRight(const char *text, mr_rectangle_t *rectangle, int16_t padding)
 {
     int16_t width = getTextWidth(text) + padding;
@@ -526,6 +605,10 @@ void drawValueAndUnit(const char *valueString, const char *unitString, const mr_
 {
     mr_rectangle_t partialRectangle = *rectangle;
     partialRectangle.width = offset->x + getTextWidth(valueString);
+    // A value wider than the rectangle is cut, so the unit rectangle
+    // never gets a negative width (that draws garbage on the display)
+    if (partialRectangle.width > rectangle->width)
+        partialRectangle.width = rectangle->width;
     setStrokeColor(isHold ? COLOR_ELEMENT_ACTIVE : COLOR_INSTRUMENT_ENHANCED_SECONDARY);
     drawText(valueString, &partialRectangle, offset);
 

@@ -49,6 +49,9 @@ static cstring soundPulseStyleMenuOptions[] = {
     STRING_CLICKS,
     STRING_CHIRPS,
     STRING_BEEPS,
+#if defined(BUZZER_ANOMALY)
+    STRING_ANOMALY,
+#endif
 };
 
 static const char *onSoundPulseStyleMenuGetOption(menu_size_t index, MenuStyle *menuStyle)

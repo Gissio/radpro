@@ -63,6 +63,10 @@ typedef enum
     COLOR_GAME_PIECE_BLACK,
     COLOR_GAME_PIECE_WHITE,
 #endif
+
+#if defined(DISPLAY_COLOR)
+    COLOR_TITLEBAR_TINTED,
+#endif
 } ColorIndex;
 
 // Alert level n (normal, warning, alarm) uses COLOR_INSTRUMENT_ENHANCED_SECONDARY + 2 * n
@@ -181,6 +185,9 @@ static_assert((COLOR_SCROLLBAR_TRACK_SELECTED == (COLOR_SCROLLBAR_TRACK + 2)) &&
 extern const uint8_t font_large[];
 extern const uint8_t font_medium[];
 extern const uint8_t font_small[];
+#if defined(FONT_SMALL_MINI)
+extern const uint8_t font_small_mini[];
+#endif
 extern const uint8_t font_symbols[];
 
 extern const mr_rectangle_t contentRectangle;
@@ -203,6 +210,8 @@ void drawCenteredText(const char *text, const mr_rectangle_t *rectangle, const m
 void drawRightAlignedText(const char *text, const mr_rectangle_t *rectangle, const mr_point_t *offset);
 void drawCenteredMultilineText(const mr_rectangle_t *rectangle, const char *text);
 void drawRowLeft(const char *text, mr_rectangle_t *rectangle);
+// Like drawRowLeft, in the font size from the display settings
+void drawTextRowLeft(const char *text, mr_rectangle_t *rectangle);
 // Draws text ending padding pixels left of rectangle->x, then moves rectangle->x to the text's left edge
 void drawRowRight(const char *text, mr_rectangle_t *rectangle, int16_t padding);
 

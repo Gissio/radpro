@@ -328,3 +328,32 @@ for language_file in Path("../platform.io/src/system/strings").glob("*.h"):
         descent=font_small_color_21_descent,
         cap_height=font_small_color_21_cap_height,
     )
+
+    # Montserrat fonts with the display font size setting, Russian GC-03 build only
+    if language == "ru":
+        run_fontconv(
+            "Montserrat-SemiBold.ttf",
+            codepoint_set_small,
+            f"font_small_{language}_montserrat_21.h",
+            "font_small",
+            pixels=21,
+            ascent=23,
+            descent=7,
+            cap_height=16,
+        )
+        run_fontconv(
+            "Montserrat-SemiBold.ttf",
+            codepoint_set_small,
+            f"font_small_mini_{language}_montserrat_16_2bpp.h",
+            "font_small_mini",
+            pixels=16,
+            bpp=2,
+        )
+        run_fontconv(
+            "Montserrat-SemiBold.ttf",
+            codepoint_set_small,
+            f"font_small_tiny_{language}_montserrat_12_2bpp.h",
+            "font_small_tiny",
+            pixels=12,
+            bpp=2,
+        )

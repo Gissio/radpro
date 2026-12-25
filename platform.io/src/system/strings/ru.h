@@ -227,6 +227,19 @@
 #define STRING_THEME_DAY "День"
 #define STRING_THEME_DUSK "Сумерки"
 #define STRING_THEME_NIGHT "Ночь"
+#define STRING_PANEL_COLOR "Панели"
+#define STRING_PANEL_COLOR_DEFAULT "Обычный"
+#define STRING_PANEL_COLOR_BLUE "Синий"
+#define STRING_PANEL_COLOR_CYAN "Бирюзовый"
+#define STRING_PANEL_COLOR_GREEN "Зелёный"
+#define STRING_PANEL_COLOR_LIME "Салатовый"
+#define STRING_PANEL_COLOR_PURPLE "Фиолетовый"
+#define STRING_PANEL_COLOR_PINK "Розовый"
+#define STRING_PANEL_COLOR_GRAY "Серый"
+#define STRING_FONT_SIZE "Размер шрифта"
+#define STRING_FONT_SIZE_NORMAL "Обычный"
+#define STRING_FONT_SIZE_SMALL "Маленький"
+#define STRING_FONT_SIZE_TINY "Крохотный"
 
 // Display contrast menu items prefix (followed by a number from 1 to 8)
 #define STRING_CONTRAST_LEVEL "Уровень"
@@ -250,6 +263,7 @@
 #define STRING_CLICKS "Щелчки"
 #define STRING_CHIRPS "Чирпы"
 #define STRING_BEEPS "Гудки"
+#define STRING_ANOMALY "Аномалия"
 
 // Time and date menu items
 #define STRING_TIME_ZONE "Часовой пояс"
