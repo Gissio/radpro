@@ -227,6 +227,19 @@
 #define STRING_THEME_DAY "Day"
 #define STRING_THEME_DUSK "Dusk"
 #define STRING_THEME_NIGHT "Night"
+#define STRING_PANEL_COLOR "Panel color"
+#define STRING_PANEL_COLOR_DEFAULT "Default"
+#define STRING_PANEL_COLOR_BLUE "Blue"
+#define STRING_PANEL_COLOR_CYAN "Cyan"
+#define STRING_PANEL_COLOR_GREEN "Green"
+#define STRING_PANEL_COLOR_LIME "Lime"
+#define STRING_PANEL_COLOR_PURPLE "Purple"
+#define STRING_PANEL_COLOR_PINK "Pink"
+#define STRING_PANEL_COLOR_GRAY "Gray"
+#define STRING_FONT_SIZE "Font size"
+#define STRING_FONT_SIZE_NORMAL "Normal"
+#define STRING_FONT_SIZE_SMALL "Small"
+#define STRING_FONT_SIZE_TINY "Tiny"
 
 // Display contrast menu items prefix (followed by a number from 1 to 8)
 #define STRING_CONTRAST_LEVEL "Level"
@@ -250,6 +263,7 @@
 #define STRING_CLICKS "Clicks"
 #define STRING_CHIRPS "Chirps"
 #define STRING_BEEPS "Beeps"
+#define STRING_ANOMALY "Anomaly"
 
 // Time and date menu items
 #define STRING_TIME_ZONE "Time zone"

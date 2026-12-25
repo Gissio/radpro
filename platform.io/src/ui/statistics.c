@@ -31,6 +31,8 @@
 #define STATISTICS_KEY_WIDTH 72
 #endif
 #endif
+// Minimum space between a key and its right aligned value
+#define STATISTICS_VALUE_GAP (FONT_SMALL_LINE_HEIGHT / 3)
 #define STATISTICS_KEY_OFFSETX PADDING_LEFT
 #define STATISTICS_VALUE_LEFT STATISTICS_KEY_WIDTH
 #define STATISTICS_VALUE_WIDTH (CONTENT_WIDTH - STATISTICS_KEY_WIDTH)
@@ -164,11 +166,16 @@ void drawStatistics(void)
             break;
         }
 
-        // Key
+        // Key on the left, value right aligned: the key gets the space the
+        // value does not need, so long keys are not cut
+        int16_t keyWidth = CONTENT_WIDTH - PADDING_RIGHT - STATISTICS_VALUE_GAP -
+                           getTextWidth(valueString) - getTextWidth(unitString);
+        if (keyWidth < 0)
+            keyWidth = 0;
         rectangle = (mr_rectangle_t){
             STATISTICS_KEY_LEFT,
             y,
-            STATISTICS_KEY_WIDTH,
+            keyWidth,
             STATISTICS_LINE_HEIGHT,
         };
         if (statisticsType[i] == STATISTICS_TITLE)
@@ -193,9 +200,9 @@ void drawStatistics(void)
         // Value
         if (statisticsType[i] != STATISTICS_TITLE)
         {
-            rectangle.x = STATISTICS_VALUE_LEFT;
-            rectangle.width = STATISTICS_VALUE_WIDTH;
-            offset.x = STATISTICS_VALUE_OFFSETX;
+            rectangle.x = keyWidth;
+            rectangle.width = CONTENT_WIDTH - keyWidth;
+            offset.x = STATISTICS_VALUE_GAP;
             drawValueAndUnit(valueString, unitString, &rectangle, &offset, false);
         }
 

@@ -17,9 +17,13 @@ static const Menu displayMenu;
 static const Menu displayContrastMenu;
 #elif defined(DISPLAY_COLOR)
 static const Menu displayThemeMenu;
+static const Menu displayPanelColorMenu;
 #endif
 static const Menu displayBrightnessMenu;
 static const Menu displaySleepMenu;
+#if defined(FONT_SMALL_MINI)
+static const Menu displayFontSizeMenu;
+#endif
 
 void resetDisplay(void)
 {
@@ -28,9 +32,13 @@ void resetDisplay(void)
     selectMenuItem(&displayContrastMenu, settings.displayContrast);
 #elif defined(DISPLAY_COLOR)
     selectMenuItem(&displayThemeMenu, settings.displayTheme);
+    selectMenuItem(&displayPanelColorMenu, settings.displayPanelColor);
 #endif
     selectMenuItem(&displaySleepMenu, settings.displaySleep);
     selectMenuItem(&displayBrightnessMenu, settings.displayBrightness);
+#if defined(FONT_SMALL_MINI)
+    selectMenuItem(&displayFontSizeMenu, settings.displayFontSize);
+#endif
 }
 
 // Display contrast level menu
@@ -103,6 +111,56 @@ static const Menu displayThemeMenu = {
     showDisplayMenu,
 };
 
+// Display panel color menu
+
+#if !defined(STRING_PANEL_COLOR)
+#define STRING_PANEL_COLOR "Panel color"
+#define STRING_PANEL_COLOR_DEFAULT "Default"
+#define STRING_PANEL_COLOR_BLUE "Blue"
+#define STRING_PANEL_COLOR_CYAN "Cyan"
+#define STRING_PANEL_COLOR_GREEN "Green"
+#define STRING_PANEL_COLOR_LIME "Lime"
+#define STRING_PANEL_COLOR_PURPLE "Purple"
+#define STRING_PANEL_COLOR_PINK "Pink"
+#define STRING_PANEL_COLOR_GRAY "Gray"
+#endif
+
+static cstring displayPanelColorMenuOptions[] = {
+    STRING_PANEL_COLOR_DEFAULT,
+    STRING_PANEL_COLOR_BLUE,
+    STRING_PANEL_COLOR_CYAN,
+    STRING_PANEL_COLOR_GREEN,
+    STRING_PANEL_COLOR_LIME,
+    STRING_PANEL_COLOR_PURPLE,
+    STRING_PANEL_COLOR_PINK,
+    STRING_PANEL_COLOR_GRAY,
+};
+
+static const char *onDisplayPanelColorMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
+{
+    *menuStyle = (index == settings.displayPanelColor);
+
+    return getString(displayPanelColorMenuOptions[index]);
+}
+
+static void onDisplayPanelColorMenuSelect(menu_size_t index)
+{
+    settings.displayPanelColor = index;
+
+    requestViewUpdate();
+}
+
+static MenuState displayPanelColorMenuState;
+
+static const Menu displayPanelColorMenu = {
+    STRING_PANEL_COLOR,
+    &displayPanelColorMenuState,
+    ARRAY_SIZE(displayPanelColorMenuOptions),
+    onDisplayPanelColorMenuGetOption,
+    onDisplayPanelColorMenuSelect,
+    showDisplayMenu,
+};
+
 #endif
 
 // Display brightness level menu
@@ -136,6 +194,50 @@ static const Menu displayBrightnessMenu = {
     onDisplayBrightnessMenuSelect,
     showDisplayMenu,
 };
+
+// Display font size menu
+
+#if defined(FONT_SMALL_MINI)
+
+#if !defined(STRING_FONT_SIZE)
+#define STRING_FONT_SIZE "Font size"
+#define STRING_FONT_SIZE_NORMAL "Normal"
+#define STRING_FONT_SIZE_SMALL "Small"
+#define STRING_FONT_SIZE_TINY "Tiny"
+#endif
+
+static cstring displayFontSizeMenuOptions[] = {
+    STRING_FONT_SIZE_NORMAL,
+    STRING_FONT_SIZE_SMALL,
+    STRING_FONT_SIZE_TINY,
+};
+
+static const char *onDisplayFontSizeMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
+{
+    *menuStyle = (index == settings.displayFontSize);
+
+    return getString(displayFontSizeMenuOptions[index]);
+}
+
+static void onDisplayFontSizeMenuSelect(menu_size_t index)
+{
+    settings.displayFontSize = index;
+
+    requestViewUpdate();
+}
+
+static MenuState displayFontSizeMenuState;
+
+static const Menu displayFontSizeMenu = {
+    STRING_FONT_SIZE,
+    &displayFontSizeMenuState,
+    ARRAY_SIZE(displayFontSizeMenuOptions),
+    onDisplayFontSizeMenuGetOption,
+    onDisplayFontSizeMenuSelect,
+    showDisplayMenu,
+};
+
+#endif
 
 // Display sleep menu
 
@@ -179,8 +281,12 @@ static const Menu displaySleepMenu = {
 static const MenuOption displayMenuOptions[] = {
 #if defined(DISPLAY_COLOR)
     {STRING_THEME, &displayThemeMenu},
+    {STRING_PANEL_COLOR, &displayPanelColorMenu},
 #endif
     {STRING_BRIGHTNESS, &displayBrightnessMenu},
+#if defined(FONT_SMALL_MINI)
+    {STRING_FONT_SIZE, &displayFontSizeMenu},
+#endif
 #if defined(DISPLAY_MONOCHROME)
     {STRING_CONTRAST, &displayContrastMenu},
 #endif

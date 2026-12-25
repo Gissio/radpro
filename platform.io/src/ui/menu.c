@@ -122,13 +122,13 @@ static void drawMenu(void)
         }
 
         // Text
+        setStrokeColor(selected ? COLOR_ON_AMPLIFIED_ACTIVE : COLOR_ON_FLAT_ACTIVE);
 #if defined(DISPLAY_MONOCHROME)
         setFont(font_medium);
-#elif defined(DISPLAY_COLOR)
-        setFont(font_small);
-#endif
-        setStrokeColor(selected ? COLOR_ON_AMPLIFIED_ACTIVE : COLOR_ON_FLAT_ACTIVE);
         drawRowLeft(menuItem, &rectangle);
+#elif defined(DISPLAY_COLOR)
+        drawTextRowLeft(menuItem, &rectangle);
+#endif
 
 #if defined(DISPLAY_MONOCHROME)
         rectangle.y += MENU_LINE_HEIGHT;

@@ -20,10 +20,17 @@
 #error "BUZZER_ACTIVE_LOW and BUZZER2_PORT are not supported with BUZZER_TIMER"
 #endif
 
+#if defined(BUZZER_ANOMALY)
+// Timer at half speed, for frequencies down to 730 Hz
+#define BUZZER_PERIOD (BUZZER_TIMER_PERIOD / 2)
+#else
+#define BUZZER_PERIOD BUZZER_TIMER_PERIOD
+#endif
+
 #if defined(BUZZER_VOLUME)
 static uint16_t buzzerOnTime = BUZZER_TIMER_PERIOD / 2;
 #else
-#define buzzerOnTime (BUZZER_TIMER_PERIOD / 2)
+#define buzzerOnTime (BUZZER_PERIOD / 2)
 #endif
 
 void initBuzzer(void)
@@ -40,7 +47,10 @@ void initBuzzer(void)
 
     // Timer
     tim_setup_pwm(BUZZER_TIMER, BUZZER_TIMER_CHANNEL);
-    tim_set_period(BUZZER_TIMER, BUZZER_TIMER_PERIOD);
+#if defined(BUZZER_ANOMALY)
+    tim_set_prescaler_factor(BUZZER_TIMER, 2);
+#endif
+    tim_set_period(BUZZER_TIMER, BUZZER_PERIOD);
     setBuzzer(false);
     tim_enable(BUZZER_TIMER);
 }
@@ -53,9 +63,33 @@ void setBuzzerVolume(uint8_t volume)
 }
 #endif
 
+#if defined(BUZZER_ANOMALY)
+static void setBuzzerWave(uint32_t period, uint32_t onTime)
+{
+    tim_set_period(BUZZER_TIMER, period);
+    tim_set_ontime(BUZZER_TIMER, BUZZER_TIMER_CHANNEL, onTime);
+
+    // Restart: the counter may be past the new period
+    tim_generate_update(BUZZER_TIMER);
+}
+
+void playBuzzerAnomaly(uint32_t remaining)
+{
+    uint32_t elapsed = BUZZER_ANOMALY_TICKS - remaining;
+    // Drop: the frequency falls from 6 kHz to 900 Hz while the sound fades
+    uint32_t period = 8000 + elapsed * elapsed * 85;
+
+    setBuzzerWave(period, period >> (1 + elapsed / 8));
+}
+#endif
+
 void setBuzzer(bool value)
 {
+#if defined(BUZZER_ANOMALY)
+    setBuzzerWave(BUZZER_PERIOD, value ? buzzerOnTime : 0);
+#else
     tim_set_ontime(BUZZER_TIMER, BUZZER_TIMER_CHANNEL, value ? buzzerOnTime : 0);
+#endif
 }
 
 #else

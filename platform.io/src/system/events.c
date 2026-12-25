@@ -95,6 +95,9 @@ static const uint8_t pulseSoundTicks[] = {
     PULSE_SOUND_CLICKS_TICKS + 1,
     PULSE_SOUND_CHIRPS_TICKS + 1,
     PULSE_SOUND_BEEPS_TICKS + 1,
+#if defined(BUZZER_ANOMALY)
+    BUZZER_ANOMALY_TICKS + 1,
+#endif
 };
 #endif
 
@@ -179,6 +182,10 @@ void onTick(void)
     // Noise (random bits) while the noise timer runs, then a steady tone
     if (tickTimer(&events.buzzerTimer))
         setBuzzer(false);
+#if defined(BUZZER_ANOMALY)
+    else if (events.buzzerTimer && (events.buzzerNoiseTimer < 0))
+        playBuzzerAnomaly(events.buzzerTimer);
+#endif
     else if (events.buzzerTimer && events.buzzerNoiseTimer)
         setBuzzer(tickTimer(&events.buzzerNoiseTimer) || getRandomBit());
 #endif
@@ -365,6 +372,10 @@ static void setBuzzerTimer(int32_t ticks, int32_t noiseTicks, uint8_t volume)
 static void setPulseSoundTimer(void)
 {
     setBuzzerTimer(pulseSoundTicks[settings.soundPulseStyle],
+#if defined(BUZZER_ANOMALY)
+                   // Negative: Anomaly sound instead of noise
+                   (settings.soundPulseStyle == SOUND_PULSETYPE_ANOMALY) ? -1 :
+#endif
                    events.buzzerTimer + 1,
                    settings.soundPulseVolume);
 }

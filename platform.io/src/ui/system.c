@@ -44,7 +44,11 @@ void drawTitleBar(const char *title)
         0,
         TITLEBAR_CONTENT_HEIGHT,
     };
+#if defined(DISPLAY_COLOR)
+    setFillColor(settings.displayPanelColor ? COLOR_TITLEBAR_TINTED : COLOR_CONTAINER_GLOBAL);
+#else
     setFillColor(COLOR_CONTAINER_GLOBAL);
+#endif
 
     // Time
     RTCDateTime dateTime;
@@ -100,9 +104,8 @@ void drawTitleBar(const char *title)
         drawRowRight(settings.pulseSound ? "9" : "8", &rectangle, PADDING_RIGHT);
 
     // Title
-    setFont(font_small);
     setStrokeColor(COLOR_ELEMENT_ACTIVE);
-    drawRowLeft(title, &rectangle);
+    drawTextRowLeft(title, &rectangle);
 
     // Shadow
 #if TITLEBAR_SHADOW_HEIGHT > 0

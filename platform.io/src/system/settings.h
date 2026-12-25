@@ -283,12 +283,35 @@ enum
 
 enum
 {
+    DISPLAY_PANELCOLOR_DEFAULT,
+    DISPLAY_PANELCOLOR_BLUE,
+    DISPLAY_PANELCOLOR_CYAN,
+    DISPLAY_PANELCOLOR_GREEN,
+    DISPLAY_PANELCOLOR_LIME,
+    DISPLAY_PANELCOLOR_PURPLE,
+    DISPLAY_PANELCOLOR_PINK,
+    DISPLAY_PANELCOLOR_GRAY,
+
+    DISPLAY_PANELCOLOR_NUM,
+};
+
+enum
+{
     DISPLAY_BRIGHTNESS_VERYLOW,
     DISPLAY_BRIGHTNESS_LOW,
     DISPLAY_BRIGHTNESS_MEDIUM,
     DISPLAY_BRIGHTNESS_HIGH,
 
     DISPLAY_BRIGHTNESS_NUM,
+};
+
+enum
+{
+    DISPLAY_FONTSIZE_NORMAL,
+    DISPLAY_FONTSIZE_SMALL,
+    DISPLAY_FONTSIZE_TINY,
+
+    DISPLAY_FONTSIZE_NUM,
 };
 
 enum
@@ -311,6 +334,9 @@ enum
     SOUND_PULSETYPE_CLICKS,
     SOUND_PULSETYPE_CHIRPS,
     SOUND_PULSETYPE_BEEPS,
+#if defined(BUZZER_ANOMALY)
+    SOUND_PULSETYPE_ANOMALY,
+#endif
 
     SOUND_PULSETYPE_NUM,
 };
@@ -450,6 +476,11 @@ typedef struct
     unsigned int alertDisplayFlash : 1;
 
     unsigned int tubeType : 4;
+    // Display font size: fills 2 of 5 spare bits here, so the Settings size and
+    // the position of all other fields stay as in the official firmware
+    unsigned int displayFontSize : 2;
+    // Display panel color: fills the other 3 spare bits (see displayFontSize)
+    unsigned int displayPanelColor : 3;
     unsigned int tubeSensitivity : 8;
     unsigned int tubeDeadTimeCompensation : 7;
     unsigned int tubeHVProfile : 2;

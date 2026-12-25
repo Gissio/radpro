@@ -10,6 +10,19 @@
 #include "../system/cmath.h"
 #include "../system/cstring.h"
 
+#if !defined(SIMULATOR)
+// Replaces the speed-optimized library version, which takes 170 bytes more
+// flash. Also used by the library's strcat().
+__attribute__((used)) char *strcpy(char *restrict dest, const char *restrict src)
+{
+    char *d = dest;
+    while ((*d++ = *src++) != '\0')
+        ;
+
+    return dest;
+}
+#endif
+
 void strcatChar(char *s, char c)
 {
     s += strlen(s);
