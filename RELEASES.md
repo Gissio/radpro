@@ -1,6 +1,6 @@
 # Releases
 
-## 3.3
+## 4.0
 
 * Added support for the UNI-T UT334A.
 * Added **Roentgen** dose units (R/h and R), using the usual 1 R = 0.01 Sv (1 µSv/h = 100 µR/h). Voice alerts read Roentgen rates in µR/h without saying the unit.
