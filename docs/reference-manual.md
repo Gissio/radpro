@@ -82,6 +82,19 @@ To enable it, go to **Settings > Measurements > Source compensation** and select
 |K-40|1.052|1.058|1.398|0.735|1.478|0.987|
 |Background radiation|1.338|1.345|1.099|1.012|1.028|1.15|
 
+## Background Radiation Units
+
+The **Background radiation** units show how a measurement compares with natural background radiation. To use them, go to **Settings > Measurements > Dose units** (or **Secondary dose units**) and select **Background radiation**.
+
+* **BG** (rate): 1 BG = 0.10 µSv/h. For example, 1.60 kBG is 1600 times background.
+* **BGd** (dose): 1 BGd = 2.4 µSv, the dose of one day at 1 BG. For example, 21.0 BGd is the dose of 21 days at 1 BG.
+
+**Notes:**
+
+* The scale is fixed. 0.10 µSv/h is close to the world average for external radiation (from the soil and cosmic rays), which is what a Geiger counter measures. Your local background may differ.
+* BGd resembles the **Background Equivalent Radiation Time** (BERT), but BERT also includes radon and food, so the numbers do not match medical tables.
+* To read the background accurately in BG, set **Settings > Measurements > Source compensation** to **Background radiation**. Switch back to measure a source.
+
 ## Data Logging
 
 To start logging:

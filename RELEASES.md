@@ -10,6 +10,8 @@
 * On color displays, secondary values are now also colored when they are in alert.
 * Added support for the UNI-T UT334A.
 * Added **Roentgen** dose units (R/h and R), using the usual 1 R = 0.01 Sv (1 µSv/h = 100 µR/h). Voice alerts read Roentgen rates in µR/h without saying the unit.
+* Added **Background radiation** dose units (BG and BGd), which show how many times natural background you are measuring: 1 BG = 0.10 µSv/h, and 1 BGd = 2.4 µSv, one day at 1 BG. Voice reads only the number.
+* The History scale now shows cps values below 1 as decimals (0.1 instead of 100 m).
 * When the battery runs out, the counter now gives three short beeps and vibrations as it powers off, following the alert sound and vibration settings.
 * Resetting the cumulative dose now asks for confirmation.
 * FNIRSI GC-01 (CH32): Removed the random generator, including `GET randomData`, to make room for the new features.

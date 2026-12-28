@@ -68,9 +68,9 @@ const float doseAlerts[] = {
     100E-3F,
 };
 
-const int8_t doseUnitsMinMetricPrefix[] = {-2, -2, -2, 0, 0};
+const int8_t doseUnitsMinMetricPrefix[] = {-2, -2, -2, 0, 0, 0};
 
-const int8_t doseUnitsBarMinExponent[] = {-8, -6, -6, 0, -2};
+const int8_t doseUnitsBarMinExponent[] = {-8, -6, -6, 0, -2, -1};
 
 PulseUnits pulseUnits[] = {
     {{STRING_SVH, (60 * 1E-6F)},
@@ -83,6 +83,8 @@ PulseUnits pulseUnits[] = {
      {STRING_EMPTY, 1}},
     {{STRING_CPS, 1},
      {STRING_EMPTY, 1}},
+    {{STRING_BG, (60 * 1E-6F / 0.1E-6F)},
+     {STRING_BGD, (60 * 1E-6F / 3600 / 2.4E-6F)}},
 };
 
 static const Unit *getPulseUnit(uint32_t doseUnits, bool isDose)
@@ -173,6 +175,9 @@ void updateDoseUnits(void)
     // 1 R = 0.01 Sv, as on Soviet-era dosimeters (1 µSv/h = 100 µR/h)
     pulseUnits[DOSE_UNITS_ROENTGEN].rate.scale = pulseUnits[DOSE_UNITS_REM].rate.scale;
     pulseUnits[DOSE_UNITS_ROENTGEN].dose.scale = pulseUnits[DOSE_UNITS_REM].dose.scale;
+    // 1 BG = 0.10 µSv/h, 1 BGd = 2.4 µSv (one day at 1 BG)
+    pulseUnits[DOSE_UNITS_BACKGROUND].rate.scale = (60.0F * 1E-6F / 0.1E-6F) / sensitivity;
+    pulseUnits[DOSE_UNITS_BACKGROUND].dose.scale = (60.0F * 1E-6F / 3600.0F / 2.4E-6F) / sensitivity;
 
     if (sensitivity < PULSE_INDICATION_SENSITIVITY_MAX)
         pulses.indicationFactor = PULSE_INDICATION_FACTOR_UNIT;
@@ -661,6 +666,7 @@ static cstring doseUnitsMenuOptions[] = {
     STRING_ROENTGEN,
     STRING_CPM,
     STRING_CPS,
+    STRING_BACKGROUND_RADIATION,
 };
 
 static const char *onDoseUnitsMenuGetOption(menu_size_t index, MenuStyle *menuStyle)

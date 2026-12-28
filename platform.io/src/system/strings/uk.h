@@ -36,6 +36,8 @@
 #define STRING_RH "Р/год"
 #define STRING_CPM "імп/хв"
 #define STRING_CPS "імп/с"
+#define STRING_BG "BG"
+#define STRING_BGD "BGd"
 #define STRING_CPMUSVH "(імп/хв)/(мкЗв/год)"
 #define STRING_MICROSECONDS "мкс"
 #define STRING_KHZ "кГц"

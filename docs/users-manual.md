@@ -188,7 +188,7 @@ You can configure:
 
 * Averaging intervals
 * Tube sensitivity (calibration)
-* Units (µSv/h, CPM, etc.)
+* Units (µSv/h, CPM, times background, etc.)
 
 ### 5.2 Alerts
 

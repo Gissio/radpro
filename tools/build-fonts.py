@@ -191,8 +191,11 @@ for language_file in Path("../platform.io/src/system/strings").glob("*.h"):
         "STRING_SVH",
         "STRING_REM",
         "STRING_REMH",
+        "STRING_R ",
+        "STRING_RH",
         "STRING_CPM",
         "STRING_CPS",
+        "STRING_BG",
         "STRING_COUNT",
         "STRING_COUNTS",
     ]

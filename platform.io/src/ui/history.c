@@ -71,7 +71,7 @@ static void fillHistoryColumn(mr_color_t *column, int32_t start, int32_t end, Co
     fillImageBuffer(column, HISTORY_FRAME_HEIGHT - end, HISTORY_FRAME_HEIGHT - start, colorIndex);
 }
 
-void drawHistory(float scale, const char *unitString, uint32_t timeTicksNum, const char *periodLabel, const uint8_t *logValues, uint32_t warningValue, uint32_t alarmValue)
+void drawHistory(float scale, const char *unitString, int32_t minMetricPrefix, uint32_t timeTicksNum, const char *periodLabel, const uint8_t *logValues, uint32_t warningValue, uint32_t alarmValue)
 {
     // Value range
     char minLabel[32];
@@ -112,8 +112,8 @@ void drawHistory(float scale, const char *unitString, uint32_t timeTicksNum, con
 
         // "1 µSv/h" or "10 Sv/h"; the bottom label shares the unit (with the
         // unit, it would not fit on 240x320)
-        strcatMetricPower(minLabel, minExponent, -2);
-        strcatMetricPower(maxLabel, maxExponent, -2);
+        strcatMetricPower(minLabel, minExponent, minMetricPrefix);
+        strcatMetricPower(maxLabel, maxExponent, minMetricPrefix);
         char lastChar = maxLabel[strlen(maxLabel) - 1];
         if ((lastChar >= '0') && (lastChar <= '9'))
             strcatChar(maxLabel, ' ');

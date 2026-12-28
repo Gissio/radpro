@@ -278,6 +278,7 @@ static void drawHistoryView(void)
     drawTitleBar(getString(STRING_HISTORY));
     drawHistory(rateUnit->scale,
                 rateUnit->name,
+                doseUnitsMinMetricPrefix[settings.doseUnits],
                 histories[historyTab].timeTicksNum,
                 histories[historyTab].name,
                 historyState->logValues,

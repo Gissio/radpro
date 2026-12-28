@@ -23,6 +23,6 @@
 #define HISTORY_VALUE_MIN 0.02F
 #define HISTORY_DECADE 40
 
-void drawHistory(float scale, const char *unitString, uint32_t timeTicksNum, const char *periodLabel, const uint8_t *value, uint32_t warningValue, uint32_t alarmValue);
+void drawHistory(float scale, const char *unitString, int32_t minMetricPrefix, uint32_t timeTicksNum, const char *periodLabel, const uint8_t *value, uint32_t warningValue, uint32_t alarmValue);
 
 #endif

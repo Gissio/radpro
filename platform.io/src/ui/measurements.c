@@ -324,7 +324,7 @@ static int16_t getMeasurementBarX(float value, float offset)
 void drawMeasurementBar(float value, int32_t minExponent, float warningValue, float alarmValue)
 {
     // Labels sit on ticks with exponents divisible by 3 (metric prefixes)
-    uint32_t firstTick = ((minExponent == -6) || (minExponent == 0)) ? 0 : 2;
+    uint32_t firstTick = (uint32_t)-minExponent % 3;
 
     setStrokeColor(COLOR_INSTRUMENT_TICK_MARK_LABEL_SECONDARY);
 
