@@ -118,6 +118,7 @@
 // Apps menu items
 #define STRING_RADIATION "Starojums"
 #define STRING_EMF_METER "EMF mērītājs"
+#define STRING_CLOUD_CHAMBER "Miglas kamera"
 
 // Settings menu items
 #define STRING_SETTINGS "Iestatījumi"

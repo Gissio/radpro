@@ -9,6 +9,7 @@
 
 #include <assert.h>
 
+#include "../extras/cloudchamber.h"
 #include "../extras/game.h"
 #include "../extras/rng.h"
 #include "../measurements/history.h"
@@ -25,6 +26,7 @@ static const ViewOption appsMenuOptions[] = {
 #if defined(EMFMETER)
     {STRING_EMF_METER, showEMFMeterView},
 #endif
+    {STRING_CLOUD_CHAMBER, showCloudChamberView},
     {STRING_RANDOM_GENERATOR, showRNGMenu},
 #if defined(GAME)
     {STRING_GAME, showGameMenu},

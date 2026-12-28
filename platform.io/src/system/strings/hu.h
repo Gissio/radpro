@@ -117,6 +117,7 @@
 // Apps menu items
 #define STRING_RADIATION "Sugárzás"
 #define STRING_EMF_METER "EMF-mérő"
+#define STRING_CLOUD_CHAMBER "Ködkamra"
 
 // Settings menu items
 #define STRING_SETTINGS "Beállítások"

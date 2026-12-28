@@ -117,6 +117,7 @@
 // Apps menu items
 #define STRING_RADIATION "Stråling"
 #define STRING_EMF_METER "EMF-måler"
+#define STRING_CLOUD_CHAMBER "Tåkekammer"
 
 // Settings menu items
 #define STRING_SETTINGS "Innstillinger"

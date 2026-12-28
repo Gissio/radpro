@@ -117,6 +117,7 @@
 // Apps menu items
 #define STRING_RADIATION "Bức xạ"
 #define STRING_EMF_METER "Máy đo EMF"
+#define STRING_CLOUD_CHAMBER "Buồng sương"
 
 // Settings menu items
 #define STRING_SETTINGS "Cài đặt"

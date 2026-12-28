@@ -117,6 +117,7 @@
 // Apps menu items
 #define STRING_RADIATION "Radiation"
 #define STRING_EMF_METER "Mesureur EMF"
+#define STRING_CLOUD_CHAMBER "Chambre à brouillard"
 
 // Settings menu items
 #define STRING_SETTINGS "Paramètres"

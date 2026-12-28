@@ -170,6 +170,14 @@ The device triggers an alarm if:
 $t_s = \frac{12000}{S}$, where $S$ is the tube's sensitivity (cpm/µSv/h).
 * The tube is saturated (due to high radiation) or shorted (due to malfunction).
 
+## Cloud Chamber
+
+<img src="img/view-cloud-chamber.png" alt="Cloud chamber" width="320px"/>
+
+A cloud chamber is an instrument that makes ionizing radiation visible: particles leave tracks of tiny droplets that fade after a few seconds.
+
+The **Cloud chamber** app imitates its look. Each track is a real pulse from the Geiger tube, drawn in the second it was detected (up to 200 per second). A Geiger tube cannot tell where a particle came from or what kind it was, so the position, direction and thickness of the tracks are decorative.
+
 ## Random Generator
 
 The **random number generator** uses pulse timing to produce random outcomes in multiple formats:

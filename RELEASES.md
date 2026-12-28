@@ -2,7 +2,8 @@
 
 ## 4.0
 
-* Rad Pro is now organized into **apps**: Radiation, History, EMF meter (FNIRSI GC-03), Random generator, Chess, Statistics and Settings. Press **Back** to open the app list.
+* Rad Pro is now organized into **apps**: Radiation, History, EMF meter (FNIRSI GC-03), Cloud chamber, Random generator, Chess, Statistics and Settings. Press **Back** to open the app list.
+* Added the **Cloud chamber** app, which draws a track for every detected pulse, inspired by the instrument that made radiation visible.
 * **The controls are now the same everywhere**: the arrow keys change views, **Select** switches the secondary value, **Back** goes back, and holding **Back** resets the measurement. In History, the arrow keys change the time period.
 * Alerts can now be dismissed in any app, by holding **Back**.
 * **Lock mode** now shows a lock screen with the essentials: the instantaneous rate and the cumulative dose (FNIRSI GC-03: also the electric and magnetic fields). Unlocking returns to the app you were using.

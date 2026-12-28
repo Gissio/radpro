@@ -117,6 +117,7 @@
 // Apps menu items
 #define STRING_RADIATION "Radiasi"
 #define STRING_EMF_METER "Pengukur EMF"
+#define STRING_CLOUD_CHAMBER "Kamar kabut"
 
 // Settings menu items
 #define STRING_SETTINGS "Pengaturan"

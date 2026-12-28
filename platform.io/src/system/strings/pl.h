@@ -117,6 +117,7 @@
 // Apps menu items
 #define STRING_RADIATION "Promieniowanie"
 #define STRING_EMF_METER "Miernik EMF"
+#define STRING_CLOUD_CHAMBER "Komora mgłowa"
 
 // Settings menu items
 #define STRING_SETTINGS "Ustawienia"

@@ -117,6 +117,7 @@
 // Apps menu items
 #define STRING_RADIATION "Spinduliuotė"
 #define STRING_EMF_METER "EMF matuoklis"
+#define STRING_CLOUD_CHAMBER "Vilsono kamera"
 
 // Settings menu items
 #define STRING_SETTINGS "Nustatymai"

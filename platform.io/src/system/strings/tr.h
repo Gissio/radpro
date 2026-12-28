@@ -117,6 +117,7 @@
 // Apps menu items
 #define STRING_RADIATION "Radyasyon"
 #define STRING_EMF_METER "EMF ölçer"
+#define STRING_CLOUD_CHAMBER "Sis odası"
 
 // Settings menu items
 #define STRING_SETTINGS "Ayarlar"

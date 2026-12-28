@@ -151,6 +151,18 @@ clock 15:35
 screenshot
 ''', LOCK_HIGHLIGHT),
 
+    'view-cloud-chamber': (SETUP + '''
+set rateWarning 0
+press left
+press down
+press down
+press right
+usvh 5
+wait 15
+clock 15:38
+screenshot
+''', None),
+
     'view-apps': (SETUP + '''
 press left
 clock 15:37
@@ -199,6 +211,7 @@ set displaySleep 5
 wait 3
 cps 50
 press left
+press down
 press down
 press down
 press right

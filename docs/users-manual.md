@@ -61,12 +61,13 @@ Rad Pro is organized into apps:
 * **Radiation:** instantaneous rate, average rate and cumulative dose
 * **History:** radiation levels over time
 * **EMF meter** (if supported): electric and magnetic field strength
+* **Cloud chamber:** a track on the screen for every detected pulse
 * **Random generator:** random numbers from radioactive decay
 * **Chess** (if supported): play against the device
 * **Statistics:** tube and device information
 * **Settings**
 
-The device starts in the **Radiation** app. Press **Back** to open the app list, and **Back** inside an app to return to it.
+The device starts in the **Radiation** app. Press **Back** to open the app list, and **Back** inside an app to return to it. The list wraps around: from the first app, the up arrow goes straight to **Settings**.
 
 The controls work the same everywhere:
 

@@ -117,6 +117,7 @@
 // Apps menu items
 #define STRING_RADIATION "Säteily"
 #define STRING_EMF_METER "EMF-mittari"
+#define STRING_CLOUD_CHAMBER "Sumukammio"
 
 // Settings menu items
 #define STRING_SETTINGS "Asetukset"

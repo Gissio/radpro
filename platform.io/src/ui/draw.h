@@ -187,6 +187,9 @@ extern const mr_rectangle_t contentRectangle;
 
 mr_color_t getFillColor(ColorIndex colorIndex);
 void setFillColor(ColorIndex colorIndex);
+#if defined(DISPLAY_COLOR)
+void setFillRawColor(mr_color_t color);
+#endif
 void setStrokeColor(ColorIndex colorIndex);
 
 void drawRectangle(const mr_rectangle_t *rectangle);

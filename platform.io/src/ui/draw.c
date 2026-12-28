@@ -238,6 +238,13 @@ void setFillColor(ColorIndex colorIndex)
 #endif
 }
 
+#if defined(DISPLAY_COLOR)
+void setFillRawColor(mr_color_t color)
+{
+    mr_set_fill_color(&mr, color);
+}
+#endif
+
 void setStrokeColor(ColorIndex colorIndex)
 {
 #if defined(DISPLAY_COLOR)

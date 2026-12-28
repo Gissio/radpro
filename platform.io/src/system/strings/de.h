@@ -117,6 +117,7 @@
 // Apps menu items
 #define STRING_RADIATION "Strahlung"
 #define STRING_EMF_METER "EMF-Messgerät"
+#define STRING_CLOUD_CHAMBER "Nebelkammer"
 
 // Settings menu items
 #define STRING_SETTINGS "Einstellungen"

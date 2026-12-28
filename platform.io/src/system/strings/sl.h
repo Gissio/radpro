@@ -117,6 +117,7 @@
 // Apps menu items
 #define STRING_RADIATION "Sevanje"
 #define STRING_EMF_METER "Merilnik EMF"
+#define STRING_CLOUD_CHAMBER "Meglična celica"
 
 // Settings menu items
 #define STRING_SETTINGS "Nastavitve"

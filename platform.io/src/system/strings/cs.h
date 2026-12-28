@@ -117,6 +117,7 @@
 // Apps menu items
 #define STRING_RADIATION "Záření"
 #define STRING_EMF_METER "Měřič EMF"
+#define STRING_CLOUD_CHAMBER "Mlžná komora"
 
 // Settings menu items
 #define STRING_SETTINGS "Nastavení"

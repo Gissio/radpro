@@ -117,6 +117,7 @@
 // Apps menu items
 #define STRING_RADIATION "Радіація"
 #define STRING_EMF_METER "ЕМП-метр"
+#define STRING_CLOUD_CHAMBER "Камера Вільсона"
 
 // Settings menu items
 #define STRING_SETTINGS "Налаштування"

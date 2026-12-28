@@ -17,6 +17,7 @@ typedef enum
 #if defined(EMFMETER)
     APP_EMF_METER,
 #endif
+    APP_CLOUD_CHAMBER,
     APP_RANDOM_GENERATOR,
 #if defined(GAME)
     APP_GAME,

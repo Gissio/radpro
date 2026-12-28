@@ -117,6 +117,7 @@
 // Apps menu items
 #define STRING_RADIATION "Ακτινοβολία"
 #define STRING_EMF_METER "Μετρητής EMF"
+#define STRING_CLOUD_CHAMBER "Θάλαμος νέφωσης"
 
 // Settings menu items
 #define STRING_SETTINGS "Ρυθμίσεις"
