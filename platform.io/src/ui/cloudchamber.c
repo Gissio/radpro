@@ -30,8 +30,7 @@
 static void setCloudChamberColor(bool on)
 {
 #if defined(DISPLAY_COLOR)
-    // Dark in all themes
-    setFillRawColor(on ? mr_get_color(0xe0e8f0) : mr_get_color(0x101018));
+    setFillColor(on ? COLOR_CLOUDCHAMBER_TRACK : COLOR_CLOUDCHAMBER_BACKGROUND);
 #else
     setFillColor(on ? COLOR_INSTRUMENT_ENHANCED_SECONDARY : COLOR_CONTAINER_BACKGROUND);
 #endif

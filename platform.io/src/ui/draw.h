@@ -63,6 +63,11 @@ typedef enum
     COLOR_GAME_PIECE_BLACK,
     COLOR_GAME_PIECE_WHITE,
 #endif
+
+#if defined(DISPLAY_COLOR)
+    COLOR_CLOUDCHAMBER_BACKGROUND,
+    COLOR_CLOUDCHAMBER_TRACK,
+#endif
 } ColorIndex;
 
 // Alert level n (normal, warning, alarm) uses COLOR_INSTRUMENT_ENHANCED_SECONDARY + 2 * n
@@ -187,9 +192,6 @@ extern const mr_rectangle_t contentRectangle;
 
 mr_color_t getFillColor(ColorIndex colorIndex);
 void setFillColor(ColorIndex colorIndex);
-#if defined(DISPLAY_COLOR)
-void setFillRawColor(mr_color_t color);
-#endif
 void setStrokeColor(ColorIndex colorIndex);
 
 void drawRectangle(const mr_rectangle_t *rectangle);

@@ -190,6 +190,16 @@ static const mr_color_t displayColors[][3] = {
      mr_get_color(0xffffff),
      mr_get_color(0xeaa75e)},
 #endif
+
+    // Cloud chamber background: always dark (night: container background)
+    {mr_get_color(0x101018),
+     mr_get_color(0x101018),
+     mr_get_color(0x000000)},
+
+    // Cloud chamber track (night: instrument enhanced secondary)
+    {mr_get_color(0xe0e8f0),
+     mr_get_color(0xe0e8f0),
+     mr_get_color(0x38a784)},
 };
 
 #endif
@@ -237,13 +247,6 @@ void setFillColor(ColorIndex colorIndex)
     mr_set_fill_color(&mr, getFillColor(colorIndex));
 #endif
 }
-
-#if defined(DISPLAY_COLOR)
-void setFillRawColor(mr_color_t color)
-{
-    mr_set_fill_color(&mr, color);
-}
-#endif
 
 void setStrokeColor(ColorIndex colorIndex)
 {
