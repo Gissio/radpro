@@ -23,6 +23,9 @@
 
 static const ViewOption appsMenuOptions[] = {
     {STRING_HISTORY, showHistoryView},
+#if defined(APP_INTERVALS)
+    {STRING_INTERVALS, showIntervalsView},
+#endif
 #if defined(EMFMETER)
     {STRING_EMF_METER, showEMFMeterView},
 #endif
@@ -34,9 +37,6 @@ static const ViewOption appsMenuOptions[] = {
 #endif
 #if defined(APP_CHESS)
     {STRING_GAME, showGameMenu},
-#endif
-#if defined(APP_INTERVALS)
-    {STRING_INTERVALS, showIntervalsView},
 #endif
     {STRING_STATISTICS, showStatisticsView},
     {STRING_SETTINGS, showSettingsMenu},
