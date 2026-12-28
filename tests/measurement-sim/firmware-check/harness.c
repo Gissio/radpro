@@ -45,7 +45,7 @@ uint32_t getCumulativeDosePulseCount(void) { return 0; }
 AlertLevel getCumulativeDoseAlertLevel(void) { return ALERTLEVEL_NONE; }
 bool isLockModeEnabled(void) { return false; }
 void selectMenuItem(const Menu *menu, menu_size_t index) {}
-void showMeasurementsMenu(void) {}
+const Menu measurementsMenu;
 void drawPulseMeasurementInfo(const char *keyString, float value, uint32_t doseUnits, bool isDose, MeasurementStyle style) {}
 void drawPulseMeasurementValue(const char *title, float value, bool isDose, float confidence, MeasurementStyle style) {}
 void drawMeasurementBar(float value, int32_t minExponent, float warning, float alarm) {}
