@@ -192,9 +192,9 @@ static const mr_color_t displayColors[][3] = {
 #endif
 
 #if defined(APP_CLOUDCHAMBER)
-    // Cloud chamber background: always dark (night: container background)
-    {mr_get_color(0x101018),
-     mr_get_color(0x101018),
+    // Cloud chamber background: always black
+    {mr_get_color(0x000000),
+     mr_get_color(0x000000),
      mr_get_color(0x000000)},
 
     // Cloud chamber track (night: instrument enhanced secondary)
