@@ -100,19 +100,12 @@ uint8_t getHistoryLogValue(float value)
 
 static void updateLoadHistory(LoadHistoryState *state, uint8_t *logValues)
 {
-    uint32_t cumulativeTime = state->cumulativeTime;
-    uint64_t cumulativePulseCountInt = state->cumulativePulseCountInt;
-    float cumulativePulseCountFloat = state->cumulativePulseCountFloat;
+    float pulseCount = state->cumulativePulseCountFloat +
+                       (float)(uint32_t)state->cumulativePulseCountInt +
+                       4294967296.0F * (float)(uint32_t)(state->cumulativePulseCountInt >> 32);
 
-    while (cumulativePulseCountInt >> 32)
-    {
-        cumulativeTime >>= 8;
-        cumulativePulseCountInt >>= 8;
-        cumulativePulseCountFloat /= 256.0F;
-    }
-
-    float rate = cumulativeTime ? (cumulativePulseCountFloat + (float)(uint32_t)cumulativePulseCountInt) / (float)cumulativeTime : 0.0F;
-    logValues[state->binIndex] = getHistoryLogValue(rate);
+    if (state->cumulativeTime)
+        logValues[state->binIndex] = getHistoryLogValue(pulseCount / (float)state->cumulativeTime);
 }
 
 void loadHistory(void)
@@ -121,13 +114,6 @@ void loadHistory(void)
 
     LoadHistoryState states[HISTORY_TAB_NUM];
     memset(states, 0, HISTORY_TAB_NUM * sizeof(LoadHistoryState));
-
-    uint32_t historiesStart[HISTORY_TAB_NUM];
-    for (uint32_t historyIndex = 0; historyIndex < HISTORY_TAB_NUM; historyIndex++)
-    {
-        uint32_t binInterval = histories[historyIndex].binInterval;
-        historiesStart[historyIndex] = historyEnd - HISTORY_BIN_NUM * binInterval;
-    }
 
 #if defined(FAST_SYSTEM_CLOCK)
     setFastSystemClock(true);
@@ -161,10 +147,8 @@ void loadHistory(void)
 
                     for (uint32_t historyIndex = 0; historyIndex < HISTORY_TAB_NUM; historyIndex++)
                     {
-                        const History *history = &histories[historyIndex];
-                        HistoryState *historyState = &historyStates[historyIndex];
-
-                        uint32_t historyStart = historiesStart[historyIndex];
+                        uint32_t binInterval = histories[historyIndex].binInterval;
+                        uint32_t historyStart = historyEnd - HISTORY_BIN_NUM * binInterval;
                         LoadHistoryState *state = &states[historyIndex];
 
                         // Overlap record interval with history interval
@@ -183,9 +167,6 @@ void loadHistory(void)
                             {
                                 float intervalRate = (float)intervalPulseCount / (float)intervalTime;
 
-                                uint32_t binInterval = history->binInterval;
-                                uint8_t *logValues = historyState->logValues;
-
                                 uint32_t binIndexStart = (recordStart - historyStart) / binInterval;
                                 uint32_t binIndexEnd = (recordEnd - 1 - historyStart) / binInterval + 1;
 
@@ -203,7 +184,7 @@ void loadHistory(void)
 
                                     if (binIndex != state->binIndex)
                                     {
-                                        updateLoadHistory(state, logValues);
+                                        updateLoadHistory(state, historyStates[historyIndex].logValues);
 
                                         state->binIndex = binIndex;
                                         state->binStart = binStart;
@@ -226,12 +207,7 @@ void loadHistory(void)
             }
 
             for (uint32_t historyIndex = 0; historyIndex < HISTORY_TAB_NUM; historyIndex++)
-            {
-                LoadHistoryState *state = &states[historyIndex];
-                uint8_t *logValues = historyStates[historyIndex].logValues;
-
-                updateLoadHistory(state, logValues);
-            }
+                updateLoadHistory(&states[historyIndex], historyStates[historyIndex].logValues);
         }
     }
 

@@ -97,9 +97,7 @@ void drawStatistics(void)
 
     setFont(font_small);
 
-    char keyString[64];
     char valueString[32];
-    char unitString[32];
 
     mr_rectangle_t rectangle;
     mr_point_t offset;
@@ -108,9 +106,9 @@ void drawStatistics(void)
 
     for (uint32_t i = 0; i < STATISTICS_LINE_NUM; i++)
     {
-        strcpy(keyString, getString(statisticsKeyStrings[i]));
+        const char *value = valueString;
+        const char *unitString = "";
         strclr(valueString);
-        strclr(unitString);
 
         switch (statisticsType[i])
         {
@@ -136,8 +134,7 @@ void drawStatistics(void)
             {
                 strcpy(valueString, getString(STRING_LESSTHAN));
                 strcatFloat(valueString, 1000000 * deadTime, 1);
-                strcatChar(unitString, ' ');
-                strcat(unitString, getString(STRING_MICROSECONDS));
+                unitString = " " STRING_MICROSECONDS;
             }
 
             break;
@@ -151,15 +148,13 @@ void drawStatistics(void)
 
         case STATISTICS_DEVICEID_2:
             getDeviceId(valueString);
-            memmove(valueString, valueString + 12, strlen(valueString + 12) + 1);
+            value += 12;
 
             break;
 
         case STATISTICS_VOLTAGE:
             strcatFloat(valueString, getBatteryVoltage(), 3);
-            strclr(unitString);
-            strcatChar(unitString, ' ');
-            strcat(unitString, getString(STRING_VOLT_UNIT));
+            unitString = " " STRING_VOLT_UNIT;
 
             break;
         }
@@ -187,8 +182,8 @@ void drawStatistics(void)
         else if (i == (STATISTICS_LINE_NUM - 1))
             rectangle.height += STATISTICS_BOTTOMMARGIN_HEIGHT;
 
-        setStrokeColor((!valueString[0] && !unitString[0]) ? COLOR_ELEMENT_ACTIVE : COLOR_ELEMENT_NEUTRAL);
-        drawText(keyString, &rectangle, &offset);
+        setStrokeColor((statisticsType[i] == STATISTICS_TITLE) ? COLOR_ELEMENT_ACTIVE : COLOR_ELEMENT_NEUTRAL);
+        drawText(getString(statisticsKeyStrings[i]), &rectangle, &offset);
 
         // Value
         if (statisticsType[i] != STATISTICS_TITLE)
@@ -196,7 +191,7 @@ void drawStatistics(void)
             rectangle.x = STATISTICS_VALUE_LEFT;
             rectangle.width = STATISTICS_VALUE_WIDTH;
             offset.x = STATISTICS_VALUE_OFFSETX;
-            drawValueAndUnit(valueString, unitString, &rectangle, &offset, COLOR_INSTRUMENT_ENHANCED_SECONDARY);
+            drawValueAndUnit(value, unitString, &rectangle, &offset, COLOR_INSTRUMENT_ENHANCED_SECONDARY);
         }
 
         y += STATISTICS_LINE_HEIGHT;
