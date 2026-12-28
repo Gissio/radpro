@@ -81,12 +81,14 @@ void onPulseInterval(uint32_t interval, bool isValid)
         interval = ticks * (1000000 / SYSTICK_FREQUENCY);
     }
 
-    // Bit count, clamped to the first and last bars
-    int32_t bar = (31 - INTERVALS_BAR_LOG2_MIN) - __builtin_clz(interval | 1);
-    if (bar < 0)
-        bar = 0;
-    else if (bar >= INTERVALS_BAR_NUM)
-        bar = INTERVALS_BAR_NUM - 1;
+    // Count bits (fewest steps at high rates, when intervals are short)
+    uint32_t bar = 0;
+    interval >>= INTERVALS_BAR_LOG2_MIN + 1;
+    while (interval && (bar < (INTERVALS_BAR_NUM - 1)))
+    {
+        interval >>= 1;
+        bar++;
+    }
 
     uint32_t count = intervals.counts[bar] + 1;
     if (count)
