@@ -40,8 +40,8 @@ typedef struct
     uint8_t glyph_boundingbox_height_bitnum;
     uint8_t glyph_advance_bitnum;
     uint8_t glyph_pixel_bitnum;
-    uint8_t glyph_repeat_black_bitnum;
-    uint8_t glyph_repeat_white_bitnum;
+    // Size of the probability tables that follow the header
+    int16_t font_probabilities_size;
 } mr_font_header_t;
 
 static inline const mr_font_header_t *mr_get_font_header(mr_t *mr)
@@ -118,22 +118,6 @@ static mr_charcode mr_decode_utf16(const uint8_t **strp)
 }
 
 // Data decoding
-
-// Reads up to 8 bits. The byte after the last one used is always read too: this
-// is safe, as fonts end with a zero byte.
-static uint32_t mr_get_unsigned_bits(mr_bitstream_t *br, uint32_t bitnum)
-{
-    const uint8_t *data = br->data;
-    uint32_t bit_index = br->bit_index;
-
-    uint32_t value = (data[0] | (data[1] << 8)) >> bit_index;
-
-    bit_index += bitnum;
-    br->data = data + (bit_index >> 3);
-    br->bit_index = bit_index & 0b111;
-
-    return value & ((1U << bitnum) - 1);
-}
 
 static int16_t mr_get_short(const int16_t *data)
 {
@@ -453,107 +437,124 @@ static inline uint8_t mr_get_alpha(uint8_t pixel_bitnum,
 
 #endif
 
-// Glyph decoding
+// Glyph decoding (see tools/fontconv.py for the format)
+
+// Decodes one bit, which is 1 with the given probability (in 1/256)
+static MR_NO_INLINE uint32_t mr_get_glyph_bit(mr_glyph_t *glyph,
+                                              uint32_t probability)
+{
+    while (glyph->range < (1U << 24))
+    {
+        glyph->range <<= 8;
+        glyph->code = (glyph->code << 8) | *glyph->data++;
+    }
+
+    uint32_t bound = (glyph->range >> 8) * probability;
+
+    if (glyph->code < bound)
+    {
+        glyph->range = bound;
+
+        return 1;
+    }
+    else
+    {
+        glyph->range -= bound;
+        glyph->code -= bound;
+
+        return 0;
+    }
+}
+
+// Pixel levels: 0 (black), 1 (gray) or, as the highest level, white. Fonts of
+// 1 bpp have no gray, so they have 2 levels.
+#define MR_GLYPH_LEVELS_MAX 3
+
+// Neighborhoods of a pixel in fonts with gray: levels of the left, top and
+// top-left pixels, and whether the top-right pixel is not black
+#define MR_GLYPH_CONTEXTS (MR_GLYPH_LEVELS_MAX * MR_GLYPH_LEVELS_MAX * MR_GLYPH_LEVELS_MAX * 2)
 
 typedef struct
 {
-    const mr_font_header_t *font_header;
-    mr_bitstream_t bitstream;
+    mr_glyph_t *glyph;
 
-    // Repeat state: the last repeat_length runs are repeated repeat_num times
-    uint32_t repeat_length;
-    uint32_t repeat_num;
-    uint32_t repeat_index;
-    mr_bitstream_t repeat_bitstream;
+    uint32_t pixel_white;
+    uint32_t level_num;
+
+    int32_t x;
+    uint32_t left_level;
+    uint32_t top_left_level;
+
+    // Levels of the last row: from x on, those of the row above
+    uint8_t levels[MCURENDERER_GLYPH_WIDTH_MAX + 1];
 } mr_glyph_decoder_t;
 
 static void mr_init_glyph_decoder(mr_t *mr,
                                   mr_glyph_decoder_t *decoder)
 {
-    decoder->font_header = mr_get_font_header(mr);
-    decoder->bitstream = mr->glyph.bitstream;
-    decoder->repeat_index = 0;
+    uint32_t pixel_white = (1U << mr_get_font_header(mr)->glyph_pixel_bitnum) - 1;
+
+    decoder->glyph = &mr->glyph;
+    decoder->pixel_white = pixel_white;
+    decoder->level_num = (pixel_white == 1) ? 2 : MR_GLYPH_LEVELS_MAX;
+    decoder->x = 0;
+    decoder->left_level = 0;
+    decoder->top_left_level = 0;
+
+    for (uint32_t i = 0; i < sizeof(decoder->levels); i++)
+        decoder->levels[i] = 0;
 }
 
-// Reads a Rice code: the lowest bitnum bits of the value, and the rest of the
-// value in unary (as many 1 bits, and a 0 bit)
-static uint32_t mr_get_rice(mr_bitstream_t *bitstream,
-                            uint32_t bitnum)
+// Returns the next pixel of the current glyph
+static uint32_t mr_get_glyph_pixel(mr_glyph_decoder_t *decoder)
 {
-    uint32_t value = mr_get_unsigned_bits(bitstream, bitnum);
+    mr_glyph_t *glyph = decoder->glyph;
+    uint32_t pixel_white = decoder->pixel_white;
+    uint32_t level_num = decoder->level_num;
+    uint8_t *top_levels = &decoder->levels[decoder->x];
+    uint32_t top_level = top_levels[0];
 
-    while (mr_get_unsigned_bits(bitstream, 1))
-        value += 1U << bitnum;
+    uint32_t context = decoder->left_level;
+    context = context * level_num + top_level;
+    context = context * level_num + decoder->top_left_level;
+    context = context * 2 + (top_levels[1] != 0);
+
+    // The level is that of the left pixel, or one of the next ones, cyclically
+    const uint8_t *probabilities = glyph->probabilities;
+    uint32_t level = decoder->left_level;
+    if (!mr_get_glyph_bit(glyph, probabilities[context]))
+    {
+        level++;
+        if (level_num == MR_GLYPH_LEVELS_MAX)
+            level += mr_get_glyph_bit(glyph, probabilities[MR_GLYPH_CONTEXTS + context]);
+        if (level >= level_num)
+            level -= level_num;
+    }
+
+    uint32_t value = 0;
+    if (level == (level_num - 1))
+        value = pixel_white;
+    else if (level)
+    {
+        // Gray: bits from the most significant one, after a leading 1
+        value = 1;
+        while (value <= pixel_white)
+            value = 2 * value + mr_get_glyph_bit(glyph, probabilities[2 * MR_GLYPH_CONTEXTS + value]);
+        value &= pixel_white;
+    }
+
+    top_levels[0] = level;
+    decoder->left_level = level;
+    decoder->top_left_level = top_level;
+
+    if (++decoder->x >= glyph->boundingbox_width)
+    {
+        decoder->x = 0;
+        decoder->left_level = 0;
+        decoder->top_left_level = 0;
+    }
 
     return value;
-}
-
-// Decodes the next run of equal pixels of the current glyph.
-// Returns the run length and sets *value to the pixel value.
-static uint32_t mr_get_glyph_run(mr_glyph_decoder_t *decoder,
-                                 uint8_t *value)
-{
-    const mr_font_header_t *font_header = decoder->font_header;
-    mr_bitstream_t *bitstream = &decoder->bitstream;
-
-    uint32_t pixel_bitnum = font_header->glyph_pixel_bitnum;
-    uint32_t white_value = (1U << pixel_bitnum) - 1;
-
-    uint32_t pixel_value;
-    uint32_t runlength;
-
-    while (true)
-    {
-        pixel_value = mr_get_unsigned_bits(bitstream, pixel_bitnum);
-
-        runlength = 1;
-        if (pixel_value &&
-            (pixel_value != white_value))
-            break;
-
-        // Black or white run
-        uint32_t runlength_bitnum = !pixel_value
-                                        ? font_header->glyph_repeat_black_bitnum
-                                        : font_header->glyph_repeat_white_bitnum;
-
-        runlength = mr_get_rice(bitstream, runlength_bitnum);
-
-        if (pixel_value)
-        {
-            runlength++;
-
-            break;
-        }
-
-        if (runlength)
-            break;
-
-        // Repeat marker: the following runs are repeated
-        decoder->repeat_length = 2 + mr_get_rice(bitstream, 0);
-        decoder->repeat_num = 1 + mr_get_rice(bitstream, 0);
-
-        decoder->repeat_index = decoder->repeat_length;
-        decoder->repeat_bitstream = *bitstream;
-    }
-
-    if (decoder->repeat_index)
-    {
-        decoder->repeat_index--;
-
-        if (!decoder->repeat_index &&
-            decoder->repeat_num)
-        {
-            decoder->repeat_num--;
-
-            decoder->repeat_index = decoder->repeat_length;
-
-            *bitstream = decoder->repeat_bitstream;
-        }
-    }
-
-    *value = pixel_value;
-
-    return runlength;
 }
 
 // Returns the screen position of the current glyph's top-left pixel
@@ -578,27 +579,19 @@ static MR_ALWAYS_INLINE void mr_draw_glyph_framebuffer(mr_t *mr,
     mr_glyph_decoder_t decoder;
     mr_init_glyph_decoder(mr, &decoder);
 
-    uint8_t pixel_bitnum = decoder.font_header->glyph_pixel_bitnum;
+    uint8_t pixel_bitnum = mr_get_font_header(mr)->glyph_pixel_bitnum;
 
-    // Drawing coordinates of the glyph and of the current pixel
+    // Drawing coordinates of the glyph
     mr_point_t position = mr_get_glyph_position(mr, pen);
-    int32_t left = position.x;
-    int32_t right = left + mr->glyph.boundingbox_width;
+    int32_t right = position.x + mr->glyph.boundingbox_width;
     int32_t bottom = position.y + mr->glyph.boundingbox_height;
-    int32_t x = left;
-    int32_t y = position.y;
 
-    while (y < bottom)
+    for (int32_t y = position.y; y < bottom; y++)
     {
-        uint8_t value;
-        uint32_t runlength = mr_get_glyph_run(&decoder, &value);
-
-        mr_color_t color = is_monochrome
-                               ? mr->stroke_color
-                               : mr->blend_table[mr_get_alpha(pixel_bitnum, value)];
-
-        while (runlength--)
+        for (int32_t x = position.x; x < right; x++)
         {
+            uint32_t value = mr_get_glyph_pixel(&decoder);
+
             if (value &&
                 (x >= rectangle->x) &&
                 (x < rectangle->x + rectangle->width) &&
@@ -606,15 +599,9 @@ static MR_ALWAYS_INLINE void mr_draw_glyph_framebuffer(mr_t *mr,
                 (y < rectangle->y + rectangle->height))
             {
                 if (is_monochrome)
-                    mr_set_pixel_framebuffer_monochrome_vertical(mr, x, y, color);
+                    mr_set_pixel_framebuffer_monochrome_vertical(mr, x, y, mr->stroke_color);
                 else
-                    mr_set_pixel_framebuffer_color(mr, x, y, color);
-            }
-
-            if (++x >= right)
-            {
-                x = left;
-                y++;
+                    mr_set_pixel_framebuffer_color(mr, x, y, mr->blend_table[mr_get_alpha(pixel_bitnum, value)]);
             }
         }
     }
@@ -650,44 +637,32 @@ static bool mr_draw_glyph_textbuffer(mr_t *mr,
     mr_glyph_decoder_t decoder;
     mr_init_glyph_decoder(mr, &decoder);
 
-    uint8_t pixel_bitnum = decoder.font_header->glyph_pixel_bitnum;
+    uint8_t pixel_bitnum = mr_get_font_header(mr)->glyph_pixel_bitnum;
 
     bool is_clipped = false;
-    // Buffer coordinates of the current pixel
-    int32_t x = left;
-    int32_t y = top;
 
-    while (y < bottom)
+    for (int32_t y = top; y < bottom; y++)
     {
-        uint8_t value;
-        uint32_t runlength = mr_get_glyph_run(&decoder, &value);
-
-        uint8_t alpha = mr_get_alpha(pixel_bitnum, value);
-
-        while (runlength--)
+        for (int32_t x = left; x < right; x++)
         {
-            if (alpha)
-            {
-                // Unsigned compares also reject negative coordinates
-                if (((uint32_t)x < (uint32_t)buffer_pitch) &&
-                    ((uint32_t)y < (uint32_t)buffer_height))
-                {
-                    uint8_t *buffer = (uint8_t *)mr->buffer +
-                                      buffer_pitch * y +
-                                      x;
+            uint32_t value = mr_get_glyph_pixel(&decoder);
+            if (!value)
+                continue;
 
-                    if (*buffer < alpha)
-                        *buffer = alpha;
-                }
-                else
-                    is_clipped = true;
-            }
-
-            if (++x >= right)
+            // Unsigned compares also reject negative coordinates
+            if (((uint32_t)x < (uint32_t)buffer_pitch) &&
+                ((uint32_t)y < (uint32_t)buffer_height))
             {
-                x = left;
-                y++;
+                uint8_t alpha = mr_get_alpha(pixel_bitnum, value);
+                uint8_t *buffer = (uint8_t *)mr->buffer +
+                                  buffer_pitch * y +
+                                  x;
+
+                if (*buffer < alpha)
+                    *buffer = alpha;
             }
+            else
+                is_clipped = true;
         }
     }
 
@@ -696,13 +671,46 @@ static bool mr_draw_glyph_textbuffer(mr_t *mr,
 
 // Text processing
 
+// Starts decoding a glyph: gets its metrics
+static void mr_get_glyph_metrics(mr_t *mr,
+                                 const uint8_t *data)
+{
+    const mr_font_header_t *font_header = mr_get_font_header(mr);
+    const uint8_t *probabilities = mr->font + MR_FONT_HEADER_SIZE;
+    mr_glyph_t *glyph = &mr->glyph;
+
+    // The first bit loads the code
+    glyph->data = data;
+    glyph->range = 1;
+    glyph->code = 0;
+
+    // Fields: left, bottom, width, height, advance
+    const uint8_t *field_bitnum = &font_header->glyph_boundingbox_left_bitnum;
+    uint8_t *field = (uint8_t *)&glyph->boundingbox_left;
+
+    for (uint32_t i = 0; i < 5; i++)
+    {
+        uint32_t value = 0;
+
+        for (uint32_t j = field_bitnum[i]; j; j--)
+            value = 2 * value + mr_get_glyph_bit(glyph, *probabilities++);
+
+        field[i] = value;
+    }
+
+    // Left and bottom are relative to the font's bounding box
+    glyph->boundingbox_left += mr_get_short(&font_header->font_boundingbox_left);
+    glyph->boundingbox_bottom += mr_get_short(&font_header->font_boundingbox_bottom);
+
+    glyph->probabilities = probabilities;
+}
+
 static bool mr_get_glyph(mr_t *mr,
                          mr_charcode charcode)
 {
-    const mr_font_header_t *font_header = mr_get_font_header(mr);
-
     // Search block
-    const uint8_t *block_end = mr->font + MR_FONT_HEADER_SIZE;
+    const uint8_t *block_end = mr->font + MR_FONT_HEADER_SIZE +
+                               mr_get_short(&mr_get_font_header(mr)->font_probabilities_size);
     const uint8_t *block = block_end;
     mr_charcode block_charcode = 0;
 
@@ -732,31 +740,7 @@ static bool mr_get_glyph(mr_t *mr,
 
         if (block_charcode == charcode)
         {
-            mr_bitstream_t *bitreader = &mr->glyph.bitstream;
-
-            bitreader->data = block;
-            bitreader->bit_index = 0;
-
-            // Fields: left, bottom (signed), width, height, advance (unsigned)
-            const uint8_t *field_bitnum =
-                &font_header->glyph_boundingbox_left_bitnum;
-            uint8_t *field = (uint8_t *)&mr->glyph.boundingbox_left;
-
-            for (int i = 0; i < 5; i++)
-            {
-                uint32_t bitnum = field_bitnum[i];
-                uint32_t value = mr_get_unsigned_bits(bitreader, bitnum);
-
-                // left and bottom are signed: sign-extend them
-                if (i < 2)
-                {
-                    uint32_t sign_bit = (1U << bitnum) >> 1;
-
-                    value = (value ^ sign_bit) - sign_bit;
-                }
-
-                field[i] = value;
-            }
+            mr_get_glyph_metrics(mr, block);
 
             return true;
         }

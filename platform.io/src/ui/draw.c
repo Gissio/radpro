@@ -206,6 +206,12 @@ static const mr_color_t displayColors[][3] = {
 
 #endif
 
+static_assert((FONT_SMALL_BOUNDINGBOX_WIDTH <= MCURENDERER_GLYPH_WIDTH_MAX) &&
+                  (FONT_MEDIUM_BOUNDINGBOX_WIDTH <= MCURENDERER_GLYPH_WIDTH_MAX) &&
+                  (FONT_LARGE_BOUNDINGBOX_WIDTH <= MCURENDERER_GLYPH_WIDTH_MAX) &&
+                  (FONT_SYMBOLS_BOUNDINGBOX_WIDTH <= MCURENDERER_GLYPH_WIDTH_MAX),
+              "Fonts must fit in MCURENDERER_GLYPH_WIDTH_MAX");
+
 // Definitions
 
 const mr_rectangle_t contentRectangle = {

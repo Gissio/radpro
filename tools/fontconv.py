@@ -3,7 +3,6 @@
 # (C) 2023-2025 Gissio
 
 import argparse
-import itertools
 import os
 import struct
 
@@ -196,10 +195,40 @@ def load_vector_font(path, codepoints, font, pixels, pixel_bitnum):
     font.pixel_bitnum = pixel_bitnum
 
 
-# Encoding (see docs/font-format.md)
+# Encoding
 #
-# Bit sequences are (value, bitnum) pairs: the bits are read from the least
-# significant bit of value on.
+# An encoded font holds:
+#
+# * Header: cap height, ascent, descent, and left, bottom, width and height of
+#   the font's bounding box (int16, big endian); number of bits of the glyph
+#   fields (left, bottom, width, height, advance) and of a pixel (uint8); size
+#   of the probability tables (int16, big endian).
+# * Probability tables.
+# * Blocks of glyphs with consecutive codepoints: size of the glyphs and first
+#   codepoint (variable-length), glyphs. A block of size 0 ends the font.
+# * Glyph: size (variable-length), data.
+#
+# The glyph data is a sequence of bits, compressed with an arithmetic coder: the
+# better the probability of each bit is known, the less space it takes. The
+# probabilities (of the bit being 1, in 1/256) are measured on the whole font:
+#
+# * Glyph fields, most significant bit first: one probability per bit. Left and
+#   bottom are relative to the font's bounding box.
+# * Pixels, row by row from the top. Each has a level: black, gray or white (0, 1
+#   or 2). First bit: the level is that of the left pixel. If not, second bit:
+#   it is the one after the next, cyclically, instead of the next one. If it is
+#   gray, the bits of the pixel's value follow, most significant bit first. The
+#   first two bits depend on the neighborhood: levels of the left, top and
+#   top-left pixels, and whether the top-right pixel is not black. The value
+#   bits depend on the bits before them. Fonts of 1 bpp have only two levels, so
+#   only the first bit.
+
+# As in mcu-renderer.h
+GLYPH_WIDTH_MAX = 64
+
+GLYPH_LEVELS_MAX = 3
+GLYPH_CONTEXTS = 2 * GLYPH_LEVELS_MAX ** 3
+
 
 def encode_variable(value):
     """Encodes an unsigned integer in groups of 7 bits, most significant first."""
@@ -211,220 +240,213 @@ def encode_variable(value):
     return bytes(reversed(chunks))
 
 
-def encode_unary(value):
-    return (1 << value) - 1, value + 1
+def get_glyph_fields(glyph, boundingbox):
+    return (glyph.left - boundingbox[0],
+            glyph.bottom - boundingbox[1],
+            glyph.width,
+            glyph.height,
+            glyph.advance)
 
 
-def encode_rice(value, fixed_bitnum):
-    quotient, quotient_bitnum = encode_unary(value >> fixed_bitnum)
-    remainder = value & ((1 << fixed_bitnum) - 1)
+def get_glyph_bits(glyph, boundingbox, field_bitnums, pixel_bitnum):
+    """Returns the bits of a glyph as (index of the probability, bit) pairs."""
+    bits = []
 
-    return (remainder | (quotient << fixed_bitnum),
-            fixed_bitnum + quotient_bitnum)
-
-
-def join_bits(sequences):
-    """Joins bit sequences into one."""
-    value = 0
-    bitnum = 0
-
-    for sequence_value, sequence_bitnum in sequences:
-        value |= (sequence_value & ((1 << sequence_bitnum) - 1)) << bitnum
-        bitnum += sequence_bitnum
-
-    return value, bitnum
-
-
-def get_bitnum(values):
-    """Returns the bits for the largest magnitude of values, without a sign bit."""
-    return max((~value if value < 0 else value).bit_length() for value in values)
-
-
-def get_runs(glyph, pixel_bitnum):
-    """Splits a glyph into (pixel value, length) runs: black and white pixels
-    form runs, other pixels are runs of length 1."""
-    values = [pixel >> (8 - pixel_bitnum) for pixel in glyph.bitmap]
-    white_value = (1 << pixel_bitnum) - 1
-
-    runs = []
-    for value, group in itertools.groupby(values):
-        length = len(list(group))
-
-        if value in (0, white_value):
-            runs.append((value, length))
-        else:
-            runs.extend([(value, 1)] * length)
-
-    return runs
-
-
-def get_repeats(runs, max_length):
-    """Returns, for each run index, the (length, num) repeats that start there:
-    the next length runs occur num times in a row."""
-    repeats = [[] for _ in runs]
-
-    for length in range(2, max_length + 1):
-        # Number of runs from index on that equal the run length runs later
-        match_num = 0
-
-        for index in reversed(range(len(runs) - length)):
-            if runs[index] == runs[index + length]:
-                match_num += 1
-                if match_num >= length:
-                    repeats[index].append((length, 1 + match_num // length))
-            else:
-                match_num = 0
-
-    return repeats
-
-
-class EncoderSettings:
-    def __init__(self, font):
-        glyphs = font.glyphs.values()
-
-        self.boundingbox_left_bitnum = 1 + \
-            get_bitnum(glyph.left for glyph in glyphs)
-        self.boundingbox_bottom_bitnum = 1 + \
-            get_bitnum(glyph.bottom for glyph in glyphs)
-        self.boundingbox_width_bitnum = get_bitnum(
-            glyph.width for glyph in glyphs)
-        self.boundingbox_height_bitnum = get_bitnum(
-            glyph.height for glyph in glyphs)
-        self.advance_bitnum = get_bitnum(glyph.advance for glyph in glyphs)
-        self.pixel_bitnum = font.pixel_bitnum
-
-        self.run_length_black_bitnum = 0
-        self.run_length_white_bitnum = 0
-
-
-def encode_run(run, settings):
-    value, length = run
-    pixel_bitnum = settings.pixel_bitnum
-
-    if value == 0:
-        return join_bits([(value, pixel_bitnum),
-                          encode_rice(length, settings.run_length_black_bitnum)])
-    elif value == (1 << pixel_bitnum) - 1:
-        return join_bits([(value, pixel_bitnum),
-                          encode_rice(length - 1, settings.run_length_white_bitnum)])
-    else:
-        return value, pixel_bitnum
-
-
-def encode_repeat(repeat_length, repeat_num, settings):
-    """Encodes a repeat marker: the next repeat_length symbols occur repeat_num
-    times."""
-    return join_bits([(0, settings.pixel_bitnum),
-                      encode_rice(0, settings.run_length_black_bitnum),
-                      encode_unary(repeat_length - 2),
-                      encode_unary(repeat_num - 2)])
-
-
-def encode_glyph(glyph, runs, repeats, settings):
-    """Encodes a glyph's size and data."""
-    symbols = [encode_run(run, settings) for run in runs]
-    # Bits of the symbols before each index
-    offsets = [0, *itertools.accumulate(bitnum for _, bitnum in symbols)]
-
-    sequences = [(glyph.left, settings.boundingbox_left_bitnum),
-                 (glyph.bottom, settings.boundingbox_bottom_bitnum),
-                 (glyph.width, settings.boundingbox_width_bitnum),
-                 (glyph.height, settings.boundingbox_height_bitnum),
-                 (glyph.advance, settings.advance_bitnum)]
-
+    # Fields
     index = 0
-    while index < len(symbols):
-        # Find the repeat that replaces the most bits
-        best_bitnum = 0
-        for length, num in repeats[index]:
-            bitnum = offsets[index + length * num] - offsets[index + length]
-            if bitnum > best_bitnum:
-                best_length, best_num, best_bitnum = length, num, bitnum
+    for value, bitnum in zip(get_glyph_fields(glyph, boundingbox),
+                             field_bitnums):
+        for shift in reversed(range(bitnum)):
+            bits.append((index, (value >> shift) & 1))
+            index += 1
 
-        if best_bitnum:
-            marker = encode_repeat(best_length, best_num, settings)
+    # Pixels
+    same_index = index
+    next_index = same_index + GLYPH_CONTEXTS
+    gray_index = next_index + GLYPH_CONTEXTS
 
-            if marker[1] < best_bitnum:
-                sequences.append(marker)
-                sequences += symbols[index:index + best_length]
-                index += best_length * best_num
+    white_value = (1 << pixel_bitnum) - 1
+    level_num = min(white_value + 1, GLYPH_LEVELS_MAX)
 
-                continue
+    # Levels of a row, between a black pixel at each side
+    top_levels = [0] * (glyph.width + 2)
+    for y in range(glyph.height):
+        levels = [0] * (glyph.width + 2)
 
-        sequences.append(symbols[index])
-        index += 1
+        for x in range(glyph.width):
+            value = glyph.bitmap[y * glyph.width + x] >> (8 - pixel_bitnum)
+            if value == 0:
+                level = 0
+            elif value == white_value:
+                level = level_num - 1
+            else:
+                level = 1
+            levels[x + 1] = level
 
-    value, bitnum = join_bits(sequences)
-    data = value.to_bytes((bitnum + 7) // 8, 'little')
+            context = levels[x]
+            context = context * level_num + top_levels[x + 1]
+            context = context * level_num + top_levels[x]
+            context = context * 2 + (top_levels[x + 2] != 0)
 
-    return encode_variable(len(data)) + data
+            level_step = (level - levels[x]) % level_num
+            bits.append((same_index + context, int(level_step == 0)))
+            if level_step and level_num == GLYPH_LEVELS_MAX:
+                bits.append((next_index + context, level_step - 1))
+
+            if level not in (0, level_num - 1):
+                node = 1
+                for shift in reversed(range(pixel_bitnum)):
+                    bit = (value >> shift) & 1
+                    bits.append((gray_index + node, bit))
+                    node = 2 * node + bit
+
+        top_levels = levels
+
+    return bits
 
 
-def encode_font_with_settings(font, glyphs, settings):
-    left, bottom, right, top = font.get_boundingbox()
+def get_probabilities(glyphs_bits, size):
+    """Returns the probability of each kind of bit being 1, in 1/256."""
+    counts = [[0, 0] for _ in range(size)]
+    for bits in glyphs_bits:
+        for index, bit in bits:
+            counts[index][bit] += 1
 
-    encoded_font = bytearray(struct.pack('>7h',
+    return [min(max(round(256 * ones / (zeros + ones)), 1), 255)
+            if zeros + ones else 128
+            for zeros, ones in counts]
+
+
+def encode_bits(bits, probabilities):
+    """Encodes bits with an arithmetic coder. Returns the data, and the number of
+    bytes the decoder reads, which may be larger."""
+    low = 0
+    range_ = 1
+    read_size = 0
+
+    for index, bit in bits:
+        # As the decoder does
+        while range_ < (1 << 24):
+            low <<= 8
+            range_ <<= 8
+            read_size += 1
+
+        bound = (range_ >> 8) * probabilities[index]
+        if bit:
+            range_ = bound
+        else:
+            low += bound
+            range_ -= bound
+
+    # Shortest data that is within the range whatever bytes follow it
+    for size in range(read_size + 1):
+        shift = 8 * (read_size - size)
+        value = (low + (1 << shift) - 1) >> shift
+
+        if ((value + 1) << shift) <= low + range_:
+            return value.to_bytes(size, 'big'), read_size
+
+
+def decode_bits(data, indexes, probabilities):
+    """Decodes the bits with the given probability indexes, as mr_get_glyph_bit()
+    does."""
+    data = iter(data)
+    range_ = 1
+    code = 0
+
+    bits = []
+    for index in indexes:
+        while range_ < (1 << 24):
+            range_ <<= 8
+            code = (code << 8) | next(data)
+
+        bound = (range_ >> 8) * probabilities[index]
+        if code < bound:
+            range_ = bound
+            bits.append(1)
+        else:
+            range_ -= bound
+            code -= bound
+            bits.append(0)
+
+    return bits
+
+
+def encode_font(font):
+    boundingbox = font.get_boundingbox()
+    left, bottom, right, top = boundingbox
+    glyphs = [glyph for _, glyph in sorted(font.glyphs.items())]
+
+    if max(glyph.width for glyph in glyphs) > GLYPH_WIDTH_MAX:
+        raise RuntimeError(f'glyphs wider than {GLYPH_WIDTH_MAX} pixels')
+
+    field_bitnums = [max(values).bit_length()
+                     for values in zip(*(get_glyph_fields(glyph, boundingbox)
+                                         for glyph in glyphs))]
+
+    probabilities_size = sum(field_bitnums)
+    if font.pixel_bitnum == 1:
+        probabilities_size += 2 ** 4
+    else:
+        probabilities_size += 2 * GLYPH_CONTEXTS + (1 << font.pixel_bitnum)
+
+    glyphs_bits = [get_glyph_bits(glyph, boundingbox,
+                                  field_bitnums, font.pixel_bitnum)
+                   for glyph in glyphs]
+    probabilities = get_probabilities(glyphs_bits, probabilities_size)
+
+    encoded_font = bytearray(struct.pack('>7h6Bh',
                                          font.cap_height,
                                          font.ascent,
                                          font.descent,
                                          left,
                                          bottom,
                                          right - left,
-                                         top - bottom))
-    for value in (settings.boundingbox_left_bitnum,
-                  settings.boundingbox_bottom_bitnum,
-                  settings.boundingbox_width_bitnum,
-                  settings.boundingbox_height_bitnum,
-                  settings.advance_bitnum,
-                  settings.pixel_bitnum,
-                  settings.run_length_black_bitnum,
-                  settings.run_length_white_bitnum):
-        encoded_font += encode_variable(value)
+                                         top - bottom,
+                                         *field_bitnums,
+                                         font.pixel_bitnum,
+                                         probabilities_size))
+    encoded_font += bytes(probabilities)
 
     # Blocks of glyphs with consecutive codepoints: [first codepoint, data]
     blocks = []
-    for codepoint, glyph, runs, repeats in glyphs:
+    encoded_glyphs = []
+    for codepoint, bits in zip(sorted(font.glyphs), glyphs_bits):
         if (not blocks or
                 codepoint != next_codepoint or
                 codepoint in BLOCK_START_CODEPOINTS):
             blocks.append([codepoint, bytearray()])
 
-        blocks[-1][1] += encode_glyph(glyph, runs, repeats, settings)
+        data, read_size = encode_bits(bits, probabilities)
+        encoded_glyphs.append((bits, len(blocks) - 1,
+                               len(blocks[-1][1]) + len(encode_variable(len(data))),
+                               read_size))
+        blocks[-1][1] += encode_variable(len(data)) + data
         next_codepoint = codepoint + 1
 
+    block_offsets = []
     for block_codepoint, block in blocks:
         encoded_font += encode_variable(len(block))
         encoded_font += encode_variable(block_codepoint)
+        block_offsets.append(len(encoded_font))
         encoded_font += block
 
     encoded_font += encode_variable(0)
 
+    # The decoder may read a few bytes after the last glyphs
+    encoded_glyphs = [(bits, block_offsets[block_index] + offset, read_size)
+                      for bits, block_index, offset, read_size in encoded_glyphs]
+    size = max(offset + read_size for _, offset, read_size in encoded_glyphs)
+    encoded_font += bytes(max(size - len(encoded_font), 0))
+
+    # Verify
+    for bits, offset, read_size in encoded_glyphs:
+        data = encoded_font[offset:offset + read_size]
+        if decode_bits(data, (index for index, _ in bits),
+                       probabilities) != [bit for _, bit in bits]:
+            raise RuntimeError('glyph encoding failed')
+
     return encoded_font
-
-
-def encode_font(font):
-    """Encodes the font with the run length parameters that give the smallest
-    font."""
-    settings = EncoderSettings(font)
-
-    # Runs and repeats don't depend on the run length parameters
-    glyphs = []
-    for codepoint, glyph in sorted(font.glyphs.items()):
-        runs = get_runs(glyph, settings.pixel_bitnum)
-        glyphs.append((codepoint, glyph, runs,
-                       get_repeats(runs, glyph.width - 1)))
-
-    best_encoded_font = None
-    for black_bitnum, white_bitnum in itertools.product(range(8), repeat=2):
-        settings.run_length_black_bitnum = black_bitnum
-        settings.run_length_white_bitnum = white_bitnum
-
-        encoded_font = encode_font_with_settings(font, glyphs, settings)
-
-        if best_encoded_font is None or len(encoded_font) < len(best_encoded_font):
-            best_encoded_font = encoded_font
-
-    return best_encoded_font
 
 
 # Output

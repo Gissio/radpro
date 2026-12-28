@@ -108,15 +108,20 @@ void mr_draw_rectangle_framebuffer_color(mr_t *mr,
 
 // Text
 
-typedef struct
-{
-    const uint8_t *data;
-    uint8_t bit_index;
-} mr_bitstream_t;
+// Largest width of a glyph, in pixels
+#if !defined(MCURENDERER_GLYPH_WIDTH_MAX)
+#define MCURENDERER_GLYPH_WIDTH_MAX 64
+#endif
 
 typedef struct
 {
-    mr_bitstream_t bitstream;
+    // Arithmetic decoder
+    const uint8_t *data;
+    uint32_t range;
+    uint32_t code;
+
+    // Probabilities of the pixels
+    const uint8_t *probabilities;
 
     int8_t boundingbox_left;
     int8_t boundingbox_bottom;
