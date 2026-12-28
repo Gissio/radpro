@@ -71,8 +71,6 @@ void resetInstantaneousRate(void)
     instantaneousTab = INSTANTANEOUS_TAB_BAR;
 
     clearInstantaneousRate();
-
-    selectMenuItem(&instantaneousMenu, settings.instantaneousAveraging);
 }
 
 void clearInstantaneousRate(void)
@@ -356,25 +354,12 @@ static cstring instantaneousMenuOptions[] = {
     STRING_1_MINUTE,
 };
 
-static const char *onInstantaneousMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = (index == settings.instantaneousAveraging);
-
-    return getString(instantaneousMenuOptions[index]);
-}
-
-static void onInstantaneousMenuSelect(menu_size_t index)
-{
-    settings.instantaneousAveraging = index;
-}
-
 static MenuState instantaneousMenuState;
 
 const Menu instantaneousMenu = {
-    STRING_INSTANTANEOUS,
-    &instantaneousMenuState,
-    ARRAY_SIZE(instantaneousMenuOptions),
-    onInstantaneousMenuGetOption,
-    onInstantaneousMenuSelect,
-    showMeasurementsMenu,
+    .title = STRING_INSTANTANEOUS,
+    .state = &instantaneousMenuState,
+    MENU_STRINGS(instantaneousMenuOptions),
+    MENU_SETTING(instantaneousAveraging),
+    .onBack = showMeasurementsMenu,
 };

@@ -13,10 +13,14 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "../ui/view.h"
+#include "../ui/menu.h"
 
 #if defined(BATTERY_REMOVABLE) || defined(USB_AUTOPOWER_ON) || defined(DATA_MODE)
 #define POWER_MENU
+#endif
+
+#if defined(POWER_MENU)
+extern const Menu powerMenu;
 #endif
 
 void initPower(bool value);

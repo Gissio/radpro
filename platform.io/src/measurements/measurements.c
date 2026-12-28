@@ -64,11 +64,6 @@ static struct
     bool soundIconActive;
 } measurements;
 
-static const Menu alertsMenu;
-static const Menu alertIndicationMenu;
-
-static const Menu measurementsMenu;
-
 // Measurements
 
 typedef void MeasurementViewHandler(void);
@@ -127,11 +122,6 @@ void resetMeasurements(void)
     resetElectricField();
     resetMagneticField();
 #endif
-
-    selectMenuItem(&alertsMenu, 0);
-    selectMenuItem(&alertIndicationMenu, 0);
-
-    selectMenuItem(&measurementsMenu, 0);
 }
 
 static void updateMeasurementsDevices(void)
@@ -574,167 +564,62 @@ static void onMeasurementViewEvent(ViewEvent event)
 
 // Alert indication menu
 
-enum
-{
+static const MenuToggle alertIndicationMenuOptions[] = {
 #if defined(BUZZER) || defined(PULSESOUND_ENABLE)
-    ALERTINDICATION_MENU_SOUND,
+    {STRING_SOUND, SETTING_OFFSET(alertSound)},
 #endif
 #if defined(VOICE)
-    ALERTINDICATION_MENU_VOICE,
+    {STRING_VOICE, SETTING_OFFSET(alertVoice)},
 #endif
 #if defined(VIBRATOR)
-    ALERTINDICATION_MENU_VIBRATION,
+    {STRING_VIBRATION, SETTING_OFFSET(alertVibration)},
 #endif
 #if defined(PULSE_LED) || defined(ALERT_LED) || defined(PULSE_LED_EN) || defined(ALERT_LED_EN)
-    ALERTINDICATION_MENU_PULSELED,
+    {STRING_PULSE_LED, SETTING_OFFSET(alertPulseLED)},
 #endif
-    ALERTINDICATION_MENU_DISPLAYFLASH,
+    {STRING_DISPLAY_FLASH, SETTING_OFFSET(alertDisplayFlash)},
 };
 
-static cstring alertIndicationMenuOptions[] = {
-#if defined(BUZZER) || defined(PULSESOUND_ENABLE)
-    STRING_SOUND,
-#endif
-#if defined(VOICE)
-    STRING_VOICE,
-#endif
-#if defined(VIBRATOR)
-    STRING_VIBRATION,
-#endif
 #if defined(PULSE_LED) || defined(ALERT_LED) || defined(PULSE_LED_EN) || defined(ALERT_LED_EN)
-    STRING_PULSE_LED,
-#endif
-    STRING_DISPLAY_FLASH,
-};
-
-static const char *onAlertIndicationMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    switch (index)
-    {
-#if defined(BUZZER) || defined(PULSESOUND_ENABLE)
-    case ALERTINDICATION_MENU_SOUND:
-        *menuStyle = settings.alertSound;
-
-        break;
-#endif
-
-#if defined(VOICE)
-    case ALERTINDICATION_MENU_VOICE:
-        *menuStyle = settings.alertVoice;
-
-        break;
-#endif
-
-#if defined(VIBRATOR)
-    case ALERTINDICATION_MENU_VIBRATION:
-        *menuStyle = settings.alertVibration;
-
-        break;
-#endif
-
-#if defined(PULSE_LED) || defined(ALERT_LED) || defined(PULSE_LED_EN) || defined(ALERT_LED_EN)
-    case ALERTINDICATION_MENU_PULSELED:
-        *menuStyle = settings.alertPulseLED;
-
-        break;
-#endif
-
-    case ALERTINDICATION_MENU_DISPLAYFLASH:
-        *menuStyle = settings.alertDisplayFlash;
-
-        break;
-    }
-
-    return getString(alertIndicationMenuOptions[index]);
-}
-
 static void onAlertIndicationMenuSelect(menu_size_t index)
 {
-    switch (index)
-    {
-#if defined(BUZZER) || defined(PULSESOUND_ENABLE)
-    case ALERTINDICATION_MENU_SOUND:
-        settings.alertSound = !settings.alertSound;
-
-        break;
-#endif
-
-#if defined(VOICE)
-    case ALERTINDICATION_MENU_VOICE:
-        settings.alertVoice = !settings.alertVoice;
-
-        break;
-#endif
-
-#if defined(VIBRATOR)
-    case ALERTINDICATION_MENU_VIBRATION:
-        settings.alertVibration = !settings.alertVibration;
-
-        break;
-#endif
-
-#if defined(PULSE_LED) || defined(ALERT_LED) || defined(PULSE_LED_EN) || defined(ALERT_LED_EN)
-    case ALERTINDICATION_MENU_PULSELED:
-        settings.alertPulseLED = !settings.alertPulseLED;
-
-        updateLED();
-
-        break;
-#endif
-
-    case ALERTINDICATION_MENU_DISPLAYFLASH:
-        settings.alertDisplayFlash = !settings.alertDisplayFlash;
-
-        break;
-    }
+    updateLED();
 }
+#endif
 
 static MenuState alertIndicationMenuState;
 
 static const Menu alertIndicationMenu = {
-    STRING_INDICATION,
-    &alertIndicationMenuState,
-    ARRAY_SIZE(alertIndicationMenuOptions),
-    onAlertIndicationMenuGetOption,
-    onAlertIndicationMenuSelect,
-    showAlertsMenu,
+    .title = STRING_INDICATION,
+    .state = &alertIndicationMenuState,
+    MENU_TOGGLES(alertIndicationMenuOptions),
+#if defined(PULSE_LED) || defined(ALERT_LED) || defined(PULSE_LED_EN) || defined(ALERT_LED_EN)
+    .onSelect = onAlertIndicationMenuSelect,
+#endif
+    .onBack = showAlertsMenu,
 };
 
 // Alerts menu
 
-static const MenuOption alertsMenuOptions[] = {
-    {STRING_INDICATION, &alertIndicationMenu},
-    {STRING_RATE_WARNING, &rateWarningMenu},
-    {STRING_RATE_ALARM, &rateAlarmMenu},
-    {STRING_DOSE_WARNING, &doseWarningMenu},
-    {STRING_DOSE_ALARM, &doseAlarmMenu},
+static const Menu *const alertsMenuOptions[] = {
+    &alertIndicationMenu,
+    &rateWarningMenu,
+    &rateAlarmMenu,
+    &doseWarningMenu,
+    &doseAlarmMenu,
 #if defined(EMFMETER)
-    {STRING_ELECTRIC_FIELD_ALARM, &electricFieldAlarmMenu},
-    {STRING_MAGNETIC_FIELD_ALARM, &magneticFieldAlarmMenu},
+    &electricFieldAlarmMenu,
+    &magneticFieldAlarmMenu,
 #endif
 };
 
-static const char *onAlertsMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = MENUSTYLE_SUBMENU;
-
-    return getString(alertsMenuOptions[index].title);
-}
-
-static void onAlertsMenuSelect(menu_size_t index)
-{
-    showMenu(alertsMenuOptions[index].menu);
-}
-
 static MenuState alertsMenuState;
 
-static const Menu alertsMenu = {
-    STRING_ALERTS,
-    &alertsMenuState,
-    ARRAY_SIZE(alertsMenuOptions),
-    onAlertsMenuGetOption,
-    onAlertsMenuSelect,
-    showSettingsMenu,
+const Menu alertsMenu = {
+    .title = STRING_ALERTS,
+    .state = &alertsMenuState,
+    MENU_SUBMENUS(alertsMenuOptions),
+    .onBack = showSettingsMenu,
 };
 
 void showAlertsMenu(void)
@@ -744,38 +629,24 @@ void showAlertsMenu(void)
 
 // Measurements menu
 
-static const MenuOption measurementsMenuOptions[] = {
-    {STRING_SOURCE_COMPENSATION, &sourceCompensationMenu},
-    {STRING_DOSE_UNITS, &doseUnitsMenu},
-    {STRING_SECONDARY_DOSE_UNITS, &secondaryDoseUnitsMenu},
+static const Menu *const measurementsMenuOptions[] = {
+    &sourceCompensationMenu,
+    &doseUnitsMenu,
+    &secondaryDoseUnitsMenu,
 #if defined(EMFMETER)
-    {STRING_MAGNETIC_FIELD_UNITS, &magneticFieldUnitsMenu},
+    &magneticFieldUnitsMenu,
 #endif
-    {STRING_INSTANTANEOUS, &instantaneousMenu},
-    {STRING_AVERAGE, &averageMenu},
+    &instantaneousMenu,
+    &averageMenu,
 };
-
-static const char *onMeasurementsMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = MENUSTYLE_SUBMENU;
-
-    return getString(measurementsMenuOptions[index].title);
-}
-
-static void onMeasurementsMenuSelect(menu_size_t index)
-{
-    showMenu(measurementsMenuOptions[index].menu);
-}
 
 static MenuState measurementsMenuState;
 
-static const Menu measurementsMenu = {
-    STRING_MEASUREMENTS,
-    &measurementsMenuState,
-    ARRAY_SIZE(measurementsMenuOptions),
-    onMeasurementsMenuGetOption,
-    onMeasurementsMenuSelect,
-    showSettingsMenu,
+const Menu measurementsMenu = {
+    .title = STRING_MEASUREMENTS,
+    .state = &measurementsMenuState,
+    MENU_SUBMENUS(measurementsMenuOptions),
+    .onBack = showSettingsMenu,
 };
 
 void showMeasurementsMenu(void)

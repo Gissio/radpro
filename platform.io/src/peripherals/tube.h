@@ -19,6 +19,7 @@
 #define TUBE_BITS_PER_PULSE_MASK ((1 << TUBE_BITS_PER_PULSE) - 1)
 
 extern const Menu sourceCompensationMenu;
+extern const Menu tubeMenu;
 
 extern volatile uint32_t tubePulseCount;
 extern volatile uint32_t tubeRandomBits;
@@ -27,7 +28,9 @@ extern volatile uint32_t tubeDeadTime;
 void initTube(void);
 void initTubeHardware(void);
 
+#if defined(TUBE_HV_PWM)
 void resetTube(void);
+#endif
 
 const char *getTubeType(void);
 

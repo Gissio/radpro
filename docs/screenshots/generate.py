@@ -291,8 +291,7 @@ RIBBON_TEXT_CENTRE = 319  # along the band, as x - y
 def generate_settings_setter(path):
     """Writes setSettingsField(): sets a Settings bitfield by name."""
     header = open(os.path.join(SRC, 'system', 'settings.h'), encoding='utf-8').read()
-    struct = re.search(r'typedef struct\s*\{([^}]*)\}\s*Settings;', header).group(1)
-    fields = re.findall(r'unsigned int (\w+)\s*:\s*\d+;', struct)
+    fields = re.findall(r'^    FIELD\((\w+), \d+\)', header, re.MULTILINE)
 
     with open(path, 'w', encoding='utf-8') as f:
         f.write('#include <string.h>\n\n#include "system/settings.h"\n\n'

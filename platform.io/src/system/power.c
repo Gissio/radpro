@@ -72,22 +72,9 @@ static struct
 
 static void powerOffWithBatteryIndicator(bool batteryIndicator);
 
-#if defined(POWER_MENU)
-static const Menu powerMenu;
-#endif
 #if defined(BATTERY_REMOVABLE)
 static const Menu powerBatteryTypeMenu;
 #endif
-
-static void resetPower(void)
-{
-#if defined(POWER_MENU)
-    selectMenuItem(&powerMenu, 0);
-#endif
-#if defined(BATTERY_REMOVABLE)
-    selectMenuItem(&powerBatteryTypeMenu, settings.powerBatteryType);
-#endif
-}
 
 // Power on
 
@@ -179,16 +166,15 @@ void powerOn(void)
     setPowerEnabled(true);
 
     resetApps();
-    resetPower();
     resetSettings();
-    resetMeasurements();
-    resetTube();
-    resetDatalog();
-    resetDisplay();
-#if defined(SOUND)
-    resetSound();
+#if defined(BATTERY_REMOVABLE)
+    resetMenu(&powerBatteryTypeMenu);
 #endif
-    resetRTC();
+    resetMeasurements();
+#if defined(TUBE_HV_PWM)
+    resetTube();
+#endif
+    resetDatalog();
 #if defined(APP_RNG)
     resetRNG();
 #endif
@@ -413,27 +399,14 @@ static cstring powerBatteryTypeMenuOptions[] = {
     STRING_ALKALINE,
 };
 
-static const char *onPowerBatteryTypeMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = (index == settings.powerBatteryType);
-
-    return getString(powerBatteryTypeMenuOptions[index]);
-}
-
-static void onPowerBatteryTypeMenuSelect(menu_size_t index)
-{
-    settings.powerBatteryType = index;
-}
-
 static MenuState powerBatteryTypeMenuState;
 
 static const Menu powerBatteryTypeMenu = {
-    STRING_BATTERY,
-    &powerBatteryTypeMenuState,
-    ARRAY_SIZE(powerBatteryTypeMenuOptions),
-    onPowerBatteryTypeMenuGetOption,
-    onPowerBatteryTypeMenuSelect,
-    showPowerMenu,
+    .title = STRING_BATTERY,
+    .state = &powerBatteryTypeMenuState,
+    MENU_STRINGS(powerBatteryTypeMenuOptions),
+    MENU_SETTING(powerBatteryType),
+    .onBack = showPowerMenu,
 };
 
 #endif
@@ -442,96 +415,37 @@ static const Menu powerBatteryTypeMenu = {
 
 #if defined(POWER_MENU)
 
-enum
-{
+static const MenuToggle powerMenuOptions[] = {
 #if defined(BATTERY_REMOVABLE)
-    POWER_BATTERY,
+    {STRING_BATTERY, 0},
 #endif
 #if defined(USB_AUTOPOWER_ON)
-    POWER_USB_AUTOPOWER_ON,
+    {STRING_USB_AUTOPOWER_ON, SETTING_OFFSET(powerUSBAutoPowerOn)},
 #endif
 #if defined(DATA_MODE)
-    POWER_DATA_MODE,
+    {STRING_DATAMODE, SETTING_OFFSET(dataMode)},
 #endif
 };
 
-static cstring powerMenuOptions[] = {
 #if defined(BATTERY_REMOVABLE)
-    STRING_BATTERY,
-#endif
-#if defined(USB_AUTOPOWER_ON)
-    STRING_USB_AUTOPOWER_ON,
-#endif
-#if defined(DATA_MODE)
-    STRING_DATAMODE,
-#endif
-};
-
-static const char *onPowerMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    switch (index)
-    {
-#if defined(BATTERY_REMOVABLE)
-    case POWER_BATTERY:
-        *menuStyle = MENUSTYLE_SUBMENU;
-
-        break;
-#endif
-
-#if defined(USB_AUTOPOWER_ON)
-    case POWER_USB_AUTOPOWER_ON:
-        *menuStyle = settings.powerUSBAutoPowerOn;
-
-        break;
-#endif
-
-#if defined(DATA_MODE)
-    case POWER_DATA_MODE:
-        *menuStyle = settings.dataMode;
-
-        break;
-#endif
-    }
-
-    return getString(powerMenuOptions[index]);
-}
-
 static void onPowerMenuSelect(menu_size_t index)
 {
-    switch (index)
-    {
-#if defined(BATTERY_REMOVABLE)
-    case POWER_BATTERY:
+    // Battery
+    if (index == 0)
         showMenu(&powerBatteryTypeMenu);
-
-        break;
-#endif
-
-#if defined(USB_AUTOPOWER_ON)
-    case POWER_USB_AUTOPOWER_ON:
-        settings.powerUSBAutoPowerOn = !settings.powerUSBAutoPowerOn;
-
-        break;
-#endif
-
-#if defined(DATA_MODE)
-    case POWER_DATA_MODE:
-        settings.dataMode = !settings.dataMode;
-
-        break;
-#endif
-    }
 }
+#endif
 
 static MenuState powerMenuState;
 
-static const Menu powerMenu = {
-    STRING_POWER,
-    &powerMenuState,
-    ARRAY_SIZE(powerMenuOptions),
-    onPowerMenuGetOption,
-    onPowerMenuSelect,
-    showSettingsMenu,
+const Menu powerMenu = {
+    .title = STRING_POWER,
+    .state = &powerMenuState,
+    MENU_TOGGLES(powerMenuOptions),
+#if defined(BATTERY_REMOVABLE)
+    .onSelect = onPowerMenuSelect,
+#endif
+    .onBack = showSettingsMenu,
 };
 
 void showPowerMenu(void)

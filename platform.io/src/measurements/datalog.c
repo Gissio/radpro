@@ -39,7 +39,6 @@ typedef enum
     PAGESTATE_WRITABLE = 0xff,
 } PageState;
 
-static const Menu datalogMenu;
 static const Menu datalogModeMenu;
 
 typedef struct
@@ -86,8 +85,8 @@ static const uint16_t loggingModeIntervals[] = {
 
 void resetDatalog(void)
 {
-    selectMenuItem(&datalogMenu, 0);
-    selectMenuItem(&datalogModeMenu, settings.loggingMode);
+    // Not a submenu of the data log menu, for resetMenu()
+    resetMenu(&datalogModeMenu);
 }
 
 // Page management
@@ -636,13 +635,6 @@ static cstring loggingModeMenuOptions[] = {
     STRING_EVERY_SECOND,
 };
 
-static const char *onDatalogModeMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = (index == settings.loggingMode);
-
-    return getString(loggingModeMenuOptions[index]);
-}
-
 static void onDatalogModeMenuSelect(menu_size_t index)
 {
     if (settings.loggingMode == index)
@@ -674,12 +666,13 @@ static void onDatalogModeMenuSelect(menu_size_t index)
 static MenuState datalogModeMenuState;
 
 static const Menu datalogModeMenu = {
-    STRING_LOGGING_MODE,
-    &datalogModeMenuState,
-    ARRAY_SIZE(loggingModeMenuOptions),
-    onDatalogModeMenuGetOption,
-    onDatalogModeMenuSelect,
-    showDatalogMenu,
+    .title = STRING_LOGGING_MODE,
+    .state = &datalogModeMenuState,
+    MENU_STRINGS(loggingModeMenuOptions),
+    MENU_SETTING(loggingMode),
+    .settingReadOnly = true,
+    .onSelect = onDatalogModeMenuSelect,
+    .onBack = showDatalogMenu,
 };
 
 void showDatalogModeMenuView(void)
@@ -765,13 +758,12 @@ static void onDatalogMenuSelect(menu_size_t index)
 
 static MenuState datalogMenuState;
 
-static const Menu datalogMenu = {
-    STRING_DATALOG,
-    &datalogMenuState,
-    ARRAY_SIZE((datalogMenuOptions)),
-    onDatalogMenuGetOption,
-    onDatalogMenuSelect,
-    showSettingsMenu,
+const Menu datalogMenu = {
+    .title = STRING_DATALOG,
+    .state = &datalogMenuState,
+    MENU_CUSTOM(onDatalogMenuGetOption, ARRAY_SIZE((datalogMenuOptions))),
+    .onSelect = onDatalogMenuSelect,
+    .onBack = showSettingsMenu,
 };
 
 void showDatalogMenu(void)

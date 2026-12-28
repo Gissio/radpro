@@ -77,7 +77,7 @@ void resetGame(void)
 
     selectMenuItem(&gameStartMenu, 0);
     selectMenuItem(&gameContinueMenu, 0);
-    selectMenuItem(&gameStrengthMenu, settings.gameStrength);
+    resetMenu(&gameStrengthMenu);
 }
 
 // Runs mcu-max: must not be called while a search is running
@@ -406,8 +406,6 @@ static void onGameViewEvent(ViewEvent event)
 
 static const char *onGameStrengthMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
 {
-    *menuStyle = (index == settings.gameStrength);
-
     strcpy(menuOption, getString(STRING_GAME_LEVEL));
     strcatChar(menuOption, ' ');
     strcatUInt32(menuOption, index + 1, 0);
@@ -415,20 +413,14 @@ static const char *onGameStrengthMenuGetOption(menu_size_t index, MenuStyle *men
     return menuOption;
 }
 
-static void onGameStrengthMenuSelect(menu_size_t index)
-{
-    settings.gameStrength = index;
-}
-
 static MenuState gameStrengthMenuState;
 
 static const Menu gameStrengthMenu = {
-    STRING_STRENGTH,
-    &gameStrengthMenuState,
-    GAME_STRENGTH_NUM,
-    onGameStrengthMenuGetOption,
-    onGameStrengthMenuSelect,
-    showGameMenu,
+    .title = STRING_STRENGTH,
+    .state = &gameStrengthMenuState,
+    MENU_CUSTOM(onGameStrengthMenuGetOption, GAME_STRENGTH_NUM),
+    MENU_SETTING(gameStrength),
+    .onBack = showGameMenu,
 };
 
 // Game start menu
@@ -438,13 +430,6 @@ static cstring gameStartMenuOptions[] = {
     STRING_PLAY_BLACK,
     STRING_STRENGTH,
 };
-
-static const char *onGameStartMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = MENUSTYLE_SUBMENU;
-
-    return getString(gameStartMenuOptions[index]);
-}
 
 static void onGameStartMenuSelect(menu_size_t index)
 {
@@ -473,12 +458,11 @@ static void onGameStartMenuSelect(menu_size_t index)
 static MenuState gameStartMenuState;
 
 static const Menu gameStartMenu = {
-    STRING_GAME,
-    &gameStartMenuState,
-    ARRAY_SIZE(gameStartMenuOptions),
-    onGameStartMenuGetOption,
-    onGameStartMenuSelect,
-    showAppsMenu,
+    .title = STRING_GAME,
+    .state = &gameStartMenuState,
+    MENU_STRINGS(gameStartMenuOptions),
+    .onSelect = onGameStartMenuSelect,
+    .onBack = showAppsMenu,
 };
 
 // Game continue menu
@@ -488,13 +472,6 @@ static cstring gameContinueMenuOptions[] = {
     STRING_NEW_GAME,
     STRING_STRENGTH,
 };
-
-static const char *onGameContinueMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = MENUSTYLE_SUBMENU;
-
-    return getString(gameContinueMenuOptions[index]);
-}
 
 static void onGameContinueMenuSelect(menu_size_t index)
 {
@@ -523,12 +500,11 @@ static void onGameContinueMenuSelect(menu_size_t index)
 static MenuState gameContinueMenuState;
 
 static const Menu gameContinueMenu = {
-    STRING_GAME,
-    &gameContinueMenuState,
-    ARRAY_SIZE(gameContinueMenuOptions),
-    onGameContinueMenuGetOption,
-    onGameContinueMenuSelect,
-    showAppsMenu,
+    .title = STRING_GAME,
+    .state = &gameContinueMenuState,
+    MENU_STRINGS(gameContinueMenuOptions),
+    .onSelect = onGameContinueMenuSelect,
+    .onBack = showAppsMenu,
 };
 
 // Game menu

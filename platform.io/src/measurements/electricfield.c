@@ -112,25 +112,17 @@ const float electricFieldAlerts[] = {
 
 static const char *onElectricFieldAlarmMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
 {
-    *menuStyle = (index == settings.electricFieldAlarm);
-
     return buildAlertMenuOption(index, electricFieldAlerts[index], &electricFieldUnits, electricFieldMinMetricPrefix);
-}
-
-static void onElectricFieldAlarmMenuSelect(menu_size_t index)
-{
-    settings.electricFieldAlarm = index;
 }
 
 static MenuState electricFieldAlarmMenuState;
 
 const Menu electricFieldAlarmMenu = {
-    STRING_ELECTRIC_FIELD_ALARM,
-    &electricFieldAlarmMenuState,
-    ARRAY_SIZE(electricFieldAlerts),
-    onElectricFieldAlarmMenuGetOption,
-    onElectricFieldAlarmMenuSelect,
-    showAlertsMenu,
+    .title = STRING_ELECTRIC_FIELD_ALARM,
+    .state = &electricFieldAlarmMenuState,
+    MENU_CUSTOM(onElectricFieldAlarmMenuGetOption, ARRAY_SIZE(electricFieldAlerts)),
+    MENU_SETTING(electricFieldAlarm),
+    .onBack = showAlertsMenu,
 };
 
 #endif

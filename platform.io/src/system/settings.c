@@ -27,11 +27,31 @@
 #include "../ui/apps.h"
 #include "../ui/menu.h"
 
-static const Menu settingsMenu;
-
 // Settings
 
 Settings settings;
+
+#define SETTINGS_CHECK_FIELD(name, size)                                                      \
+    _Static_assert((SETTING_OFFSET(name) / 32) == ((SETTING_OFFSET(name) + (size) - 1) / 32), \
+                   #name " must not cross a 32-bit boundary");
+SETTINGS_FIELDS(SETTINGS_CHECK_FIELD)
+
+// Access by position, for the menus
+
+uint32_t getSetting(uint32_t offset, uint32_t size)
+{
+    const unsigned int *words = (const unsigned int *)&settings;
+
+    return (words[offset / 32] >> (offset % 32)) & ((1U << size) - 1);
+}
+
+void setSetting(uint32_t offset, uint32_t size, uint32_t value)
+{
+    unsigned int *word = (unsigned int *)&settings + offset / 32;
+    uint32_t mask = ((1U << size) - 1) << (offset % 32);
+
+    *word = (*word & ~mask) | ((value << (offset % 32)) & mask);
+}
 
 static const Settings defaultSettings = {
     .pulseSound = true,
@@ -202,11 +222,6 @@ void initSettings(void)
     }
 }
 
-void resetSettings(void)
-{
-    selectMenuItem(&settingsMenu, 0);
-}
-
 void saveSettings(void)
 {
     State state = {
@@ -220,44 +235,36 @@ void saveSettings(void)
 
 // Settings menu
 
-static const ViewOption settingsMenuOptions[] = {
-    {STRING_PULSES, showPulsesMenu},
-    {STRING_ALERTS, showAlertsMenu},
-    {STRING_MEASUREMENTS, showMeasurementsMenu},
-    {STRING_GEIGER_TUBE, showTubeMenu},
-    {STRING_DATALOG, showDatalogMenu},
-    {STRING_DISPLAY, showDisplayMenu},
+static const Menu *const settingsMenuOptions[] = {
+    &pulsesMenu,
+    &alertsMenu,
+    &measurementsMenu,
+    &tubeMenu,
+    &datalogMenu,
+    &displayMenu,
 #if defined(SOUND)
-    {STRING_SOUND, showSoundMenu},
+    &soundMenu,
 #endif
-    {STRING_DATE_AND_TIME, showRTCMenu},
+    &rtcMenu,
 #if defined(POWER_MENU)
-    {STRING_POWER, showPowerMenu},
+    &powerMenu,
 #endif
 };
-
-static const char *onSettingsMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = MENUSTYLE_SUBMENU;
-
-    return getString(settingsMenuOptions[index].title);
-}
-
-static void onSettingsMenuSelect(menu_size_t index)
-{
-    settingsMenuOptions[index].showView();
-}
 
 static MenuState settingsMenuState;
 
 static const Menu settingsMenu = {
-    STRING_SETTINGS,
-    &settingsMenuState,
-    ARRAY_SIZE(settingsMenuOptions),
-    onSettingsMenuGetOption,
-    onSettingsMenuSelect,
-    showAppsMenu,
+    .title = STRING_SETTINGS,
+    .state = &settingsMenuState,
+    MENU_SUBMENUS(settingsMenuOptions),
+    .onBack = showAppsMenu,
 };
+
+void resetSettings(void)
+{
+    // All menus below the settings menu
+    resetMenu(&settingsMenu);
+}
 
 void showSettingsMenu(void)
 {

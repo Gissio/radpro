@@ -10,13 +10,15 @@
 #if !defined(SOUND_H)
 #define SOUND_H
 
+#include "../ui/menu.h"
+
+extern const Menu soundMenu;
+
 #if defined(BUZZER) || defined(PULSESOUND_ENABLE) || defined(VOICE)
 #define SOUND
 #endif
 
 void initSound(void);
-
-void resetSound(void);
 
 void showSoundMenu(void);
 

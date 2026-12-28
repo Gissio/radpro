@@ -69,8 +69,6 @@ void resetAverageRate(void)
     averageTab = AVERAGE_TAB_TIME;
 
     clearAverageRate();
-
-    selectMenuItem(&averageMenu, settings.averaging);
 }
 
 void clearAverageRate(void)
@@ -228,25 +226,12 @@ static cstring averageMenuOptions[] = {
     STRING_1_CONFIDENCE,
 };
 
-static const char *onAverageMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = (index == settings.averaging);
-
-    return getString(averageMenuOptions[index]);
-}
-
-static void onAverageMenuSelect(menu_size_t index)
-{
-    settings.averaging = index;
-}
-
 static MenuState averageMenuState;
 
 const Menu averageMenu = {
-    STRING_AVERAGE,
-    &averageMenuState,
-    ARRAY_SIZE(averageMenuOptions),
-    onAverageMenuGetOption,
-    onAverageMenuSelect,
-    showMeasurementsMenu,
+    .title = STRING_AVERAGE,
+    .state = &averageMenuState,
+    MENU_STRINGS(averageMenuOptions),
+    MENU_SETTING(averaging),
+    .onBack = showMeasurementsMenu,
 };

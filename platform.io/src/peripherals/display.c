@@ -12,35 +12,12 @@
 #include "../system/settings.h"
 #include "../ui/menu.h"
 
-static const Menu displayMenu;
-#if defined(DISPLAY_MONOCHROME)
-static const Menu displayContrastMenu;
-#elif defined(DISPLAY_COLOR)
-static const Menu displayThemeMenu;
-#endif
-static const Menu displayBrightnessMenu;
-static const Menu displaySleepMenu;
-
-void resetDisplay(void)
-{
-    selectMenuItem(&displayMenu, 0);
-#if defined(DISPLAY_MONOCHROME)
-    selectMenuItem(&displayContrastMenu, settings.displayContrast);
-#elif defined(DISPLAY_COLOR)
-    selectMenuItem(&displayThemeMenu, settings.displayTheme);
-#endif
-    selectMenuItem(&displaySleepMenu, settings.displaySleep);
-    selectMenuItem(&displayBrightnessMenu, settings.displayBrightness);
-}
-
 // Display contrast level menu
 
 #if defined(DISPLAY_MONOCHROME)
 
 static const char *onDisplayContrastMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
 {
-    *menuStyle = (index == settings.displayContrast);
-
     strcpy(menuOption, getString(STRING_CONTRAST_LEVEL));
     strcatChar(menuOption, ' ');
     strcatUInt32(menuOption, index + 1, 0);
@@ -50,20 +27,18 @@ static const char *onDisplayContrastMenuGetOption(menu_size_t index, MenuStyle *
 
 static void onDisplayContrastMenuSelect(menu_size_t index)
 {
-    settings.displayContrast = index;
-
     updateDisplayContrast();
 }
 
 static MenuState displayContrastMenuState;
 
 static const Menu displayContrastMenu = {
-    STRING_CONTRAST,
-    &displayContrastMenuState,
-    DISPLAY_CONTRAST_NUM,
-    onDisplayContrastMenuGetOption,
-    onDisplayContrastMenuSelect,
-    showDisplayMenu,
+    .title = STRING_CONTRAST,
+    .state = &displayContrastMenuState,
+    MENU_CUSTOM(onDisplayContrastMenuGetOption, DISPLAY_CONTRAST_NUM),
+    MENU_SETTING(displayContrast),
+    .onSelect = onDisplayContrastMenuSelect,
+    .onBack = showDisplayMenu,
 };
 
 #endif
@@ -78,29 +53,14 @@ static cstring displayThemeMenuOptions[] = {
     STRING_THEME_NIGHT,
 };
 
-static const char *onDisplayThemeMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = (index == settings.displayTheme);
-
-    return getString(displayThemeMenuOptions[index]);
-}
-
-static void onDisplayThemeMenuSelect(menu_size_t index)
-{
-    settings.displayTheme = index;
-
-    requestViewUpdate();
-}
-
 static MenuState displayThemeMenuState;
 
 static const Menu displayThemeMenu = {
-    STRING_THEME,
-    &displayThemeMenuState,
-    ARRAY_SIZE(displayThemeMenuOptions),
-    onDisplayThemeMenuGetOption,
-    onDisplayThemeMenuSelect,
-    showDisplayMenu,
+    .title = STRING_THEME,
+    .state = &displayThemeMenuState,
+    MENU_STRINGS(displayThemeMenuOptions),
+    MENU_SETTING(displayTheme),
+    .onBack = showDisplayMenu,
 };
 
 #endif
@@ -114,27 +74,14 @@ static cstring displayBrightnessMenuOptions[] = {
     STRING_HIGH,
 };
 
-static const char *onDisplayBrightnessMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = (index == settings.displayBrightness);
-
-    return getString(displayBrightnessMenuOptions[index]);
-}
-
-static void onDisplayBrightnessMenuSelect(menu_size_t index)
-{
-    settings.displayBrightness = index;
-}
-
 static MenuState displayBrightnessMenuState;
 
 static const Menu displayBrightnessMenu = {
-    STRING_BRIGHTNESS,
-    &displayBrightnessMenuState,
-    ARRAY_SIZE(displayBrightnessMenuOptions),
-    onDisplayBrightnessMenuGetOption,
-    onDisplayBrightnessMenuSelect,
-    showDisplayMenu,
+    .title = STRING_BRIGHTNESS,
+    .state = &displayBrightnessMenuState,
+    MENU_STRINGS(displayBrightnessMenuOptions),
+    MENU_SETTING(displayBrightness),
+    .onBack = showDisplayMenu,
 };
 
 // Display sleep menu
@@ -151,63 +98,36 @@ static cstring displaySleepMenuOptions[] = {
     STRING_ALWAYS_ON,
 };
 
-static const char *onDisplaySleepMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = (index == settings.displaySleep);
-
-    return getString(displaySleepMenuOptions[index]);
-}
-
-static void onDisplaySleepMenuSelect(menu_size_t index)
-{
-    settings.displaySleep = index;
-}
-
 static MenuState displaySleepMenuState;
 
 static const Menu displaySleepMenu = {
-    STRING_SLEEP,
-    &displaySleepMenuState,
-    ARRAY_SIZE(displaySleepMenuOptions),
-    onDisplaySleepMenuGetOption,
-    onDisplaySleepMenuSelect,
-    showDisplayMenu,
+    .title = STRING_SLEEP,
+    .state = &displaySleepMenuState,
+    MENU_STRINGS(displaySleepMenuOptions),
+    MENU_SETTING(displaySleep),
+    .onBack = showDisplayMenu,
 };
 
 // Display menu
 
-static const MenuOption displayMenuOptions[] = {
+static const Menu *const displayMenuOptions[] = {
 #if defined(DISPLAY_COLOR)
-    {STRING_THEME, &displayThemeMenu},
+    &displayThemeMenu,
 #endif
-    {STRING_BRIGHTNESS, &displayBrightnessMenu},
+    &displayBrightnessMenu,
 #if defined(DISPLAY_MONOCHROME)
-    {STRING_CONTRAST, &displayContrastMenu},
+    &displayContrastMenu,
 #endif
-    {STRING_SLEEP, &displaySleepMenu},
+    &displaySleepMenu,
 };
-
-static const char *onDisplayMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = MENUSTYLE_SUBMENU;
-
-    return getString(displayMenuOptions[index].title);
-}
-
-static void onDisplayMenuSelect(menu_size_t index)
-{
-    showMenu(displayMenuOptions[index].menu);
-}
 
 static MenuState displayMenuState;
 
-static const Menu displayMenu = {
-    STRING_DISPLAY,
-    &displayMenuState,
-    ARRAY_SIZE(displayMenuOptions),
-    onDisplayMenuGetOption,
-    onDisplayMenuSelect,
-    showSettingsMenu,
+const Menu displayMenu = {
+    .title = STRING_DISPLAY,
+    .state = &displayMenuState,
+    MENU_SUBMENUS(displayMenuOptions),
+    .onBack = showSettingsMenu,
 };
 
 void showDisplayMenu(void)

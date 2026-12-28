@@ -20,6 +20,9 @@
 #include "../ui/menu.h"
 #include "../ui/view.h"
 
+extern const Menu alertsMenu;
+extern const Menu measurementsMenu;
+
 typedef struct
 {
     cstring name;

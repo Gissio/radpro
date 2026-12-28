@@ -47,8 +47,6 @@ static_assert(ARRAY_SIZE(appsMenuOptions) == APPS_MENU_NUM,
 
 static const char *onAppsMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
 {
-    *menuStyle = MENUSTYLE_SUBMENU;
-
     return getString(appsMenuOptions[index].title);
 }
 
@@ -60,12 +58,11 @@ static void onAppsMenuSelect(menu_size_t index)
 static MenuState appsMenuState;
 
 static const Menu appsMenu = {
-    STRING_APP_NAME,
-    &appsMenuState,
-    ARRAY_SIZE(appsMenuOptions),
-    onAppsMenuGetOption,
-    onAppsMenuSelect,
-    showRadiationView,
+    .title = STRING_APP_NAME,
+    .state = &appsMenuState,
+    MENU_CUSTOM(onAppsMenuGetOption, ARRAY_SIZE(appsMenuOptions)),
+    .onSelect = onAppsMenuSelect,
+    .onBack = showRadiationView,
 };
 
 void resetApps(void)

@@ -24,6 +24,7 @@ extern const Menu doseAlarmMenu;
 
 extern const Menu doseUnitsMenu;
 extern const Menu secondaryDoseUnitsMenu;
+extern const Menu pulsesMenu;
 
 typedef struct
 {

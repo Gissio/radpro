@@ -14,6 +14,9 @@
 #include <stdint.h>
 
 #include "../measurements/pulses.h"
+#include "../ui/menu.h"
+
+extern const Menu datalogMenu;
 
 typedef struct {
     bool sessionStart;

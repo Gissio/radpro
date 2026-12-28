@@ -52,8 +52,6 @@ void resetMagneticField(void)
     magneticFieldTab = MAGNETIC_FIELD_TAB_MAX;
 
     clearMagneticField();
-
-    selectMenuItem(&magneticFieldUnitsMenu, settings.magneticFieldUnits);
 }
 
 void clearMagneticField(void)
@@ -111,27 +109,14 @@ static cstring magneticFieldUnitsMenuOptions[] = {
     STRING_GAUSS,
 };
 
-static const char *onMagneticFieldUnitsMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = (index == settings.magneticFieldUnits);
-
-    return getString(magneticFieldUnitsMenuOptions[index]);
-}
-
-static void onMagneticFieldUnitsMenuSelect(menu_size_t index)
-{
-    settings.magneticFieldUnits = index;
-}
-
 static MenuState magneticFieldUnitsMenuState;
 
 const Menu magneticFieldUnitsMenu = {
-    STRING_MAGNETIC_FIELD_UNITS,
-    &magneticFieldUnitsMenuState,
-    ARRAY_SIZE(magneticFieldUnitsMenuOptions),
-    onMagneticFieldUnitsMenuGetOption,
-    onMagneticFieldUnitsMenuSelect,
-    showMeasurementsMenu,
+    .title = STRING_MAGNETIC_FIELD_UNITS,
+    .state = &magneticFieldUnitsMenuState,
+    MENU_STRINGS(magneticFieldUnitsMenuOptions),
+    MENU_SETTING(magneticFieldUnits),
+    .onBack = showMeasurementsMenu,
 };
 
 // Magnetic field alarm view
@@ -149,25 +134,17 @@ const float magneticFieldAlerts[] = {
 
 static const char *onMagneticFieldAlarmMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
 {
-    *menuStyle = (index == settings.magneticFieldAlarm);
-
     return buildAlertMenuOption(index, magneticFieldAlerts[index], &magneticFieldUnits[settings.magneticFieldUnits], magneticFieldMinMetricPrefix[settings.magneticFieldUnits]);
-}
-
-static void onMagneticFieldAlarmMenuSelect(menu_size_t index)
-{
-    settings.magneticFieldAlarm = index;
 }
 
 static MenuState magneticFieldAlarmMenuState;
 
 const Menu magneticFieldAlarmMenu = {
-    STRING_MAGNETIC_FIELD_ALARM,
-    &magneticFieldAlarmMenuState,
-    ARRAY_SIZE(magneticFieldAlerts),
-    onMagneticFieldAlarmMenuGetOption,
-    onMagneticFieldAlarmMenuSelect,
-    showAlertsMenu,
+    .title = STRING_MAGNETIC_FIELD_ALARM,
+    .state = &magneticFieldAlarmMenuState,
+    MENU_CUSTOM(onMagneticFieldAlarmMenuGetOption, ARRAY_SIZE(magneticFieldAlerts)),
+    MENU_SETTING(magneticFieldAlarm),
+    .onBack = showAlertsMenu,
 };
 
 #endif

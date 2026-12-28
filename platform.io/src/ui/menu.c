@@ -62,6 +62,67 @@ void selectMenuItem(const Menu *menu, menu_size_t index)
     menuState->selectedIndex = index;
 }
 
+static uint32_t getMenuSetting(const Menu *menu)
+{
+    return getSetting(menu->settingOffset, menu->settingSize);
+}
+
+void resetMenu(const Menu *menu)
+{
+    selectMenuItem(menu, getMenuSetting(menu));
+
+    if (menu->type == MENUTYPE_SUBMENUS)
+    {
+        for (uint32_t i = 0; i < menu->itemCount; i++)
+            resetMenu(menu->submenus[i]);
+    }
+}
+
+static const char *getMenuOption(const Menu *menu, menu_size_t index, MenuStyle *menuStyle)
+{
+    *menuStyle = menu->settingSize
+                     ? (index == getMenuSetting(menu))
+                     : MENUSTYLE_SUBMENU;
+
+    switch (menu->type)
+    {
+    case MENUTYPE_STRINGS:
+        return getString(menu->strings[index]);
+
+    case MENUTYPE_SUBMENUS:
+        return getString(menu->submenus[index]->title);
+
+    case MENUTYPE_TOGGLES:
+    {
+        const MenuToggle *toggle = &menu->toggles[index];
+        if (toggle->settingOffset)
+            *menuStyle = getSetting(toggle->settingOffset, 1);
+
+        return getString(toggle->title);
+    }
+
+    default:
+        return menu->onGetOption(index, menuStyle);
+    }
+}
+
+static void selectMenuOption(const Menu *menu, menu_size_t index)
+{
+    if (menu->type == MENUTYPE_SUBMENUS)
+        showMenu(menu->submenus[index]);
+    else if (menu->type == MENUTYPE_TOGGLES)
+    {
+        uint32_t settingOffset = menu->toggles[index].settingOffset;
+        if (settingOffset)
+            setSetting(settingOffset, 1, !getSetting(settingOffset, 1));
+    }
+    else if (menu->settingSize && !menu->settingReadOnly)
+        setSetting(menu->settingOffset, menu->settingSize, index);
+
+    if (menu->onSelect)
+        menu->onSelect(index);
+}
+
 static void drawMenu(void)
 {
     drawTitleBar(currentMenu->title);
@@ -94,7 +155,7 @@ static void drawMenu(void)
             break;
 
         MenuStyle menuStyle;
-        const char *menuItem = currentMenu->onGetOption(index, &menuStyle);
+        const char *menuItem = getMenuOption(currentMenu, index, &menuStyle);
         bool selected = (index == selectedIndex);
 
         ColorIndex backgroundColor = selected ? COLOR_AMPLIFIED_ENABLED_BACKGROUND : COLOR_CONTAINER_GLOBAL;
@@ -204,7 +265,7 @@ static void onMenuViewEvent(ViewEvent event)
         break;
 
     case EVENT_KEY_SELECT:
-        menu->onSelect(index);
+        selectMenuOption(menu, index);
 
         requestViewUpdate();
 

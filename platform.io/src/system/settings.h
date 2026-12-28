@@ -11,6 +11,7 @@
 #define SETTINGS_H
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 // Settings
@@ -421,67 +422,88 @@ enum
     GAME_STRENGTH_NUM,
 };
 
+// Name and size in bits. A field must not cross a 32-bit boundary (checked in
+// settings.c): the compiler would add padding, and the offsets would be wrong
+#define SETTINGS_FIELDS(FIELD) \
+    FIELD(empty, 1)                    \
+                                       \
+    FIELD(pulseSound, 1)               \
+    FIELD(pulseVibration, 1)           \
+    FIELD(pulseLED, 1)                 \
+    FIELD(pulseDisplayFlash, 1)        \
+    FIELD(pulseThreshold, 4)           \
+                                       \
+    FIELD(source, 4)                   \
+    FIELD(doseUnits, 3)                \
+    FIELD(secondaryDoseUnits, 3)       \
+    FIELD(instantaneousAveraging, 3)   \
+    FIELD(averaging, 5)                \
+    FIELD(magneticFieldUnits, 1)       \
+                                       \
+    FIELD(rateWarning, 4)              \
+    FIELD(doseWarning, 4)              \
+    FIELD(rateAlarm, 4)                \
+    FIELD(doseAlarm, 4)                \
+    FIELD(electricFieldAlarm, 3)       \
+    FIELD(magneticFieldAlarm, 3)       \
+    FIELD(alertSound, 1)               \
+    FIELD(alertVoice, 1)               \
+    FIELD(alertVibration, 1)           \
+    FIELD(alertPulseLED, 1)            \
+    FIELD(alertDisplayFlash, 1)        \
+                                       \
+    FIELD(tubeType, 4)                 \
+    FIELD(reserved, 5)                 \
+    FIELD(tubeSensitivity, 8)          \
+    FIELD(tubeDeadTimeCompensation, 7) \
+    FIELD(tubeHVProfile, 2)            \
+    FIELD(tubeHVFrequency, 3)          \
+    FIELD(tubeHVDutyCycle, 9)          \
+                                       \
+    FIELD(loggingMode, 3)              \
+                                       \
+    FIELD(displayContrast, 3)          \
+    FIELD(displayTheme, 2)             \
+    FIELD(displayBrightness, 2)        \
+    FIELD(displaySleep, 3)             \
+                                       \
+    FIELD(soundPulseStyle, 2)          \
+    FIELD(soundPulseVolume, 2)         \
+    FIELD(soundAlertStyle, 1)          \
+    FIELD(soundAlertVolume, 2)         \
+    FIELD(soundVoiceVolume, 2)         \
+                                       \
+    FIELD(rtcTimeZone, 5)              \
+    FIELD(rtcTimeFormat, 1)            \
+                                       \
+    FIELD(powerBatteryType, 1)         \
+    FIELD(powerUSBAutoPowerOn, 1)      \
+                                       \
+    FIELD(dataMode, 1)                 \
+                                       \
+    FIELD(gameStrength, 3)
+
+#define SETTINGS_BITFIELD(name, size) unsigned int name : size;
+#define SETTINGS_BITS(name, size) char name[size];
+
 typedef struct
 {
-    unsigned int empty : 1;
-
-    unsigned int pulseSound : 1;
-    unsigned int pulseVibration : 1;
-    unsigned int pulseLED : 1;
-    unsigned int pulseDisplayFlash : 1;
-    unsigned int pulseThreshold : 4;
-
-    unsigned int source : 4;
-    unsigned int doseUnits : 3;
-    unsigned int secondaryDoseUnits : 3;
-    unsigned int instantaneousAveraging : 3;
-    unsigned int averaging : 5;
-    unsigned int magneticFieldUnits : 1;
-
-    unsigned int rateWarning : 4;
-    unsigned int doseWarning : 4;
-    unsigned int rateAlarm : 4;
-    unsigned int doseAlarm : 4;
-    unsigned int electricFieldAlarm : 3;
-    unsigned int magneticFieldAlarm : 3;
-    unsigned int alertSound : 1;
-    unsigned int alertVoice : 1;
-    unsigned int alertVibration : 1;
-    unsigned int alertPulseLED : 1;
-    unsigned int alertDisplayFlash : 1;
-
-    unsigned int tubeType : 4;
-    unsigned int tubeSensitivity : 8;
-    unsigned int tubeDeadTimeCompensation : 7;
-    unsigned int tubeHVProfile : 2;
-    unsigned int tubeHVFrequency : 3;
-    unsigned int tubeHVDutyCycle : 9;
-
-    unsigned int loggingMode : 3;
-
-    unsigned int displayContrast : 3;
-    unsigned int displayTheme : 2;
-    unsigned int displayBrightness : 2;
-    unsigned int displaySleep : 3;
-
-    unsigned int soundPulseStyle : 2;
-    unsigned int soundPulseVolume : 2;
-    unsigned int soundAlertStyle : 1;
-    unsigned int soundAlertVolume : 2;
-    unsigned int soundVoiceVolume : 2;
-
-    unsigned int rtcTimeZone : 5;
-    unsigned int rtcTimeFormat : 1;
-
-    unsigned int powerBatteryType : 1;
-    unsigned int powerUSBAutoPowerOn : 1;
-
-    unsigned int dataMode : 1;
-
-    unsigned int gameStrength : 3;
+    SETTINGS_FIELDS(SETTINGS_BITFIELD)
 } Settings;
 
+// One char per bit, to get the position of a setting at compile time
+typedef struct
+{
+    SETTINGS_FIELDS(SETTINGS_BITS)
+} SettingsBits;
+
+#define SETTING_OFFSET(name) offsetof(SettingsBits, name)
+#define SETTING_SIZE(name) sizeof(((SettingsBits *)0)->name)
+
 extern Settings settings;
+
+uint32_t getSetting(uint32_t offset, uint32_t size);
+void setSetting(uint32_t offset, uint32_t size, uint32_t value);
 
 void initSettings(void);
 void resetSettings(void);

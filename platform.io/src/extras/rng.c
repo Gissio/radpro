@@ -279,13 +279,6 @@ static void onRNGViewEvent(ViewEvent event)
 
 // RNG menu
 
-static const char *onRNGMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = MENUSTYLE_SUBMENU;
-
-    return getString(rngModeMenuOptions[index]);
-}
-
 static void onRNGMenuSelect(menu_size_t index)
 {
     startRNG(index);
@@ -296,12 +289,11 @@ static void onRNGMenuSelect(menu_size_t index)
 static MenuState rngMenuState;
 
 static const Menu rngMenu = {
-    getString(STRING_RANDOM_GENERATOR),
-    &rngMenuState,
-    ARRAY_SIZE(rngModeMenuOptions),
-    onRNGMenuGetOption,
-    onRNGMenuSelect,
-    showAppsMenu,
+    .title = getString(STRING_RANDOM_GENERATOR),
+    .state = &rngMenuState,
+    MENU_STRINGS(rngModeMenuOptions),
+    .onSelect = onRNGMenuSelect,
+    .onBack = showAppsMenu,
 };
 
 void resetRNG(void)

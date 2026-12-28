@@ -12,6 +12,10 @@
 
 #include <stdbool.h>
 
+#include "../ui/menu.h"
+
+extern const Menu displayMenu;
+
 #if defined(DISPLAY_128X64)
 #define DISPLAY_WIDTH 128
 #define DISPLAY_HEIGHT 64
@@ -28,8 +32,6 @@
 
 void initDisplay(void);
 void initBacklight(void);
-
-void resetDisplay(void);
 
 void setDisplayEnabled(bool value);
 bool isDisplayEnabled(void);

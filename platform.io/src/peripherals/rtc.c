@@ -15,13 +15,6 @@
 #include "../system/settings.h"
 #include "../ui/menu.h"
 
-static const Menu rtcMenu;
-
-void resetRTC(void)
-{
-    selectMenuItem(&rtcMenu, 0);
-}
-
 static int32_t getTimeZoneOffset(void)
 {
     return 3600 * ((int32_t)settings.rtcTimeZone - RTC_TIMEZONE_P0000);
@@ -109,7 +102,6 @@ enum
 };
 
 static MenuState rtcMenuState;
-static MenuState rtcItemMenuState;
 
 static RTCDateTime rtcCurrentDateTime;
 
@@ -141,6 +133,14 @@ static const uint16_t rtcFieldOffsets[] = {
     1,
     0,
     0,
+};
+
+static const uint8_t rtcFieldItemCounts[] = {
+    RTC_YEAR_NUM,
+    12,
+    0, // Depends on the month
+    24,
+    60,
 };
 
 // Month, day, hour and minute are consecutive bytes, indexed by field
@@ -211,57 +211,20 @@ static void onRTCFieldMenuSelect(menu_size_t index)
     writeDatalogTimeChange();
 }
 
-static const Menu rtcYearMenu = {
-    STRING_YEAR,
-    &rtcItemMenuState,
-    RTC_YEAR_NUM,
-    onRTCFieldMenuGetOption,
-    onRTCFieldMenuSelect,
-    showRTCMenu,
-};
+static MenuState rtcFieldMenuState;
 
-static const Menu rtcMonthMenu = {
-    STRING_MONTH,
-    &rtcItemMenuState,
-    12,
-    onRTCFieldMenuGetOption,
-    onRTCFieldMenuSelect,
-    showRTCMenu,
-};
-
-static Menu rtcDayMenu = {
-    STRING_DAY,
-    &rtcItemMenuState,
-    0,
-    onRTCFieldMenuGetOption,
-    onRTCFieldMenuSelect,
-    showRTCMenu,
-};
-
-static const Menu rtcHourMenu = {
-    STRING_HOUR,
-    &rtcItemMenuState,
-    24,
-    onRTCFieldMenuGetOption,
-    onRTCFieldMenuSelect,
-    showRTCMenu,
-};
-
-static const Menu rtcMinuteMenu = {
-    STRING_MINUTE,
-    &rtcItemMenuState,
-    60,
-    onRTCFieldMenuGetOption,
-    onRTCFieldMenuSelect,
-    showRTCMenu,
+// Title and item count are set for each field
+static Menu rtcFieldMenu = {
+    .state = &rtcFieldMenuState,
+    MENU_CUSTOM(onRTCFieldMenuGetOption, 0),
+    .onSelect = onRTCFieldMenuSelect,
+    .onBack = showRTCMenu,
 };
 
 // Time zone menu
 
 static const char *onRTCTimeZoneMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
 {
-    *menuStyle = (index == settings.rtcTimeZone);
-
     int32_t deltaTimeMinutes = 60 * (index - RTC_TIMEZONE_P0000);
 
     if (deltaTimeMinutes < 0)
@@ -279,18 +242,14 @@ static const char *onRTCTimeZoneMenuGetOption(menu_size_t index, MenuStyle *menu
     return menuOption;
 }
 
-static void onRTCTimeZoneMenuSelect(menu_size_t index)
-{
-    settings.rtcTimeZone = index;
-}
+static MenuState rtcTimeZoneMenuState;
 
 static const Menu rtcTimeZoneMenu = {
-    STRING_TIME_ZONE,
-    &rtcItemMenuState,
-    RTC_TIMEZONE_NUM,
-    onRTCTimeZoneMenuGetOption,
-    onRTCTimeZoneMenuSelect,
-    showRTCMenu,
+    .title = STRING_TIME_ZONE,
+    .state = &rtcTimeZoneMenuState,
+    MENU_CUSTOM(onRTCTimeZoneMenuGetOption, RTC_TIMEZONE_NUM),
+    MENU_SETTING(rtcTimeZone),
+    .onBack = showRTCMenu,
 };
 
 // Time format menu
@@ -300,25 +259,14 @@ static cstring rtcTimeFormatMenuOptions[] = {
     STRING_12_HOUR,
 };
 
-static const char *onRTCTimeFormatMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = (index == settings.rtcTimeFormat);
-
-    return getString(rtcTimeFormatMenuOptions[index]);
-}
-
-static void onRTCTimeFormatMenuSelect(menu_size_t index)
-{
-    settings.rtcTimeFormat = index;
-}
+static MenuState rtcTimeFormatMenuState;
 
 static const Menu rtcTimeFormatMenu = {
-    STRING_TIME_FORMAT,
-    &rtcItemMenuState,
-    ARRAY_SIZE(rtcTimeFormatMenuOptions),
-    onRTCTimeFormatMenuGetOption,
-    onRTCTimeFormatMenuSelect,
-    showRTCMenu,
+    .title = STRING_TIME_FORMAT,
+    .state = &rtcTimeFormatMenuState,
+    MENU_STRINGS(rtcTimeFormatMenuOptions),
+    MENU_SETTING(rtcTimeFormat),
+    .onBack = showRTCMenu,
 };
 
 // RTC menu
@@ -333,53 +281,40 @@ static cstring rtcMenuOptions[] = {
     STRING_TIME_FORMAT,
 };
 
-static const Menu *rtcMenus[] = {
-    &rtcTimeZoneMenu,
-    &rtcYearMenu,
-    &rtcMonthMenu,
-    &rtcDayMenu,
-    &rtcHourMenu,
-    &rtcMinuteMenu,
-    &rtcTimeFormatMenu,
-};
-
-static const char *onRTCMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = MENUSTYLE_SUBMENU;
-
-    return getString(rtcMenuOptions[index]);
-}
-
 static void onRTCMenuSelect(menu_size_t index)
 {
-    uint32_t menuIndex;
+    const Menu *menu;
 
     if (index == DATETIME_ZONE)
-        menuIndex = settings.rtcTimeZone;
+        menu = &rtcTimeZoneMenu;
     else if (index == DATETIME_FORMAT)
-        menuIndex = settings.rtcTimeFormat;
+        menu = &rtcTimeFormatMenu;
     else
     {
         getMenuDeviceDateTime(&rtcCurrentDateTime);
 
-        rtcDayMenu.itemCount = getDaysInMonth(rtcCurrentDateTime.year,
-                                              rtcCurrentDateTime.month);
+        uint32_t field = index - DATETIME_YEAR;
+        rtcFieldMenu.title = rtcMenuOptions[index];
+        rtcFieldMenu.itemCount = (index == DATETIME_DAY)
+                                     ? getDaysInMonth(rtcCurrentDateTime.year, rtcCurrentDateTime.month)
+                                     : rtcFieldItemCounts[field];
+        selectMenuItem(&rtcFieldMenu, getFieldValue(index) - rtcFieldOffsets[field]);
 
-        menuIndex = getFieldValue(index) - rtcFieldOffsets[index - DATETIME_YEAR];
+        showMenu(&rtcFieldMenu);
+
+        return;
     }
 
-    const Menu *menu = rtcMenus[index];
-    selectMenuItem(menu, menuIndex);
+    resetMenu(menu);
     showMenu(menu);
 }
 
-static const Menu rtcMenu = {
-    STRING_DATE_AND_TIME,
-    &rtcMenuState,
-    ARRAY_SIZE(rtcMenuOptions),
-    onRTCMenuGetOption,
-    onRTCMenuSelect,
-    showSettingsMenu,
+const Menu rtcMenu = {
+    .title = STRING_DATE_AND_TIME,
+    .state = &rtcMenuState,
+    MENU_STRINGS(rtcMenuOptions),
+    .onSelect = onRTCMenuSelect,
+    .onBack = showSettingsMenu,
 };
 
 void showRTCMenu(void)

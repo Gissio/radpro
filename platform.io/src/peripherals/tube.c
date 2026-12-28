@@ -46,16 +46,8 @@ static const uint8_t tubeSourceFactors[][14] = {
     {108, 107, 154, 104, 127, 167, 107, 111, 114, 113, 108, 161, 107, 115},
 };
 
-static const Menu tubeMenu;
-static const Menu tubeTypeMenu;
-static const Menu tubeSensitivityMenu;
-static const Menu tubeDeadTimeCompensationMenu;
-
 #if defined(TUBE_HV_PWM)
-static const Menu hvProfilesMenu;
 static const Menu hvCustomProfileMenu;
-static const Menu hvFrequencyMenu;
-static const Menu hvDutyCycleMenu;
 
 static struct
 {
@@ -86,22 +78,13 @@ void initTube(void)
     initTubeHardware();
 }
 
+#if defined(TUBE_HV_PWM)
 void resetTube(void)
 {
-    selectMenuItem(&sourceCompensationMenu, settings.source);
-
-    selectMenuItem(&tubeMenu, 0);
-    selectMenuItem(&tubeTypeMenu, settings.tubeType);
-    selectMenuItem(&tubeSensitivityMenu, settings.tubeSensitivity);
-    selectMenuItem(&tubeDeadTimeCompensationMenu, settings.tubeDeadTimeCompensation);
-
-#if defined(TUBE_HV_PWM)
-    selectMenuItem(&hvProfilesMenu, settings.tubeHVProfile);
-    selectMenuItem(&hvCustomProfileMenu, 0);
-    selectMenuItem(&hvFrequencyMenu, settings.tubeHVFrequency);
-    selectMenuItem(&hvDutyCycleMenu, settings.tubeHVDutyCycle);
-#endif
+    // Not a submenu of the tube menu
+    resetMenu(&hvCustomProfileMenu);
 }
+#endif
 
 // Logarithmic scale (logStep is a natural log: scale log2 steps by LN2 at compile time)
 
@@ -310,61 +293,34 @@ static cstring sourceCompensationMenuOptions[] = {
     STRING_BACKGROUND_RADIATION,
 };
 
-static const char *onSourceCompensationMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
+// Also for the tube type and sensitivity menus
+static void onSensitivityMenuSelect(menu_size_t index)
 {
-    *menuStyle = (index == settings.source);
-
-    return getString(sourceCompensationMenuOptions[index]);
-}
-
-static void onSourceCompensationMenuSelect(menu_size_t index)
-{
-    settings.source = index;
-
     updateDoseUnits();
 }
 
 static MenuState sourceMenuState;
 
 const Menu sourceCompensationMenu = {
-    STRING_SOURCE_COMPENSATION,
-    &sourceMenuState,
-    ARRAY_SIZE(sourceCompensationMenuOptions),
-    onSourceCompensationMenuGetOption,
-    onSourceCompensationMenuSelect,
-    showMeasurementsMenu,
+    .title = STRING_SOURCE_COMPENSATION,
+    .state = &sourceMenuState,
+    MENU_STRINGS(sourceCompensationMenuOptions),
+    MENU_SETTING(source),
+    .onSelect = onSensitivityMenuSelect,
+    .onBack = showMeasurementsMenu,
 };
 
-void showSourceCompensationMenu(void)
-{
-    showMenu(&sourceCompensationMenu);
-}
-
 // Tube type menu
-
-static const char *onTubeTypeMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = (index == settings.tubeType);
-
-    return getString(tubeTypeStrings[index]);
-}
-
-static void onTubeTypeMenuSelect(menu_size_t index)
-{
-    settings.tubeType = index;
-
-    updateDoseUnits();
-}
 
 static MenuState tubeTypeMenuState;
 
 static const Menu tubeTypeMenu = {
-    STRING_TUBE_TYPE,
-    &tubeTypeMenuState,
-    ARRAY_SIZE(tubeTypeStrings),
-    onTubeTypeMenuGetOption,
-    onTubeTypeMenuSelect,
-    showTubeMenu,
+    .title = STRING_TUBE_TYPE,
+    .state = &tubeTypeMenuState,
+    MENU_STRINGS(tubeTypeStrings),
+    MENU_SETTING(tubeType),
+    .onSelect = onSensitivityMenuSelect,
+    .onBack = showTubeMenu,
 };
 
 // Value menu option
@@ -383,8 +339,6 @@ NOINLINE static const char *buildValueMenuOption(float value, const char *unit)
 
 static const char *onTubeSensitivityMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
 {
-    *menuStyle = (index == settings.tubeSensitivity);
-
     if (index == 0)
         return getString(STRING_TUBE_DEFAULT);
 
@@ -392,30 +346,21 @@ static const char *onTubeSensitivityMenuGetOption(menu_size_t index, MenuStyle *
                                 getString(STRING_CPMUSVH));
 }
 
-static void onTubeSensitivityMenuSelect(menu_size_t index)
-{
-    settings.tubeSensitivity = index;
-
-    updateDoseUnits();
-}
-
 static MenuState tubeSensitivityMenuState;
 
 static const Menu tubeSensitivityMenu = {
-    STRING_SENSITIVITY,
-    &tubeSensitivityMenuState,
-    TUBE_SENSITIVITY_NUM,
-    onTubeSensitivityMenuGetOption,
-    onTubeSensitivityMenuSelect,
-    showTubeMenu,
+    .title = STRING_SENSITIVITY,
+    .state = &tubeSensitivityMenuState,
+    MENU_CUSTOM(onTubeSensitivityMenuGetOption, TUBE_SENSITIVITY_NUM),
+    MENU_SETTING(tubeSensitivity),
+    .onSelect = onSensitivityMenuSelect,
+    .onBack = showTubeMenu,
 };
 
 // Dead-time compensation menu
 
 static const char *onTubeDeadTimeCompensationMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
 {
-    *menuStyle = (index == settings.tubeDeadTimeCompensation);
-
     if (index == 0)
         return getString(STRING_OFF);
 
@@ -425,20 +370,14 @@ static const char *onTubeDeadTimeCompensationMenuGetOption(menu_size_t index, Me
                                 getString(STRING_MICROSECONDS));
 }
 
-static void onTubeDeadTimeCompensationMenuSelect(menu_size_t index)
-{
-    settings.tubeDeadTimeCompensation = index;
-}
-
 static MenuState tubeDeadTimeCompensationMenuState;
 
 static const Menu tubeDeadTimeCompensationMenu = {
-    STRING_DEAD_TIME_COMPENSATION,
-    &tubeDeadTimeCompensationMenuState,
-    TUBE_DEADTIMECOMPENSATION_NUM,
-    onTubeDeadTimeCompensationMenuGetOption,
-    onTubeDeadTimeCompensationMenuSelect,
-    showTubeMenu,
+    .title = STRING_DEAD_TIME_COMPENSATION,
+    .state = &tubeDeadTimeCompensationMenuState,
+    MENU_CUSTOM(onTubeDeadTimeCompensationMenuGetOption, TUBE_DEADTIMECOMPENSATION_NUM),
+    MENU_SETTING(tubeDeadTimeCompensation),
+    .onBack = showTubeMenu,
 };
 
 #if defined(TUBE_HV_PWM)
@@ -447,8 +386,6 @@ static const Menu tubeDeadTimeCompensationMenu = {
 
 static const char *onHVFrequencyMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
 {
-    *menuStyle = (index == settings.tubeHVFrequency);
-
     return buildValueMenuOption(getTubeHVFrequencyForIndex(index) / 1000.0F,
                                 getString(STRING_KHZ));
 }
@@ -461,20 +398,18 @@ static void onHVFrequencyMenuSelect(menu_size_t index)
 static MenuState hvFrequencyMenuState;
 
 static const Menu hvFrequencyMenu = {
-    STRING_PWMFREQUENCY,
-    &hvFrequencyMenuState,
-    TUBE_HVFREQUENCY_NUM,
-    onHVFrequencyMenuGetOption,
-    onHVFrequencyMenuSelect,
-    showHVCustomProfileMenu,
+    .title = STRING_PWMFREQUENCY,
+    .state = &hvFrequencyMenuState,
+    MENU_CUSTOM(onHVFrequencyMenuGetOption, TUBE_HVFREQUENCY_NUM),
+    MENU_SETTING(tubeHVFrequency),
+    .onSelect = onHVFrequencyMenuSelect,
+    .onBack = showHVCustomProfileMenu,
 };
 
 // HV duty cycle menu
 
 static const char *onHVDutyCycleMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
 {
-    *menuStyle = (index == settings.tubeHVDutyCycle);
-
     strclr(menuOption);
     strcatFloat(menuOption, (float)(index + 1) * (100.0F * TUBE_HVDUTYCYCLE_MIN), 2);
     strcat(menuOption, getString(STRING_PERCENT));
@@ -490,42 +425,28 @@ static void onHVDutyCycleMenuSelect(menu_size_t index)
 static MenuState hvDutyCycleMenuState;
 
 static const Menu hvDutyCycleMenu = {
-    STRING_PWMDUTY_CYCLE,
-    &hvDutyCycleMenuState,
-    TUBE_HVDUTYCYCLE_NUM,
-    onHVDutyCycleMenuGetOption,
-    onHVDutyCycleMenuSelect,
-    showHVCustomProfileMenu,
+    .title = STRING_PWMDUTY_CYCLE,
+    .state = &hvDutyCycleMenuState,
+    MENU_CUSTOM(onHVDutyCycleMenuGetOption, TUBE_HVDUTYCYCLE_NUM),
+    MENU_SETTING(tubeHVDutyCycle),
+    .onSelect = onHVDutyCycleMenuSelect,
+    .onBack = showHVCustomProfileMenu,
 };
 
 // HV custom profile menu
 
-static const MenuOption hvCustomProfileMenuOptions[] = {
-    {STRING_PWMFREQUENCY, &hvFrequencyMenu},
-    {STRING_PWMDUTY_CYCLE, &hvDutyCycleMenu},
+static const Menu *const hvCustomProfileMenuOptions[] = {
+    &hvFrequencyMenu,
+    &hvDutyCycleMenu,
 };
-
-static const char *onHVCustomProfileMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = MENUSTYLE_SUBMENU;
-
-    return getString(hvCustomProfileMenuOptions[index].title);
-}
-
-static void onHVCustomProfileMenuSelect(menu_size_t index)
-{
-    showMenu(hvCustomProfileMenuOptions[index].menu);
-}
 
 static MenuState hvCustomProfileMenuState;
 
 static const Menu hvCustomProfileMenu = {
-    STRING_CUSTOM,
-    &hvCustomProfileMenuState,
-    ARRAY_SIZE(hvCustomProfileMenuOptions),
-    onHVCustomProfileMenuGetOption,
-    onHVCustomProfileMenuSelect,
-    showHVProfilesMenu,
+    .title = STRING_CUSTOM,
+    .state = &hvCustomProfileMenuState,
+    MENU_SUBMENUS(hvCustomProfileMenuOptions),
+    .onBack = showHVProfilesMenu,
 };
 
 static void showHVCustomProfileMenu(void)
@@ -579,8 +500,6 @@ static cstring hvProfilesMenuOptions[] = {
 
 static const char *onHVProfilesMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
 {
-    *menuStyle = (index == settings.tubeHVProfile);
-
     if (index == TUBE_HVPROFILE_CUSTOM)
         *menuStyle |= MENUSTYLE_SUBMENU;
 
@@ -607,12 +526,13 @@ static void onHVProfilesMenuSelect(menu_size_t index)
 static MenuState hvProfilesMenuState;
 
 static const Menu hvProfilesMenu = {
-    STRING_HVPROFILE,
-    &hvProfilesMenuState,
-    ARRAY_SIZE(hvProfilesMenuOptions),
-    onHVProfilesMenuGetOption,
-    onHVProfilesMenuSelect,
-    showTubeMenu,
+    .title = STRING_HVPROFILE,
+    .state = &hvProfilesMenuState,
+    MENU_CUSTOM(onHVProfilesMenuGetOption, ARRAY_SIZE(hvProfilesMenuOptions)),
+    MENU_SETTING(tubeHVProfile),
+    .settingReadOnly = true,
+    .onSelect = onHVProfilesMenuSelect,
+    .onBack = showTubeMenu,
 };
 
 static void showHVProfilesMenu(void)
@@ -624,36 +544,22 @@ static void showHVProfilesMenu(void)
 
 // Tube menu
 
-static const MenuOption tubeMenuOptions[] = {
-    {STRING_TUBE_TYPE, &tubeTypeMenu},
-    {STRING_SENSITIVITY, &tubeSensitivityMenu},
-    {STRING_DEAD_TIME_COMPENSATION, &tubeDeadTimeCompensationMenu},
+static const Menu *const tubeMenuOptions[] = {
+    &tubeTypeMenu,
+    &tubeSensitivityMenu,
+    &tubeDeadTimeCompensationMenu,
 #if defined(TUBE_HV_PWM)
-    {STRING_HVPROFILE, &hvProfilesMenu},
+    &hvProfilesMenu,
 #endif
 };
 
-static const char *onTubeMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = MENUSTYLE_SUBMENU;
-
-    return getString(tubeMenuOptions[index].title);
-}
-
-static void onTubeMenuSelect(menu_size_t index)
-{
-    showMenu(tubeMenuOptions[index].menu);
-}
-
 static MenuState tubeMenuState;
 
-static const Menu tubeMenu = {
-    STRING_GEIGER_TUBE,
-    &tubeMenuState,
-    ARRAY_SIZE(tubeMenuOptions),
-    onTubeMenuGetOption,
-    onTubeMenuSelect,
-    showSettingsMenu,
+const Menu tubeMenu = {
+    .title = STRING_GEIGER_TUBE,
+    .state = &tubeMenuState,
+    MENU_SUBMENUS(tubeMenuOptions),
+    .onBack = showSettingsMenu,
 };
 
 void showTubeMenu(void)
