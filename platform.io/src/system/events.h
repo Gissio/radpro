@@ -58,5 +58,7 @@ void triggerPulseSound(void);
 void triggerAlert(bool alarm);
 // Alert sound, display flash and vibration, without voice readouts
 void triggerNotificationAlert(void);
+// Three short beeps and vibrations
+void triggerAndWaitForLowBatteryAlert(void);
 
 #endif

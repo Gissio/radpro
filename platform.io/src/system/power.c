@@ -369,7 +369,12 @@ void updatePowerState(void)
         batteryLowCount = power.batteryLowCount + 1;
     power.batteryLowCount = batteryLowCount;
     if (batteryLowCount >= BATTERY_LOW_READINGS)
+    {
         powerOffWithBatteryIndicator(true);
+
+        // After saving: the extra load may bring the battery down
+        triggerAndWaitForLowBatteryAlert();
+    }
 
     // USB connected: wake the display (powered off: show the battery
     // indicator, which also enables power for the display)
