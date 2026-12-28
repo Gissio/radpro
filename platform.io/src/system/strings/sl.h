@@ -115,7 +115,6 @@
 #define STRING_HISTORY_1_YEAR "1 l"
 
 // Apps menu items
-#define STRING_RADIATION "Sevanje"
 #define STRING_EMF_METER "Merilnik EMF"
 #define STRING_CLOUD_CHAMBER "Meglična celica"
 

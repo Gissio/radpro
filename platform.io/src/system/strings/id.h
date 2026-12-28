@@ -115,7 +115,6 @@
 #define STRING_HISTORY_1_YEAR "1 thn"
 
 // Apps menu items
-#define STRING_RADIATION "Radiasi"
 #define STRING_EMF_METER "Pengukur EMF"
 #define STRING_CLOUD_CHAMBER "Kamar kabut"
 

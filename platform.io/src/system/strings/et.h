@@ -115,7 +115,6 @@
 #define STRING_HISTORY_1_YEAR "1 a"
 
 // Apps menu items
-#define STRING_RADIATION "Kiirgus"
 #define STRING_EMF_METER "EMF-mõõtur"
 #define STRING_CLOUD_CHAMBER "Udukamber"
 

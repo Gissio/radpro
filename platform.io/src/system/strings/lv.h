@@ -116,7 +116,6 @@
 #define STRING_HISTORY_1_YEAR "1 g"
 
 // Apps menu items
-#define STRING_RADIATION "Starojums"
 #define STRING_EMF_METER "EMF mērītājs"
 #define STRING_CLOUD_CHAMBER "Miglas kamera"
 

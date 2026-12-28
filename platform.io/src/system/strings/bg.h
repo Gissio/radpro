@@ -115,7 +115,6 @@
 #define STRING_HISTORY_1_YEAR "1 г"
 
 // Apps menu items
-#define STRING_RADIATION "Радиация"
 #define STRING_EMF_METER "ЕМП метър"
 #define STRING_CLOUD_CHAMBER "Мъглинна камера"
 

@@ -21,7 +21,6 @@
 #include "../ui/menu.h"
 
 static const ViewOption appsMenuOptions[] = {
-    {STRING_RADIATION, showRadiationView},
     {STRING_HISTORY, showHistoryView},
 #if defined(EMFMETER)
     {STRING_EMF_METER, showEMFMeterView},
@@ -58,12 +57,12 @@ static const Menu appsMenu = {
     ARRAY_SIZE(appsMenuOptions),
     onAppsMenuGetOption,
     onAppsMenuSelect,
-    NULL,
+    showRadiationView,
 };
 
 void resetApps(void)
 {
-    selectApp(APP_RADIATION);
+    selectApp(APP_HISTORY);
 }
 
 void selectApp(App app)

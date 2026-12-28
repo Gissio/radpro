@@ -310,7 +310,7 @@ static void onHistoryViewEvent(ViewEvent event)
         break;
 
     default:
-        onMeasurementAppEvent(event, APP_HISTORY);
+        onMeasurementAppEvent(event);
 
         break;
     }

@@ -115,7 +115,6 @@
 #define STRING_HISTORY_1_YEAR "1 έ"
 
 // Apps menu items
-#define STRING_RADIATION "Ακτινοβολία"
 #define STRING_EMF_METER "Μετρητής EMF"
 #define STRING_CLOUD_CHAMBER "Θάλαμος νέφωσης"
 

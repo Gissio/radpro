@@ -115,7 +115,6 @@
 #define STRING_HISTORY_1_YEAR "1 r"
 
 // Apps menu items
-#define STRING_RADIATION "Promieniowanie"
 #define STRING_EMF_METER "Miernik EMF"
 #define STRING_CLOUD_CHAMBER "Komora mgłowa"
 

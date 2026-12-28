@@ -115,7 +115,6 @@
 #define STRING_HISTORY_1_YEAR "1 năm"
 
 // Apps menu items
-#define STRING_RADIATION "Bức xạ"
 #define STRING_EMF_METER "Máy đo EMF"
 #define STRING_CLOUD_CHAMBER "Buồng sương"
 

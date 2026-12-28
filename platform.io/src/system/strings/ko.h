@@ -115,7 +115,6 @@
 #define STRING_HISTORY_1_YEAR "1년"
 
 // Apps menu items
-#define STRING_RADIATION "방사선"
 #define STRING_EMF_METER "EMF 측정기"
 #define STRING_CLOUD_CHAMBER "안개상자"
 

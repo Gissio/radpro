@@ -113,13 +113,6 @@ static const uint8_t measurementAppViews[] = {
 static_assert(ARRAY_SIZE(measurementAppViews) == (MEASUREMENTS_APP_NUM + 1),
               "measurementAppViews must match MeasurementApp");
 
-static const uint8_t measurementAppIndices[] = {
-    APP_RADIATION,
-#if defined(EMFMETER)
-    APP_EMF_METER,
-#endif
-};
-
 static void setMeasurementViewSelect(MeasurementApp app, MeasurementView index);
 
 void resetMeasurements(void)
@@ -449,6 +442,12 @@ static void setMeasurementViewSelect(MeasurementApp app, MeasurementView index)
     measurements.app = app;
     measurements.viewIndex[app] = index - measurementAppViews[app];
 
+#if defined(EMFMETER)
+    // Opened by an alert, not from the app list
+    if (app == MEASUREMENTS_APP_EMF_METER)
+        selectApp(APP_EMF_METER);
+#endif
+
     setMeasurementView();
 }
 
@@ -477,15 +476,12 @@ void showEMFMeterView(void)
 }
 #endif
 
-void onMeasurementAppEvent(ViewEvent event, App app)
+void onMeasurementAppEvent(ViewEvent event)
 {
     switch (event)
     {
     case EVENT_KEY_BACK:
         measurements.soundIconActive = false;
-
-        // The app may have been opened by an alert
-        selectApp(app);
 
         showAppsMenu();
 
@@ -515,6 +511,16 @@ static void onMeasurementViewEvent(ViewEvent event)
     uint32_t firstView = measurementAppViews[app];
     uint32_t viewIndex = measurements.viewIndex[app];
     const MeasurementViewHandlers *view = &measurementViews[firstView + viewIndex];
+
+    // Radiation is the home screen, with nothing to go back to: Select opens
+    // the app list, and Back does what Select does in the other apps
+    if (app == MEASUREMENTS_APP_RADIATION)
+    {
+        if (event == EVENT_KEY_SELECT)
+            event = EVENT_KEY_BACK;
+        else if (event == EVENT_KEY_BACK)
+            event = EVENT_KEY_SELECT;
+    }
 
     switch (event)
     {
@@ -556,7 +562,7 @@ static void onMeasurementViewEvent(ViewEvent event)
         break;
 
     default:
-        onMeasurementAppEvent(event, measurementAppIndices[app]);
+        onMeasurementAppEvent(event);
 
         break;
     }

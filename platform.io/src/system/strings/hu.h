@@ -115,7 +115,6 @@
 #define STRING_HISTORY_1_YEAR "1 é"
 
 // Apps menu items
-#define STRING_RADIATION "Sugárzás"
 #define STRING_EMF_METER "EMF-mérő"
 #define STRING_CLOUD_CHAMBER "Ködkamra"
 

@@ -81,8 +81,8 @@ Once installed, here are the essential controls:
 ### Navigation
 
 * **Press Up / Down:** Change view / navigate menus
-* **Press Power:** Select / switch secondary display
-* **Press Back:** Go back / open the app list
+* **Press Power:** Select / open the app list
+* **Press Back:** Go back / switch secondary display
 
 ### System
 

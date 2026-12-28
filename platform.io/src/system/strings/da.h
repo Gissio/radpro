@@ -115,7 +115,6 @@
 #define STRING_HISTORY_1_YEAR "1 å"
 
 // Apps menu items
-#define STRING_RADIATION "Stråling"
 #define STRING_EMF_METER "EMF-måler"
 #define STRING_CLOUD_CHAMBER "Tågekammer"
 

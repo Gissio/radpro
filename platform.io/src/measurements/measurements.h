@@ -80,7 +80,7 @@ void showEMFMeterView(void);
 #endif
 
 // Key events shared by the measurement apps
-void onMeasurementAppEvent(ViewEvent event, App app);
+void onMeasurementAppEvent(ViewEvent event);
 
 void showAlertsMenu(void);
 

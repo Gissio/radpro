@@ -115,7 +115,6 @@
 #define STRING_HISTORY_1_YEAR "1 y"
 
 // Apps menu items
-#define STRING_RADIATION "Radyasyon"
 #define STRING_EMF_METER "EMF ölçer"
 #define STRING_CLOUD_CHAMBER "Sis odası"
 

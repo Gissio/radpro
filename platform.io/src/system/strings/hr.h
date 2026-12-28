@@ -115,7 +115,6 @@
 #define STRING_HISTORY_1_YEAR "1 g"
 
 // Apps menu items
-#define STRING_RADIATION "Zračenje"
 #define STRING_EMF_METER "EMF mjerač"
 #define STRING_CLOUD_CHAMBER "Maglena komora"
 

@@ -115,7 +115,6 @@
 #define STRING_HISTORY_1_YEAR "1年"
 
 // Apps menu items
-#define STRING_RADIATION "辐射"
 #define STRING_EMF_METER "电磁场测量"
 #define STRING_CLOUD_CHAMBER "云室"
 

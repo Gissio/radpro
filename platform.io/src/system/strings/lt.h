@@ -115,7 +115,6 @@
 #define STRING_HISTORY_1_YEAR "1 m"
 
 // Apps menu items
-#define STRING_RADIATION "Spinduliuotė"
 #define STRING_EMF_METER "EMF matuoklis"
 #define STRING_CLOUD_CHAMBER "Vilsono kamera"
 

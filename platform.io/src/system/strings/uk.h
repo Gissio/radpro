@@ -115,7 +115,6 @@
 #define STRING_HISTORY_1_YEAR "1 р"
 
 // Apps menu items
-#define STRING_RADIATION "Радіація"
 #define STRING_EMF_METER "ЕМП-метр"
 #define STRING_CLOUD_CHAMBER "Камера Вільсона"
 

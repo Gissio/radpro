@@ -105,8 +105,8 @@ Once installed, here are the essential controls:
 #### Navigation
 
 * **Press Up / Down:** Change view / navigate menus
-* **Press Right:** Select / switch secondary display
-* **Press Back:** Go back / open the app list
+* **Press Right:** Select / open the app list
+* **Press Back:** Go back / switch secondary display
 
 #### System
 
@@ -128,8 +128,8 @@ Once installed, here are the essential controls:
 #### Navigation
 
 * **Press Mode / Set:** Change view / navigate menus
-* **Short Hold Set:** Select / switch secondary display
-* **Short Hold Mode:** Go back / open the app list
+* **Short Hold Set:** Select / open the app list
+* **Short Hold Mode:** Go back / switch secondary display
 
 #### System
 

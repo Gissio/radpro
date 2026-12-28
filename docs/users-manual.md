@@ -56,9 +56,8 @@ While the instantaneous rate tells you "how intense right now", the dose tells y
 
 <img src="img/view-apps.png" alt="App list" width="320px"/>
 
-Rad Pro is organized into apps:
+The home screen, **Radiation**, shows the instantaneous rate, the average rate and the cumulative dose. Everything else is organized into apps:
 
-* **Radiation:** instantaneous rate, average rate and cumulative dose
 * **History:** radiation levels over time
 * **EMF meter** (if supported): electric and magnetic field strength
 * **Cloud chamber:** a track on the screen for every detected pulse
@@ -67,12 +66,13 @@ Rad Pro is organized into apps:
 * **Statistics:** tube and device information
 * **Settings**
 
-The device starts in the **Radiation** app. Press **Back** to open the app list, and **Back** inside an app to return to it. The list wraps around: from the first app, the up arrow goes straight to **Settings**.
+Press **Select** in the home screen to open the app list. **Back** returns from an app to the list, and from the list to the home screen. The list wraps around: from the first app, the up arrow goes straight to **Settings**.
 
 The controls work the same everywhere:
 
 * The **arrow keys** change the view, or move through menus. In **History**, they change the time period.
-* **Select** opens the selected item. In the **Radiation** and **EMF meter** apps, it switches the secondary value.
+* **Select** opens the selected item, and **Back** goes back.
+* In the home screen, **Back** switches the secondary value. In the **EMF meter** app, **Select** does.
 * **Holding Back** dismisses an alert, in any app. If there is no alert to dismiss, it resets the current measurement. The cumulative dose asks for confirmation first.
 
 **Note:** To find these keys on your device, refer to the device installation instructions.

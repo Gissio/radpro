@@ -115,7 +115,6 @@
 #define STRING_HISTORY_1_YEAR "1 an"
 
 // Apps menu items
-#define STRING_RADIATION "Radiație"
 #define STRING_EMF_METER "Contor EMF"
 #define STRING_CLOUD_CHAMBER "Cameră cu ceață"
 

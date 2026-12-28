@@ -12,7 +12,6 @@
 
 typedef enum
 {
-    APP_RADIATION,
     APP_HISTORY,
 #if defined(EMFMETER)
     APP_EMF_METER,

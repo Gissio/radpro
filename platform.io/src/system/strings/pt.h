@@ -115,7 +115,6 @@
 #define STRING_HISTORY_1_YEAR "1 a"
 
 // Apps menu items
-#define STRING_RADIATION "Radiação"
 #define STRING_EMF_METER "Medidor EMF"
 #define STRING_CLOUD_CHAMBER "Câmara de nuvens"
 

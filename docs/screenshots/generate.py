@@ -127,8 +127,7 @@ screenshot
     # Levels high enough that 5 s bins stay within one decade
     'view-history': (SETUP + '''
 usvh 0.24
-press left
-press down
+press right
 press right
 wait 180
 usvh 0.19
@@ -153,8 +152,7 @@ screenshot
 
     'view-cloud-chamber': (SETUP + '''
 set rateWarning 0
-press left
-press down
+press right
 press down
 press right
 usvh 5
@@ -164,13 +162,13 @@ screenshot
 ''', None),
 
     'view-apps': (SETUP + '''
-press left
+press right
 clock 15:37
 screenshot
 ''', None),
 
     'view-settings': (SETUP + '''
-press left
+press right
 press up
 press right
 clock 15:38
@@ -178,7 +176,7 @@ screenshot
 ''', None),
 
     'view-datalog': (SETUP + '''
-press left
+press right
 press up
 press right
 press down
@@ -192,7 +190,7 @@ screenshot
 
     # Settings > Measurements > Instantaneous
     'menu-instantaneous': (SETUP + '''
-press left
+press right
 press up
 press right
 press down
@@ -210,8 +208,7 @@ screenshot
 set displaySleep 5
 wait 3
 cps 50
-press left
-press down
+press right
 press down
 press down
 press right
@@ -232,8 +229,7 @@ screenshot
 # "on" seconds.
 TITLE = SETUP + '''
 usvh 0.2
-press left
-press down
+press right
 press right
 wait 700
 usvh 50
@@ -243,12 +239,11 @@ set displayTheme 1
 screenshot history
 usvh 2.5
 press left
-press up
-press right
+press left
 wait 20
 set displayTheme 2
 screenshot instantaneous
-press left
+press right
 press up
 press up
 press right
