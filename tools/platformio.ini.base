@@ -56,6 +56,7 @@ build_flags =
     -DVIBRATOR
     -DDATA_MODE
     -DAPP_CLOUDCHAMBER
+    -DAPP_INTERVALS
     -DAPP_RNG
     -DAPP_CHESS
 lib_ignore = libusb_stm32
@@ -93,6 +94,7 @@ build_flags =
     -DBUZZER
     -DPULSE_LED
     -DAPP_CLOUDCHAMBER
+    -DAPP_INTERVALS
     -DAPP_RNG
     -DAPP_CHESS
 lib_ignore = libusb_stm32
@@ -131,6 +133,7 @@ build_flags =
     -DPULSE_LED
     -DALERT_LED
     -DAPP_CLOUDCHAMBER
+    -DAPP_INTERVALS
     -DAPP_RNG
     -DAPP_CHESS
 lib_ignore = libusb_stm32
@@ -162,6 +165,7 @@ board = ch32f103r8
 build_flags =
     ${fnirsi-gc01.build_flags}
     -DAPP_CLOUDCHAMBER
+    -DAPP_INTERVALS
 
 [fnirsi-gc01_apm32f103rb]
 extends = fnirsi-gc01
@@ -170,6 +174,7 @@ build_flags =
     ${fnirsi-gc01.build_flags}
     -DTUBE_DEFAULT_HVPROFILE_IN_FLASH
     -DAPP_CLOUDCHAMBER
+    -DAPP_INTERVALS
     -DAPP_RNG
     -DAPP_CHESS
 
@@ -196,6 +201,7 @@ build_flags =
     -DALERT_LED
     -DLED_MULTIPLEX
     -DAPP_CLOUDCHAMBER
+    -DAPP_INTERVALS
     -DAPP_RNG
     -DAPP_CHESS
 board_build.ldscript = scripts/gc03.ld
@@ -224,6 +230,7 @@ build_flags =
     -DVOICE
     -DVIBRATOR
     -DAPP_CLOUDCHAMBER
+    -DAPP_INTERVALS
     -DAPP_RNG
     -DAPP_CHESS
 lib_ignore = libusb_stm32
@@ -253,6 +260,7 @@ build_flags =
     -DPULSE_LED_EN
     -DALERT_LED_EN
     -DAPP_CLOUDCHAMBER
+    -DAPP_INTERVALS
     -DAPP_RNG
     -DAPP_CHESS
 board_build.ldscript = scripts/gmc800v2.ld
@@ -273,6 +281,7 @@ build_flags =
     -DPULSE_LED
     -DALERT_LED
     -DAPP_CLOUDCHAMBER
+    -DAPP_INTERVALS
     -DAPP_RNG
     -DAPP_CHESS
 board_build.ldscript = scripts/ut334a.ld

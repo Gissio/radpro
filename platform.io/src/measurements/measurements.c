@@ -14,6 +14,7 @@
 #include "../measurements/cumulative.h"
 #include "../measurements/electricfield.h"
 #include "../measurements/instantaneous.h"
+#include "../measurements/intervals.h"
 #include "../measurements/magneticfield.h"
 #include "../peripherals/display.h"
 #include "../peripherals/keyboard.h"
@@ -151,6 +152,9 @@ void setMeasurementsEnabled(bool value)
     measurements.enabled = value;
 
     setTubeHVEnabled(value);
+#if defined(APP_INTERVALS)
+    startIntervals();
+#endif
 
     updateMeasurementsDevices();
 

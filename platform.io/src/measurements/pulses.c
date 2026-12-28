@@ -11,6 +11,7 @@
 #include "../measurements/cumulative.h"
 #include "../measurements/history.h"
 #include "../measurements/instantaneous.h"
+#include "../measurements/intervals.h"
 #include "../peripherals/led.h"
 #include "../peripherals/pulsesoundenable.h"
 #include "../peripherals/tube.h"
@@ -150,6 +151,9 @@ void resetPulses(void)
     resetAverageRate();
     resetCumulativeDose();
     resetHistory();
+#if defined(APP_INTERVALS)
+    resetIntervals();
+#endif
 
     selectMenuItem(&pulsesMenu, 0);
     selectMenuItem(&pulsesIndicationMenu, 0);

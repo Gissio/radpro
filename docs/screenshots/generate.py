@@ -55,6 +55,7 @@ CFLAGS = [
     '-DVIBRATOR',
     '-DPULSE_LED',
     '-DAPP_CLOUDCHAMBER',
+    '-DAPP_INTERVALS',
     '-DAPP_RNG',
     '-DAPP_CHESS',
     '-DDISPLAY_320X240', '-DDISPLAY_COLOR',
@@ -160,6 +161,19 @@ press right
 usvh 5
 wait 15
 clock 15:38
+screenshot
+''', None),
+
+    'view-intervals': (SETUP + '''
+usvh 0.2
+press right
+press down
+press down
+press down
+press down
+press right
+wait 3600
+clock 15:39
 screenshot
 ''', None),
 

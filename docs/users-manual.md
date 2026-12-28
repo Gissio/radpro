@@ -63,6 +63,7 @@ The home screen, **Radiation**, shows the instantaneous rate, the average rate a
 * **Cloud chamber** (if supported): a track on the screen for every detected pulse
 * **Random generator** (if supported): random numbers from radioactive decay
 * **Chess** (if supported): play against the device
+* **Intervals** (if supported): how much time passes between pulses
 * **Statistics:** tube and device information
 * **Settings**
 
@@ -110,7 +111,21 @@ These views help you:
 
 Like the visual bar, history plots use a **logarithmic scale**.
 
-### 2.4 Lock Mode
+### 2.4 Intervals Screen
+
+<img src="img/view-intervals.png" alt="Intervals screen" width="320px"/>
+
+Shows how much time passes between one pulse and the next:
+
+* Each bar covers intervals up to twice as long as the previous one, from 10 µs (left) to 100 s (right)
+* The height of a bar shows how many intervals of that length were counted
+* Both axes use a **logarithmic scale**
+
+Radioactive decay is random, so the bars form a single hump. Its peak is close to the average interval, and moves to the left as the radiation level rises.
+
+Rad Pro records the intervals from power-on, also while you use other apps. Hold **Back** to start over.
+
+### 2.5 Lock Mode
 
 <img src="img/view-lock.png" alt="Lock mode" width="320px"/>
 

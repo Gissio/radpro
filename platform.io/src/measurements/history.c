@@ -281,6 +281,7 @@ static void drawHistoryView(void)
                 doseUnitsMinMetricPrefix[settings.doseUnits],
                 histories[historyTab].timeTicksNum,
                 histories[historyTab].name,
+                NULL,
                 historyState->logValues,
                 getHistoryLogValue(rateAlerts[settings.rateWarning] / pulseUnits[DOSE_UNITS_SIEVERTS].rate.scale),
                 getHistoryLogValue(rateAlerts[settings.rateAlarm] / pulseUnits[DOSE_UNITS_SIEVERTS].rate.scale));

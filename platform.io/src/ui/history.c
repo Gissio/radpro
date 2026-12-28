@@ -71,7 +71,7 @@ static void fillHistoryColumn(mr_color_t *column, int32_t start, int32_t end, Co
     fillImageBuffer(column, HISTORY_FRAME_HEIGHT - end, HISTORY_FRAME_HEIGHT - start, colorIndex);
 }
 
-void drawHistory(float scale, const char *unitString, int32_t minMetricPrefix, uint32_t timeTicksNum, const char *periodLabel, const uint8_t *logValues, uint32_t warningValue, uint32_t alarmValue)
+void drawHistory(float scale, const char *unitString, int32_t minMetricPrefix, uint32_t timeTicksNum, const char *startLabel, const char *endLabel, const uint8_t *logValues, uint32_t warningValue, uint32_t alarmValue)
 {
     // Value range
     char minLabel[32];
@@ -79,7 +79,7 @@ void drawHistory(float scale, const char *unitString, int32_t minMetricPrefix, u
     strclr(minLabel);
     strclr(maxLabel);
 
-    uint32_t minValue = UCHAR_MAX;
+    uint32_t minValue = endLabel ? 1 : UCHAR_MAX;
     uint32_t maxValue = 0;
 
     for (uint32_t i = 0; i < HISTORY_BIN_NUM; i++)
@@ -140,7 +140,7 @@ void drawHistory(float scale, const char *unitString, int32_t minMetricPrefix, u
     setFont(font_small);
     setStrokeColor(COLOR_INSTRUMENT_TICK_MARK_LABEL_SECONDARY);
 
-    drawText(periodLabel,
+    drawText(startLabel,
              &(mr_rectangle_t){HISTORY_LABEL_PERIOD_LEFT, HISTORY_LABEL_PERIOD_TOP, HISTORY_LABEL_PERIOD_WIDTH, HISTORY_LABEL_PERIOD_HEIGHT},
              &(mr_point_t){HISTORY_LABEL_PERIOD_OFFSET_LEFT, HISTORY_LABEL_PERIOD_OFFSET_TOP});
 
@@ -148,7 +148,7 @@ void drawHistory(float scale, const char *unitString, int32_t minMetricPrefix, u
                          &(mr_rectangle_t){HISTORY_LABEL_MAX_LEFT, HISTORY_LABEL_MAX_TOP, HISTORY_LABEL_MAX_WIDTH, HISTORY_LABEL_MAX_HEIGHT},
                          &(mr_point_t){HISTORY_LABEL_MAX_OFFSET_LEFT, HISTORY_LABEL_MAX_OFFSET_TOP});
 
-    drawRightAlignedText(minLabel,
+    drawRightAlignedText(endLabel ? endLabel : minLabel,
                          &(mr_rectangle_t){HISTORY_LABEL_MIN_LEFT, HISTORY_LABEL_MIN_TOP, HISTORY_LABEL_MIN_WIDTH, HISTORY_LABEL_MIN_HEIGHT},
                          &(mr_point_t){HISTORY_LABEL_MIN_OFFSET_LEFT, HISTORY_LABEL_MIN_OFFSET_TOP});
 

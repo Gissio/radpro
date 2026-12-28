@@ -40,6 +40,7 @@
 #define STRING_BGD "BGd"
 #define STRING_CPMUSVH "cpm/µSv/h"
 #define STRING_MICROSECONDS "µs"
+#define STRING_SECONDS "s"
 #define STRING_KHZ "kHz"
 #define STRING_VOLT_UNIT "V"
 #define STRING_VOLT_PER_METER_UNIT "V/m"
@@ -119,6 +120,7 @@
 // Apps menu items
 #define STRING_EMF_METER "Misuratore EMF"
 #define STRING_CLOUD_CHAMBER "Camera a nebbia"
+#define STRING_INTERVALS "Intervalli"
 
 // Settings menu items
 #define STRING_SETTINGS "Impostazioni"

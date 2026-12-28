@@ -13,6 +13,7 @@
 #include "../extras/game.h"
 #include "../extras/rng.h"
 #include "../measurements/history.h"
+#include "../measurements/intervals.h"
 #include "../measurements/measurements.h"
 #include "../system/cmath.h"
 #include "../system/settings.h"
@@ -33,6 +34,9 @@ static const ViewOption appsMenuOptions[] = {
 #endif
 #if defined(APP_CHESS)
     {STRING_GAME, showGameMenu},
+#endif
+#if defined(APP_INTERVALS)
+    {STRING_INTERVALS, showIntervalsView},
 #endif
     {STRING_STATISTICS, showStatisticsView},
     {STRING_SETTINGS, showSettingsMenu},

@@ -41,6 +41,7 @@
 #define STRING_BGD "BGd"
 #define STRING_CPMUSVH "cpm/µSv/h"
 #define STRING_MICROSECONDS "µs"
+#define STRING_SECONDS "s"
 #define STRING_KHZ "kHz"
 #define STRING_VOLT_UNIT "V"
 #define STRING_VOLT_PER_METER_UNIT "V/m"
@@ -120,6 +121,7 @@
 // Apps menu items
 #define STRING_EMF_METER "EMF mērītājs"
 #define STRING_CLOUD_CHAMBER "Miglas kamera"
+#define STRING_INTERVALS "Intervāli"
 
 // Settings menu items
 #define STRING_SETTINGS "Iestatījumi"

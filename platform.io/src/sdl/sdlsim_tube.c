@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <time.h>
 
+#include "../measurements/intervals.h"
 #include "../peripherals/tube.h"
 #include "../system/events.h"
 #include "sdlsim.h"
@@ -31,7 +32,7 @@ void initTubeHardware(void)
 
     tubeCPS = SIM_CPS;
 
-    // Fixed simulated dead time (pulse intervals are not simulated)
+    // Fixed simulated dead time
     tubeDeadTime = (uint32_t)(SIM_DEAD_TIME * PULSE_MEASUREMENT_FREQUENCY);
 }
 
@@ -59,6 +60,19 @@ static uint32_t getPoisson(double lambda)
     return n;
 }
 
+#if defined(SIMULATE_PULSES) && defined(APP_INTERVALS)
+// Exponential intervals, as in radioactive decay, after the dead time. Uses
+// its own random generator, to keep the pulses of a given rand() seed.
+static void simulatePulseInterval(void)
+{
+    static uint32_t seed = 1;
+    seed = 1664525 * seed + 1013904223;
+
+    double value = (seed + 1.0) / 4294967296.0;
+    onPulseInterval((uint32_t)(1E6 * (SIM_DEAD_TIME - log(value) / tubeCPS)), true);
+}
+#endif
+
 void onTubeTick(void)
 {
 #if defined(SIMULATE_PULSES)
@@ -76,7 +90,13 @@ void onTubeTick(void)
     tubePulseCount += pulseCount;
 
     for (uint32_t i = 0; i < pulseCount; i++)
+    {
         tubeRandomBits = (tubeRandomBits << TUBE_BITS_PER_PULSE) | (rand() & TUBE_BITS_PER_PULSE_MASK);
+
+#if defined(APP_INTERVALS)
+        simulatePulseInterval();
+#endif
+    }
 
 #endif
 }

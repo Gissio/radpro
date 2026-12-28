@@ -40,6 +40,7 @@
 #define STRING_BGD "BGd"
 #define STRING_CPMUSVH "(имп/мин)/(мкЗв/ч)"
 #define STRING_MICROSECONDS "мкс"
+#define STRING_SECONDS "с"
 #define STRING_KHZ "кГц"
 #define STRING_VOLT_UNIT "В"
 #define STRING_VOLT_PER_METER_UNIT "В/м"
@@ -119,6 +120,7 @@
 // Apps menu items
 #define STRING_EMF_METER "ЭМП-метр"
 #define STRING_CLOUD_CHAMBER "Камера Вильсона"
+#define STRING_INTERVALS "Интервалы"
 
 // Settings menu items
 #define STRING_SETTINGS "Настройки"

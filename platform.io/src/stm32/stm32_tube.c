@@ -9,6 +9,7 @@
 
 #if defined(STM32)
 
+#include "../measurements/intervals.h"
 #include "../peripherals/tube.h"
 #include "../system/events.h"
 #include "../system/settings.h"
@@ -119,14 +120,16 @@ void TUBE_DET_IRQ_HANDLER(void)
     // Without a 16-bit timer wrap since the previous pulse, the interval is
     // valid. Flash operations also set UIF (see stm32_flash.c), as they delay
     // this interrupt and its timestamp.
-    if (!(timerStatus & TIM_SR_UIF))
-    {
-        uint16_t pulseInterval = timerCount - tubeHardware.previousTimerCount;
-        if (pulseInterval < tubeDeadTime)
-            tubeDeadTime = pulseInterval;
-    }
+    bool isValid = !(timerStatus & TIM_SR_UIF);
+    uint16_t pulseInterval = timerCount - tubeHardware.previousTimerCount;
+    if (isValid && (pulseInterval < tubeDeadTime))
+        tubeDeadTime = pulseInterval;
 
     tubeHardware.previousTimerCount = timerCount;
+
+#if defined(APP_INTERVALS)
+    onPulseInterval(pulseInterval, isValid);
+#endif
 }
 
 bool readTubeDet(void)

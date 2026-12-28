@@ -25,6 +25,9 @@ typedef enum
 #if defined(APP_CHESS)
     APPS_MENU_CHESS,
 #endif
+#if defined(APP_INTERVALS)
+    APPS_MENU_INTERVALS,
+#endif
     APPS_MENU_STATISTICS,
     APPS_MENU_SETTINGS,
 

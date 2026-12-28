@@ -14,6 +14,7 @@
 #if defined(FM33)
 
 #include "../fm33/device.h"
+#include "../measurements/intervals.h"
 #include "../peripherals/tube.h"
 #include "../system/events.h"
 
@@ -112,15 +113,17 @@ void COMPx_IRQHandler(void)
     // Without a 16-bit timer wrap since the previous pulse, the interval is
     // valid. Flash operations delay this interrupt and its timestamp, so
     // they invalidate the interval as well.
-    if (!(timerStatus & TIM_ISR_UIF) && !tubeHardware.skipInterval)
-    {
-        uint16_t pulseInterval = timerCount - tubeHardware.previousTimerCount;
-        if (pulseInterval < tubeDeadTime)
-            tubeDeadTime = pulseInterval;
-    }
+    bool isValid = !(timerStatus & TIM_ISR_UIF) && !tubeHardware.skipInterval;
+    uint16_t pulseInterval = timerCount - tubeHardware.previousTimerCount;
+    if (isValid && (pulseInterval < tubeDeadTime))
+        tubeDeadTime = pulseInterval;
 
     tubeHardware.skipInterval = false;
     tubeHardware.previousTimerCount = timerCount;
+
+#if defined(APP_INTERVALS)
+    onPulseInterval(pulseInterval, isValid);
+#endif
 
     // Replenish the HV after each pulse
     if (tubeHardware.enabled)

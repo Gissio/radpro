@@ -59,6 +59,7 @@ if (NOT EMSCRIPTEN)
 add_definitions(-DSIMULATOR_COMM)
 endif()
 add_definitions(-DAPP_CLOUDCHAMBER)
+add_definitions(-DAPP_INTERVALS)
 add_definitions(-DAPP_RNG)
 add_definitions(-DAPP_CHESS)
 
