@@ -42,6 +42,8 @@ bool isTubeFaultAlertTriggered(void) { return false; }
 AlertLevel getTubeFaultAlertLevel(void) { return ALERTLEVEL_NONE; }
 MeasurementStyle getAlertMeasurementStyle(AlertLevel alertLevel) { return 0; }
 uint32_t getCumulativeDosePulseCount(void) { return 0; }
+AlertLevel getCumulativeDoseAlertLevel(void) { return ALERTLEVEL_NONE; }
+bool isLockModeEnabled(void) { return false; }
 void selectMenuItem(const Menu *menu, menu_size_t index) {}
 void showMeasurementsMenu(void) {}
 void drawPulseMeasurementInfo(const char *keyString, float value, uint32_t doseUnits, bool isDose, MeasurementStyle style) {}
