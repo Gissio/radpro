@@ -30,7 +30,7 @@ If successful, the screen will display:
 1. Connect the device to your computer.
 2. A **USB drive** should appear.
 3. Open the extracted firmware folder: `fnirsi-gc03/firmware/`
-4. Choose the correct firmware file: `radpro-fnirsi-gc03-[language]-x.y.z-install.bin`
+4. Choose the correct firmware file: `radpro-fnirsi-gc03-[language]-x.y.z.bin`
    * `[language]` is a two-letter code (e.g., `en`, `es`)
 5. Copy the file to the USB drive.
 
