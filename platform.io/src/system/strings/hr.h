@@ -85,6 +85,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "USPJEH\n\nDnevnik podataka je resetiran."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Resetirati dozu?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Trenutno"
 #define STRING_AVERAGE "Prosjek"

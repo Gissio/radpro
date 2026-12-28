@@ -85,6 +85,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "성공\n\n데이터 로그가 초기화되었습니다."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "선량을 초기화하시겠습니까?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "순간"
 #define STRING_AVERAGE "평균"

@@ -85,6 +85,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "BAŞARILI\n\nVeri günlüğü sıfırlandı."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Dozu sıfırla?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Anlık"
 #define STRING_AVERAGE "Ortalama"

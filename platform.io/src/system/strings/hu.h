@@ -85,6 +85,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "SIKER\n\nAz adatnapló visszaállítva."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Dózis törlése?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Azonnali"
 #define STRING_AVERAGE "Átlag"

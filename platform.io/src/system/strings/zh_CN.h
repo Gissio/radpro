@@ -85,6 +85,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "成功\n\n数据\t记录\t已重置。"
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "重置\t剂量？"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "瞬时"
 #define STRING_AVERAGE "平均"

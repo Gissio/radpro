@@ -85,6 +85,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "LYCKADES\n\nDataloggen har återställts."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Återställ dos?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Omedelbar"
 #define STRING_AVERAGE "Genomsnitt"

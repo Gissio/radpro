@@ -82,7 +82,7 @@ typedef struct
 static const MeasurementViewHandlers measurementViews[] = {
     MEASUREMENT_VIEW(drawInstantaneousRateView, advanceInstantaneousRateTab, clearInstantaneousRate, playVoiceInstantaneousRate),
     MEASUREMENT_VIEW(drawAverageRateView, advanceAverageRateTab, clearAverageRate, playVoiceAverageRate),
-    MEASUREMENT_VIEW(drawCumulativeDoseView, advanceCumulativeDoseTab, clearCumulativeDose, playVoiceCumulativeDose),
+    MEASUREMENT_VIEW(drawCumulativeDoseView, advanceCumulativeDoseTab, showCumulativeDoseClearAlertView, playVoiceCumulativeDose),
 #if defined(EMFMETER)
     MEASUREMENT_VIEW(drawElectricFieldView, advanceElectricFieldTab, clearElectricField, NULL),
     MEASUREMENT_VIEW(drawMagneticFieldView, advanceMagneticFieldTab, clearMagneticField, NULL),

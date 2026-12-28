@@ -85,6 +85,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "SUKSES\n\nLog data telah disetel ulang."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Setel ulang dosis?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Seketika"
 #define STRING_AVERAGE "Rata-rata"

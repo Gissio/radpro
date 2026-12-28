@@ -85,6 +85,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "ONNISTUI\n\nDataloki on nollattu."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Nollata annos?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Hetkellinen"
 #define STRING_AVERAGE "Keskiarvo"

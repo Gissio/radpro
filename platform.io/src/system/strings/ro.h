@@ -85,6 +85,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "SUCCES\n\nJurnalul de date a fost resetat."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Resetați doza?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Instantaneu"
 #define STRING_AVERAGE "Medie"

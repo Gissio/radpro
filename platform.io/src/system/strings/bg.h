@@ -85,6 +85,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "УСПЕХ\n\nДневникът с данни е нулиран."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Нулиране на дозата?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Моментно"
 #define STRING_AVERAGE "Средно"

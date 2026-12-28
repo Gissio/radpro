@@ -85,6 +85,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "ÕNNESTUS\n\nAndmelogi on lähtestatud."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Lähtestada doos?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Hetkeline"
 #define STRING_AVERAGE "Keskmine"

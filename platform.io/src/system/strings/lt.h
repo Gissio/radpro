@@ -85,6 +85,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "SĖKMĖ\n\nDuomenų žurnalas atstatytas."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Atstatyti dozę?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Momentinis"
 #define STRING_AVERAGE "Vidutinis"

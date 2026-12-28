@@ -85,6 +85,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "ΕΠΙΤΥΧΙΑ\n\nΤο αρχείο καταγραφής δεδομένων επαναφέρθηκε."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Επαναφορά δόσης;"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Στιγμιαία"
 #define STRING_AVERAGE "Μέσος όρος"

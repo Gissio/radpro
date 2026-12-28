@@ -85,6 +85,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "УСПЕХ\n\nЖурнал данных сброшен."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Сбросить дозу?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Мгновенное"
 #define STRING_AVERAGE "Среднее"

@@ -85,6 +85,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "ÚSPECH\n\nDátový záznam bol vynulovaný."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Vynulovať dávku?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Okamžité"
 #define STRING_AVERAGE "Priemer"

@@ -86,6 +86,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "GATAVS\n\nDatu žurnāls ir atiestatīts."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Atiestatīt devu?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Pašreizējais"
 #define STRING_AVERAGE "Vidējais"

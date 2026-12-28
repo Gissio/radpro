@@ -9,6 +9,8 @@
 
 #include "../measurements/cumulative.h"
 #include "../measurements/instantaneous.h"
+#include "../measurements/measurements.h"
+#include "../peripherals/keyboard.h"
 #include "../peripherals/voice.h"
 #include "../system/cmath.h"
 #include "../system/events.h"
@@ -131,3 +133,37 @@ void drawCumulativeDoseView(void)
     }
 }
 
+// Cumulative dose clear alert view
+
+static void onCumulativeDoseClearAlertEvent(ViewEvent event)
+{
+    switch (event)
+    {
+    case EVENT_KEY_SELECT:
+        clearCumulativeDose();
+
+        setMeasurementView();
+
+        break;
+
+    case EVENT_KEY_BACK:
+        setMeasurementView();
+
+        break;
+
+    case EVENT_DRAW:
+        drawNotification(getString(STRING_RESET), getString(STRING_NOTIFICATION_DOSE_RESET_CONFIRM));
+
+        break;
+
+    default:
+        break;
+    }
+}
+
+void showCumulativeDoseClearAlertView(void)
+{
+    setKeyboardMode(KEYBOARD_MODE_MENU);
+
+    showView(onCumulativeDoseClearAlertEvent);
+}

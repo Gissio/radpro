@@ -85,6 +85,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "SUKCES\n\nDziennik danych został zresetowany."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Zresetować dawkę?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Chwilowe"
 #define STRING_AVERAGE "Średnie"

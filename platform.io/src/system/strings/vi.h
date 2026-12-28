@@ -85,6 +85,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "THÀNH CÔNG\n\nNhật ký dữ liệu đã được đặt lại."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Đặt lại liều?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Tức thời"
 #define STRING_AVERAGE "Trung bình"

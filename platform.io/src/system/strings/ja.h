@@ -85,6 +85,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "成功\n\nデータログ\tが\tリセット\tされました。"
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "線量\tを\tリセット\tしますか？"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "瞬間線量率"
 #define STRING_AVERAGE "平均線量率"

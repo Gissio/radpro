@@ -85,6 +85,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "SUCCES\n\nGegevenslog is gereset."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Dosis resetten?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Momentaan"
 #define STRING_AVERAGE "Gemiddeld"
