@@ -93,9 +93,6 @@ __attribute__((naked, noreturn)) void Reset_Handler(void)
         "   cmp     r2, r4\n"
         "   bcc     FillZerobss\n"
 
-        // Call static constructors
-        "   bl      __libc_init_array\n"
-
         // Call the application's entry point
         "   bl      main\n"
 

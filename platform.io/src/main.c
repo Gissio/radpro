@@ -43,6 +43,14 @@ static void simulateFrame(void)
 }
 #endif
 
+#if !defined(SIMULATOR)
+// Called by the startup code. There are no static constructors, so the C
+// library's version and the compiler's startup files are left out.
+__attribute__((used)) void __libc_init_array(void)
+{
+}
+#endif
+
 int main(void)
 {
     // System initialization
