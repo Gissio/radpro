@@ -253,11 +253,11 @@ static const Menu *const settingsMenuOptions[] = {
 
 static MenuState settingsMenuState;
 
-static const Menu settingsMenu = {
+const Menu settingsMenu = {
     .title = STRING_SETTINGS,
     .state = &settingsMenuState,
     MENU_SUBMENUS(settingsMenuOptions),
-    .onBack = showAppsMenu,
+    .parent = &appsMenu,
 };
 
 void resetSettings(void)

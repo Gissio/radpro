@@ -10,6 +10,8 @@
 #if !defined(UI_APPS_H)
 #define UI_APPS_H
 
+#include "../ui/menu.h"
+
 typedef enum
 {
     APPS_MENU_HISTORY,
@@ -35,6 +37,8 @@ typedef enum
 } App;
 
 void resetApps(void);
+
+extern const Menu appsMenu;
 
 void selectApp(App app);
 

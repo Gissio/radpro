@@ -64,7 +64,7 @@ static const Menu soundPulseStyleMenu = {
     MENU_STRINGS(soundPulseStyleMenuOptions),
     MENU_SETTING(soundPulseStyle),
     .onSelect = onSoundPulseStyleMenuSelect,
-    .onBack = showSoundMenu,
+    .parent = &soundMenu,
 };
 
 #endif
@@ -86,7 +86,7 @@ static const Menu soundPulseVolumeMenu = {
     MENU_STRINGS(volumeMenuOptions),
     MENU_SETTING(soundPulseVolume),
     .onSelect = onSoundPulseVolumeMenuSelect,
-    .onBack = showSoundMenu,
+    .parent = &soundMenu,
 };
 
 #endif
@@ -113,7 +113,7 @@ static const Menu soundAlertStyleMenu = {
     MENU_STRINGS(soundAlertStyleMenuOptions),
     MENU_SETTING(soundAlertStyle),
     .onSelect = onSoundAlertStyleMenuSelect,
-    .onBack = showSoundMenu,
+    .parent = &soundMenu,
 };
 
 #endif
@@ -135,7 +135,7 @@ static const Menu soundAlertVolumeMenu = {
     MENU_STRINGS(volumeMenuOptions),
     MENU_SETTING(soundAlertVolume),
     .onSelect = onSoundAlertVolumeMenuSelect,
-    .onBack = showSoundMenu,
+    .parent = &soundMenu,
 };
 
 #endif
@@ -157,7 +157,7 @@ static const Menu soundVoiceVolumeMenu = {
     MENU_STRINGS(volumeMenuOptions),
     MENU_SETTING(soundVoiceVolume),
     .onSelect = onSoundVoiceVolumeMenuSelect,
-    .onBack = showSoundMenu,
+    .parent = &soundMenu,
 };
 
 #endif
@@ -188,12 +188,7 @@ const Menu soundMenu = {
     .title = STRING_SOUND,
     .state = &soundMenuState,
     MENU_SUBMENUS(soundMenuOptions),
-    .onBack = showSettingsMenu,
+    .parent = &settingsMenu,
 };
-
-void showSoundMenu(void)
-{
-    showMenu(&soundMenu);
-}
 
 #endif

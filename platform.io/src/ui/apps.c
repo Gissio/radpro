@@ -21,7 +21,7 @@
 #include "../ui/apps.h"
 #include "../ui/menu.h"
 
-static const ViewOption appsMenuOptions[] = {
+static const MenuView appsMenuOptions[] = {
     {STRING_HISTORY, showHistoryView},
 #if defined(APP_INTERVALS)
     {STRING_INTERVALS, showIntervalsView},
@@ -45,24 +45,13 @@ static const ViewOption appsMenuOptions[] = {
 static_assert(ARRAY_SIZE(appsMenuOptions) == APPS_MENU_NUM,
               "appsMenuOptions must match App");
 
-static const char *onAppsMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    return getString(appsMenuOptions[index].title);
-}
-
-static void onAppsMenuSelect(menu_size_t index)
-{
-    appsMenuOptions[index].showView();
-}
-
 static MenuState appsMenuState;
 
-static const Menu appsMenu = {
+const Menu appsMenu = {
     .title = STRING_APP_NAME,
     .state = &appsMenuState,
-    MENU_CUSTOM(onAppsMenuGetOption, ARRAY_SIZE(appsMenuOptions)),
-    .onSelect = onAppsMenuSelect,
-    .onBack = showRadiationView,
+    MENU_VIEWS(appsMenuOptions),
+    MENU_ONBACK(showRadiationView),
 };
 
 void resetApps(void)

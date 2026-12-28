@@ -80,6 +80,5 @@ float getTubeDeadTime(void);
 AlertLevel getTubeFaultAlertLevel(void);
 bool isTubeFaultAlertTriggered(void);
 
-void showPulsesMenu(void);
 
 #endif

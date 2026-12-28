@@ -46,6 +46,5 @@ uint32_t getDeviceTimeFast(void);
 bool setDeviceTimeZone(float value);
 float getDeviceTimeZone(void);
 
-void showRTCMenu(void);
 
 #endif

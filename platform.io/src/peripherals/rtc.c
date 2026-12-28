@@ -218,7 +218,7 @@ static Menu rtcFieldMenu = {
     .state = &rtcFieldMenuState,
     MENU_CUSTOM(onRTCFieldMenuGetOption, 0),
     .onSelect = onRTCFieldMenuSelect,
-    .onBack = showRTCMenu,
+    .parent = &rtcMenu,
 };
 
 // Time zone menu
@@ -249,7 +249,7 @@ static const Menu rtcTimeZoneMenu = {
     .state = &rtcTimeZoneMenuState,
     MENU_CUSTOM(onRTCTimeZoneMenuGetOption, RTC_TIMEZONE_NUM),
     MENU_SETTING(rtcTimeZone),
-    .onBack = showRTCMenu,
+    .parent = &rtcMenu,
 };
 
 // Time format menu
@@ -266,7 +266,7 @@ static const Menu rtcTimeFormatMenu = {
     .state = &rtcTimeFormatMenuState,
     MENU_STRINGS(rtcTimeFormatMenuOptions),
     MENU_SETTING(rtcTimeFormat),
-    .onBack = showRTCMenu,
+    .parent = &rtcMenu,
 };
 
 // RTC menu
@@ -314,10 +314,5 @@ const Menu rtcMenu = {
     .state = &rtcMenuState,
     MENU_STRINGS(rtcMenuOptions),
     .onSelect = onRTCMenuSelect,
-    .onBack = showSettingsMenu,
+    .parent = &settingsMenu,
 };
-
-void showRTCMenu(void)
-{
-    showMenu(&rtcMenu);
-}

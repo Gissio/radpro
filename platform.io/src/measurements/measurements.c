@@ -87,7 +87,7 @@ typedef struct
 static const MeasurementViewHandlers measurementViews[] = {
     MEASUREMENT_VIEW(drawInstantaneousRateView, advanceInstantaneousRateTab, clearInstantaneousRate, playVoiceInstantaneousRate),
     MEASUREMENT_VIEW(drawAverageRateView, advanceAverageRateTab, clearAverageRate, playVoiceAverageRate),
-    MEASUREMENT_VIEW(drawCumulativeDoseView, advanceCumulativeDoseTab, showCumulativeDoseClearAlertView, playVoiceCumulativeDose),
+    MEASUREMENT_VIEW(drawCumulativeDoseView, advanceCumulativeDoseTab, showCumulativeDoseClearNotification, playVoiceCumulativeDose),
 #if defined(EMFMETER)
     MEASUREMENT_VIEW(drawElectricFieldView, advanceElectricFieldTab, clearElectricField, NULL),
     MEASUREMENT_VIEW(drawMagneticFieldView, advanceMagneticFieldTab, clearMagneticField, NULL),
@@ -596,7 +596,7 @@ static const Menu alertIndicationMenu = {
 #if defined(PULSE_LED) || defined(ALERT_LED) || defined(PULSE_LED_EN) || defined(ALERT_LED_EN)
     .onSelect = onAlertIndicationMenuSelect,
 #endif
-    .onBack = showAlertsMenu,
+    .parent = &alertsMenu,
 };
 
 // Alerts menu
@@ -619,13 +619,8 @@ const Menu alertsMenu = {
     .title = STRING_ALERTS,
     .state = &alertsMenuState,
     MENU_SUBMENUS(alertsMenuOptions),
-    .onBack = showSettingsMenu,
+    .parent = &settingsMenu,
 };
-
-void showAlertsMenu(void)
-{
-    showMenu(&alertsMenu);
-}
 
 // Measurements menu
 
@@ -646,10 +641,5 @@ const Menu measurementsMenu = {
     .title = STRING_MEASUREMENTS,
     .state = &measurementsMenuState,
     MENU_SUBMENUS(measurementsMenuOptions),
-    .onBack = showSettingsMenu,
+    .parent = &settingsMenu,
 };
-
-void showMeasurementsMenu(void)
-{
-    showMenu(&measurementsMenu);
-}

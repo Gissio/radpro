@@ -381,7 +381,7 @@ static const Menu pulsesIndicationMenu = {
     .state = &pulsesIndicationMenuState,
     MENU_TOGGLES(pulsesIndicationMenuOptions),
     .onSelect = onPulsesSubmenuSelect,
-    .onBack = showPulsesMenu,
+    .parent = &pulsesMenu,
 };
 
 // Pulses threshold menu
@@ -394,7 +394,7 @@ static const Menu pulsesThresholdMenu = {
     MENU_CUSTOM(onRateAlertMenuGetOption, ARRAY_SIZE(rateAlerts)),
     MENU_SETTING(pulseThreshold),
     .onSelect = onPulsesSubmenuSelect,
-    .onBack = showPulsesMenu,
+    .parent = &pulsesMenu,
 };
 
 // Pulses menu
@@ -410,13 +410,8 @@ const Menu pulsesMenu = {
     .title = STRING_PULSES,
     .state = &pulsesMenuState,
     MENU_SUBMENUS(pulsesMenuOptions),
-    .onBack = showSettingsMenu,
+    .parent = &settingsMenu,
 };
-
-void showPulsesMenu(void)
-{
-    showMenu(&pulsesMenu);
-}
 
 // Alerts
 
@@ -447,7 +442,7 @@ const Menu rateWarningMenu = {
     .state = &rateWarningMenuState,
     MENU_CUSTOM(onRateAlertMenuGetOption, ARRAY_SIZE(rateAlerts)),
     MENU_SETTING(rateWarning),
-    .onBack = showAlertsMenu,
+    .parent = &alertsMenu,
 };
 
 // Rate alarm menu
@@ -459,7 +454,7 @@ const Menu rateAlarmMenu = {
     .state = &rateAlarmMenuState,
     MENU_CUSTOM(onRateAlertMenuGetOption, ARRAY_SIZE(rateAlerts)),
     MENU_SETTING(rateAlarm),
-    .onBack = showAlertsMenu,
+    .parent = &alertsMenu,
 };
 
 // Dose warning menu
@@ -471,7 +466,7 @@ const Menu doseWarningMenu = {
     .state = &doseWarningMenuState,
     MENU_CUSTOM(onDoseAlertMenuGetOption, ARRAY_SIZE(doseAlerts)),
     MENU_SETTING(doseWarning),
-    .onBack = showAlertsMenu,
+    .parent = &alertsMenu,
 };
 
 // Dose alarm menu
@@ -483,7 +478,7 @@ const Menu doseAlarmMenu = {
     .state = &doseAlarmMenuState,
     MENU_CUSTOM(onDoseAlertMenuGetOption, ARRAY_SIZE(doseAlerts)),
     MENU_SETTING(doseAlarm),
-    .onBack = showAlertsMenu,
+    .parent = &alertsMenu,
 };
 
 // Dose units menu
@@ -504,7 +499,7 @@ const Menu doseUnitsMenu = {
     .state = &doseUnitsMenuState,
     MENU_STRINGS(doseUnitsMenuOptions),
     MENU_SETTING(doseUnits),
-    .onBack = showMeasurementsMenu,
+    .parent = &measurementsMenu,
 };
 
 // Secondary dose units menu
@@ -516,5 +511,5 @@ const Menu secondaryDoseUnitsMenu = {
     .state = &secondaryUnitsMenuState,
     MENU_STRINGS(doseUnitsMenuOptions),
     MENU_SETTING(secondaryDoseUnits),
-    .onBack = showMeasurementsMenu,
+    .parent = &measurementsMenu,
 };

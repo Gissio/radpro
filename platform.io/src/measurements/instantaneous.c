@@ -361,5 +361,5 @@ const Menu instantaneousMenu = {
     .state = &instantaneousMenuState,
     MENU_STRINGS(instantaneousMenuOptions),
     MENU_SETTING(instantaneousAveraging),
-    .onBack = showMeasurementsMenu,
+    .parent = &measurementsMenu,
 };

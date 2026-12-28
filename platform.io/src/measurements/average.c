@@ -233,5 +233,5 @@ const Menu averageMenu = {
     .state = &averageMenuState,
     MENU_STRINGS(averageMenuOptions),
     MENU_SETTING(averaging),
-    .onBack = showMeasurementsMenu,
+    .parent = &measurementsMenu,
 };

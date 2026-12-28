@@ -122,7 +122,7 @@ const Menu electricFieldAlarmMenu = {
     .state = &electricFieldAlarmMenuState,
     MENU_CUSTOM(onElectricFieldAlarmMenuGetOption, ARRAY_SIZE(electricFieldAlerts)),
     MENU_SETTING(electricFieldAlarm),
-    .onBack = showAlertsMenu,
+    .parent = &alertsMenu,
 };
 
 #endif

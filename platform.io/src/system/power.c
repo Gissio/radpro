@@ -406,7 +406,7 @@ static const Menu powerBatteryTypeMenu = {
     .state = &powerBatteryTypeMenuState,
     MENU_STRINGS(powerBatteryTypeMenuOptions),
     MENU_SETTING(powerBatteryType),
-    .onBack = showPowerMenu,
+    .parent = &powerMenu,
 };
 
 #endif
@@ -445,12 +445,7 @@ const Menu powerMenu = {
 #if defined(BATTERY_REMOVABLE)
     .onSelect = onPowerMenuSelect,
 #endif
-    .onBack = showSettingsMenu,
+    .parent = &settingsMenu,
 };
-
-void showPowerMenu(void)
-{
-    showMenu(&powerMenu);
-}
 
 #endif

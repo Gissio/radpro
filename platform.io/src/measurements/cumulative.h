@@ -26,7 +26,7 @@ AlertLevel getCumulativeDoseAlertLevel(void);
 bool isCumulativeDoseAlertTriggered(void);
 
 void clearCumulativeDose(void);
-void showCumulativeDoseClearAlertView(void);
+void showCumulativeDoseClearNotification(void);
 void advanceCumulativeDoseTab(void);
 void drawCumulativeDoseView(void);
 

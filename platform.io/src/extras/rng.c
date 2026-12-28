@@ -293,7 +293,7 @@ static const Menu rngMenu = {
     .state = &rngMenuState,
     MENU_STRINGS(rngModeMenuOptions),
     .onSelect = onRNGMenuSelect,
-    .onBack = showAppsMenu,
+    .parent = &appsMenu,
 };
 
 void resetRNG(void)

@@ -502,6 +502,8 @@ typedef struct
 
 extern Settings settings;
 
+extern const struct Menu settingsMenu;
+
 uint32_t getSetting(uint32_t offset, uint32_t size);
 void setSetting(uint32_t offset, uint32_t size, uint32_t value);
 

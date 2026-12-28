@@ -116,7 +116,7 @@ const Menu magneticFieldUnitsMenu = {
     .state = &magneticFieldUnitsMenuState,
     MENU_STRINGS(magneticFieldUnitsMenuOptions),
     MENU_SETTING(magneticFieldUnits),
-    .onBack = showMeasurementsMenu,
+    .parent = &measurementsMenu,
 };
 
 // Magnetic field alarm view
@@ -144,7 +144,7 @@ const Menu magneticFieldAlarmMenu = {
     .state = &magneticFieldAlarmMenuState,
     MENU_CUSTOM(onMagneticFieldAlarmMenuGetOption, ARRAY_SIZE(magneticFieldAlerts)),
     MENU_SETTING(magneticFieldAlarm),
-    .onBack = showAlertsMenu,
+    .parent = &alertsMenu,
 };
 
 #endif

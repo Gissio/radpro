@@ -45,6 +45,8 @@ char menuOption[MENU_OPTION_STRING_SIZE];
 
 static const Menu *currentMenu;
 
+static const Notification *currentNotification;
+
 void selectMenuItem(const Menu *menu, menu_size_t index)
 {
     MenuState *menuState = menu->state;
@@ -101,6 +103,9 @@ static const char *getMenuOption(const Menu *menu, menu_size_t index, MenuStyle 
         return getString(toggle->title);
     }
 
+    case MENUTYPE_VIEWS:
+        return getString(menu->views[index].title);
+
     default:
         return menu->onGetOption(index, menuStyle);
     }
@@ -110,6 +115,8 @@ static void selectMenuOption(const Menu *menu, menu_size_t index)
 {
     if (menu->type == MENUTYPE_SUBMENUS)
         showMenu(menu->submenus[index]);
+    else if (menu->type == MENUTYPE_VIEWS)
+        menu->views[index].showView();
     else if (menu->type == MENUTYPE_TOGGLES)
     {
         uint32_t settingOffset = menu->toggles[index].settingOffset;
@@ -259,8 +266,10 @@ static void onMenuViewEvent(ViewEvent event)
     {
     case EVENT_KEY_BACK:
     case EVENT_KEY_RESET:
-        if (menu->onBack)
+        if (menu->hasOnBack)
             menu->onBack();
+        else
+            showMenu(menu->parent);
 
         break;
 
@@ -308,4 +317,48 @@ void showMenu(const Menu *menu)
     setKeyboardMode(KEYBOARD_MODE_MENU);
 
     showView(onMenuViewEvent);
+}
+
+static void onNotificationEvent(ViewEvent event)
+{
+    const Notification *notification = currentNotification;
+
+    switch (event)
+    {
+    case EVENT_KEY_SELECT:
+        if (notification->onSelect)
+        {
+            notification->onSelect();
+
+            break;
+        }
+
+        // Fall through
+
+    case EVENT_KEY_BACK:
+    case EVENT_KEY_RESET:
+        if (notification->onBack)
+            notification->onBack();
+        else
+            showMenu(currentMenu);
+
+        break;
+
+    case EVENT_DRAW:
+        drawNotification(getString(notification->title), getString(notification->message));
+
+        break;
+
+    default:
+        break;
+    }
+}
+
+void showNotification(const Notification *notification)
+{
+    currentNotification = notification;
+
+    setKeyboardMode(KEYBOARD_MODE_MENU);
+
+    showView(onNotificationEvent);
 }

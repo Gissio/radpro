@@ -133,38 +133,23 @@ void drawCumulativeDoseView(void)
     }
 }
 
-// Cumulative dose clear alert view
+// Cumulative dose clear notification
 
-static void onCumulativeDoseClearAlertEvent(ViewEvent event)
+static void onCumulativeDoseClear(void)
 {
-    switch (event)
-    {
-    case EVENT_KEY_SELECT:
-        clearCumulativeDose();
+    clearCumulativeDose();
 
-        setMeasurementView();
-
-        break;
-
-    case EVENT_KEY_BACK:
-    case EVENT_KEY_RESET:
-        setMeasurementView();
-
-        break;
-
-    case EVENT_DRAW:
-        drawNotification(getString(STRING_RESET), getString(STRING_NOTIFICATION_DOSE_RESET_CONFIRM));
-
-        break;
-
-    default:
-        break;
-    }
+    setMeasurementView();
 }
 
-void showCumulativeDoseClearAlertView(void)
-{
-    setKeyboardMode(KEYBOARD_MODE_MENU);
+static const Notification cumulativeDoseClearNotification = {
+    .title = STRING_RESET,
+    .message = STRING_NOTIFICATION_DOSE_RESET_CONFIRM,
+    .onSelect = onCumulativeDoseClear,
+    .onBack = setMeasurementView,
+};
 
-    showView(onCumulativeDoseClearAlertEvent);
+void showCumulativeDoseClearNotification(void)
+{
+    showNotification(&cumulativeDoseClearNotification);
 }

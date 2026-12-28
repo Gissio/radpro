@@ -42,6 +42,5 @@ void updateDisplayContrast(void);
 
 void refreshDisplay(void);
 
-void showDisplayMenu(void);
 
 #endif

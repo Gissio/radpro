@@ -420,7 +420,7 @@ static const Menu gameStrengthMenu = {
     .state = &gameStrengthMenuState,
     MENU_CUSTOM(onGameStrengthMenuGetOption, GAME_STRENGTH_NUM),
     MENU_SETTING(gameStrength),
-    .onBack = showGameMenu,
+    MENU_ONBACK(showGameMenu),
 };
 
 // Game start menu
@@ -462,7 +462,7 @@ static const Menu gameStartMenu = {
     .state = &gameStartMenuState,
     MENU_STRINGS(gameStartMenuOptions),
     .onSelect = onGameStartMenuSelect,
-    .onBack = showAppsMenu,
+    .parent = &appsMenu,
 };
 
 // Game continue menu
@@ -504,7 +504,7 @@ static const Menu gameContinueMenu = {
     .state = &gameContinueMenuState,
     MENU_STRINGS(gameContinueMenuOptions),
     .onSelect = onGameContinueMenuSelect,
-    .onBack = showAppsMenu,
+    .parent = &appsMenu,
 };
 
 // Game menu

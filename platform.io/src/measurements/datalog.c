@@ -23,9 +23,6 @@
 
 #define DATALOG_BUFFER_SIZE 16
 
-#define DATALOG_ENTRY_INCREMENTAL_2BYTES 0x80
-#define DATALOG_ENTRY_INCREMENTAL_3BYTES 0xc0
-#define DATALOG_ENTRY_INCREMENTAL_4BYTES 0xe0
 #define DATALOG_ENTRY_INCREMENTAL_5BYTES 0xf0
 #define DATALOG_ENTRY_ABSOLUTE 0xf1
 #define DATALOG_ENTRY_SESSION_START 0xf8
@@ -148,112 +145,61 @@ static PageState readPageState(uint32_t pageBase)
     }
 }
 
-// Fixed value encoder/decoder
+// Value encoder/decoder (big endian)
 
-NOINLINE static uint32_t encodeFixedUInt32(uint8_t *p, uint32_t value)
+NOINLINE static uint32_t encodeUInt32(uint8_t *p, uint32_t value, uint32_t count)
 {
-    p[0] = (value >> 24) & 0xff;
-    p[1] = (value >> 16) & 0xff;
-    p[2] = (value >> 8) & 0xff;
-    p[3] = (value >> 0) & 0xff;
+    for (uint32_t i = count; i-- > 0;)
+    {
+        p[i] = value;
+        value >>= 8;
+    }
 
-    return 4;
+    return count;
 }
 
-static uint32_t decodeFixedUInt32(const uint8_t *p, uint32_t *value)
+NOINLINE static uint32_t decodeUInt32(const uint8_t *p, uint32_t count)
 {
-    *value = ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | ((uint32_t)p[3] << 0);
+    uint32_t value = 0;
 
-    return 4;
+    while (count--)
+        value = (value << 8) | *p++;
+
+    return value;
 }
 
-// Variable value encoder/decoder
+// Variable value encoder/decoder: the number of leading ones of the first byte
+// is the number of bytes that follow. Values of 1 to 4 bytes have 7 bits per
+// byte; values of 5 bytes have 32 bits, after a byte with no value bits.
 
 static uint32_t encodeVariableUInt32(uint8_t *p, uint32_t value)
 {
-    if (value < 0x80)
-    {
-        // 7-bit value
-        p[0] = value;
+    uint32_t count = 1;
+    while ((count < 5) && (value >> (7 * count)))
+        count++;
 
-        return 1;
-    }
-    else if (value < 0x4000)
-    {
-        // 14-bit value
-        p[0] = DATALOG_ENTRY_INCREMENTAL_2BYTES | (value >> 8);
-        p[1] = (value >> 0) & 0xff;
+    encodeUInt32(p, value, count);
+    p[0] |= 0xff00 >> (count - 1);
 
-        return 2;
-    }
-    else if (value < 0x200000)
-    {
-        // 21-bit value
-        p[0] = DATALOG_ENTRY_INCREMENTAL_3BYTES | (value >> 16);
-        p[1] = (value >> 8) & 0xff;
-        p[2] = (value >> 0) & 0xff;
-
-        return 3;
-    }
-    else if (value < 0x10000000)
-    {
-        // 28-bit value
-        p[0] = DATALOG_ENTRY_INCREMENTAL_4BYTES | (value >> 24);
-        p[1] = (value >> 16) & 0xff;
-        p[2] = (value >> 8) & 0xff;
-        p[3] = (value >> 0) & 0xff;
-
-        return 4;
-    }
-    else
-    {
-        // 32-bit value
-        p[0] = DATALOG_ENTRY_INCREMENTAL_5BYTES;
-        encodeFixedUInt32(p + 1, value);
-
-        return 5;
-    }
+    return count;
 }
 
 static uint32_t decodeVariableUInt32(const uint8_t *p, uint32_t *value)
 {
-    uint8_t c = p[0];
+    // Not a value
+    if (p[0] > DATALOG_ENTRY_INCREMENTAL_5BYTES)
+        return 0;
 
-    if (c < DATALOG_ENTRY_INCREMENTAL_2BYTES)
-    {
-        // 7-bit value
-        *value = c;
+    uint32_t count = 1;
+    while (p[0] & (0x100 >> count))
+        count++;
 
-        return 1;
-    }
-    else if (c < DATALOG_ENTRY_INCREMENTAL_3BYTES)
-    {
-        // 14-bit value
-        *value = ((c & 0x3f) << 8) | p[1];
+    // Remove the leading ones (5 bytes: they are shifted out)
+    *value = decodeUInt32(p, count);
+    if (count < 5)
+        *value &= (1 << (7 * count)) - 1;
 
-        return 2;
-    }
-    else if (c < DATALOG_ENTRY_INCREMENTAL_4BYTES)
-    {
-        // 21-bit value
-        *value = ((c & 0x1f) << 16) | (p[1] << 8) | p[2];
-
-        return 3;
-    }
-    else if (c < DATALOG_ENTRY_INCREMENTAL_5BYTES)
-    {
-        // 28-bit value
-        *value = ((c & 0x0f) << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
-
-        return 4;
-    }
-    else if (c == DATALOG_ENTRY_INCREMENTAL_5BYTES)
-    {
-        // 32-bit value
-        return 1 + decodeFixedUInt32(p + 1, value);
-    }
-
-    return 0;
+    return count;
 }
 
 // Datalog write
@@ -339,8 +285,8 @@ static void appendDatalogAbsoluteEntry(void)
     uint8_t *p = entry;
 
     *p++ = DATALOG_ENTRY_ABSOLUTE + (settings.loggingMode - 1);
-    p += encodeFixedUInt32(p, datalog.write.dose.time);
-    p += encodeFixedUInt32(p, datalog.write.dose.pulseCount);
+    p += encodeUInt32(p, datalog.write.dose.time, 4);
+    p += encodeUInt32(p, datalog.write.dose.pulseCount, 4);
 
     appendDatalogEntryWithPageRollover(entry, sizeof(entry));
 
@@ -548,9 +494,9 @@ bool readDatalog(DatalogRecord *record)
                 // Time interval, absolute timestamp and pulse count value
                 uint32_t mode = (c - DATALOG_ENTRY_ABSOLUTE) + 1;
                 datalog.read.timeInterval = loggingModeIntervals[mode];
-                datalog.read.pageOffset++;
-                datalog.read.pageOffset += decodeFixedUInt32(datalog.read.page + datalog.read.pageOffset, &record->dose.time);
-                datalog.read.pageOffset += decodeFixedUInt32(datalog.read.page + datalog.read.pageOffset, &record->dose.pulseCount);
+                record->dose.time = decodeUInt32(datalog.read.page + datalog.read.pageOffset + 1, 4);
+                record->dose.pulseCount = decodeUInt32(datalog.read.page + datalog.read.pageOffset + 5, 4);
+                datalog.read.pageOffset += 9;
                 datalog.read.hasBase = true;
 
                 return true;
@@ -672,88 +618,48 @@ static const Menu datalogModeMenu = {
     MENU_SETTING(loggingMode),
     .settingReadOnly = true,
     .onSelect = onDatalogModeMenuSelect,
-    .onBack = showDatalogMenu,
+    .parent = &datalogMenu,
 };
 
-void showDatalogModeMenuView(void)
+// Data log clear notifications
+
+static const Notification datalogClearSuccessNotification = {
+    .title = STRING_RESET,
+    .message = STRING_NOTIFICATION_DATALOG_RESET_SUCCESS,
+};
+
+static void onDatalogClear(void)
 {
-    showMenu(&datalogModeMenu);
+    clearDatalog();
+
+    showNotification(&datalogClearSuccessNotification);
 }
 
-// Data log clear confirmation view
-
-static void onDatalogClearConfirmationEvent(ViewEvent event)
-{
-    switch (event)
-    {
-    case EVENT_KEY_BACK:
-    case EVENT_KEY_RESET:
-    case EVENT_KEY_SELECT:
-        showDatalogMenu();
-
-        break;
-
-    case EVENT_DRAW:
-        drawNotification(getString(STRING_RESET), getString(STRING_NOTIFICATION_DATALOG_RESET_SUCCESS));
-
-        break;
-
-    default:
-        break;
-    }
-}
-
-// Data log clear alert view
-
-static void onDatalogClearAlertEvent(ViewEvent event)
-{
-    switch (event)
-    {
-    case EVENT_KEY_BACK:
-    case EVENT_KEY_RESET:
-        showDatalogMenu();
-
-        break;
-
-    case EVENT_KEY_SELECT:
-        clearDatalog();
-
-        showView(onDatalogClearConfirmationEvent);
-
-        break;
-
-    case EVENT_DRAW:
-        drawNotification(getString(STRING_RESET), getString(STRING_NOTIFICATION_DATALOG_RESET_CONFIRM));
-
-        break;
-
-    default:
-        break;
-    }
-}
-
-void showDatalogClearAlertView(void)
-{
-    showView(onDatalogClearAlertEvent);
-}
+static const Notification datalogClearNotification = {
+    .title = STRING_RESET,
+    .message = STRING_NOTIFICATION_DATALOG_RESET_CONFIRM,
+    .onSelect = onDatalogClear,
+};
 
 // Data log menu
 
-static const ViewOption datalogMenuOptions[] = {
-    {STRING_LOGGING_MODE, showDatalogModeMenuView},
-    {STRING_RESET, showDatalogClearAlertView},
-};
-
 static const char *onDatalogMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
 {
-    *menuStyle = (index == 0) ? MENUSTYLE_SUBMENU : 0;
+    if (index == 0)
+        return getString(STRING_LOGGING_MODE);
 
-    return getString(datalogMenuOptions[index].title);
+    // Not a submenu
+    *menuStyle = 0;
+
+    return getString(STRING_RESET);
 }
 
 static void onDatalogMenuSelect(menu_size_t index)
 {
-    datalogMenuOptions[index].showView();
+    if (index == 0)
+        showMenu(&datalogModeMenu);
+    else
+        showNotification(&datalogClearNotification);
 }
 
 static MenuState datalogMenuState;
@@ -761,12 +667,7 @@ static MenuState datalogMenuState;
 const Menu datalogMenu = {
     .title = STRING_DATALOG,
     .state = &datalogMenuState,
-    MENU_CUSTOM(onDatalogMenuGetOption, ARRAY_SIZE((datalogMenuOptions))),
+    MENU_CUSTOM(onDatalogMenuGetOption, 2),
     .onSelect = onDatalogMenuSelect,
-    .onBack = showSettingsMenu,
+    .parent = &settingsMenu,
 };
-
-void showDatalogMenu(void)
-{
-    showMenu(&datalogMenu);
-}

@@ -38,7 +38,7 @@ static const Menu displayContrastMenu = {
     MENU_CUSTOM(onDisplayContrastMenuGetOption, DISPLAY_CONTRAST_NUM),
     MENU_SETTING(displayContrast),
     .onSelect = onDisplayContrastMenuSelect,
-    .onBack = showDisplayMenu,
+    .parent = &displayMenu,
 };
 
 #endif
@@ -60,7 +60,7 @@ static const Menu displayThemeMenu = {
     .state = &displayThemeMenuState,
     MENU_STRINGS(displayThemeMenuOptions),
     MENU_SETTING(displayTheme),
-    .onBack = showDisplayMenu,
+    .parent = &displayMenu,
 };
 
 #endif
@@ -81,7 +81,7 @@ static const Menu displayBrightnessMenu = {
     .state = &displayBrightnessMenuState,
     MENU_STRINGS(displayBrightnessMenuOptions),
     MENU_SETTING(displayBrightness),
-    .onBack = showDisplayMenu,
+    .parent = &displayMenu,
 };
 
 // Display sleep menu
@@ -105,7 +105,7 @@ static const Menu displaySleepMenu = {
     .state = &displaySleepMenuState,
     MENU_STRINGS(displaySleepMenuOptions),
     MENU_SETTING(displaySleep),
-    .onBack = showDisplayMenu,
+    .parent = &displayMenu,
 };
 
 // Display menu
@@ -127,10 +127,5 @@ const Menu displayMenu = {
     .title = STRING_DISPLAY,
     .state = &displayMenuState,
     MENU_SUBMENUS(displayMenuOptions),
-    .onBack = showSettingsMenu,
+    .parent = &settingsMenu,
 };
-
-void showDisplayMenu(void)
-{
-    showMenu(&displayMenu);
-}

@@ -58,8 +58,7 @@ static struct
 static float getTubeHVFrequencyForIndex(uint32_t index);
 static float getTubeHVDutyCycleForIndex(uint32_t index);
 
-static void showHVCustomProfileMenu(void);
-static void showHVProfilesMenu(void);
+static const Menu hvProfilesMenu;
 #endif
 
 volatile uint32_t tubePulseCount;
@@ -168,34 +167,39 @@ NOINLINE static float getTubeHVDutyCycleForIndex(uint32_t index)
     return TUBE_HVDUTYCYCLE_MIN * value;
 }
 
+// HV profiles, except custom
+static const struct
+{
+    float frequency;
+    float dutyCycle;
+} hvProfiles[] = {
+    {TUBE_HVPROFILE_FACTORYDEFAULT_FREQUENCY, TUBE_HVPROFILE_FACTORYDEFAULT_DUTYCYCLE},
+#if defined(TUBE_HVPROFILE_ACCURACY_FREQUENCY)
+    {TUBE_HVPROFILE_ACCURACY_FREQUENCY, TUBE_HVPROFILE_ACCURACY_DUTYCYCLE},
+#endif
+#if defined(TUBE_HVPROFILE_ENERGYSAVING_FREQUENCY)
+    {TUBE_HVPROFILE_ENERGYSAVING_FREQUENCY, TUBE_HVPROFILE_ENERGYSAVING_DUTYCYCLE},
+#endif
+};
+
+_Static_assert(ARRAY_SIZE(hvProfiles) == TUBE_HVPROFILE_CUSTOM,
+               "hvProfiles must match the HV profiles");
+
 float getTubeHVFrequency(void)
 {
-    switch (settings.tubeHVProfile)
-    {
-    case TUBE_HVPROFILE_FACTORYDEFAULT:
-    default:
-    {
+    uint32_t profile = settings.tubeHVProfile;
+    float value;
+
+    if (profile == TUBE_HVPROFILE_CUSTOM)
+        value = tube.pwmFrequency;
 #if defined(TUBE_DEFAULT_HVPROFILE_IN_FLASH)
-        float value;
-        if (getTubeDefaultHVFrequency(&value))
-            return value;
+    else if ((profile == TUBE_HVPROFILE_FACTORYDEFAULT) && getTubeDefaultHVFrequency(&value))
+        ;
 #endif
-        return TUBE_HVPROFILE_FACTORYDEFAULT_FREQUENCY;
-    }
+    else
+        value = hvProfiles[profile].frequency;
 
-#if defined(TUBE_HVPROFILE_ACCURACY_FREQUENCY)
-    case TUBE_HVPROFILE_ACCURACY:
-        return TUBE_HVPROFILE_ACCURACY_FREQUENCY;
-#endif
-
-#if defined(TUBE_HVPROFILE_ENERGYSAVING_FREQUENCY)
-    case TUBE_HVPROFILE_ENERGYSAVING:
-        return TUBE_HVPROFILE_ENERGYSAVING_FREQUENCY;
-#endif
-
-    case TUBE_HVPROFILE_CUSTOM:
-        return tube.pwmFrequency;
-    }
+    return value;
 }
 
 bool setTubeHVFrequency(float value)
@@ -221,34 +225,19 @@ bool setTubeHVFrequency(float value)
 
 float getTubeHVDutyCycle(void)
 {
-    switch (settings.tubeHVProfile)
-    {
-    case TUBE_HVPROFILE_FACTORYDEFAULT:
-    default:
-    {
+    uint32_t profile = settings.tubeHVProfile;
+    float value;
+
+    if (profile == TUBE_HVPROFILE_CUSTOM)
+        value = tube.pwmDutyCycle;
 #if defined(TUBE_DEFAULT_HVPROFILE_IN_FLASH)
-        float value;
-        if (getTubeDefaultHVDutyCycle(&value))
-            return value;
+    else if ((profile == TUBE_HVPROFILE_FACTORYDEFAULT) && getTubeDefaultHVDutyCycle(&value))
+        ;
 #endif
-        return TUBE_HVPROFILE_FACTORYDEFAULT_DUTYCYCLE;
-    }
+    else
+        value = hvProfiles[profile].dutyCycle;
 
-#if defined(TUBE_HVPROFILE_ACCURACY_DUTYCYCLE)
-    case TUBE_HVPROFILE_ACCURACY:
-        return TUBE_HVPROFILE_ACCURACY_DUTYCYCLE;
-#endif
-
-#if defined(TUBE_HVPROFILE_ENERGYSAVING_DUTYCYCLE)
-    case TUBE_HVPROFILE_ENERGYSAVING:
-        return TUBE_HVPROFILE_ENERGYSAVING_DUTYCYCLE;
-#endif
-
-    case TUBE_HVPROFILE_CUSTOM:
-        return tube.pwmDutyCycle;
-    }
-
-    return 0.0F;
+    return value;
 }
 
 bool setTubeHVDutyCycle(float value)
@@ -307,7 +296,7 @@ const Menu sourceCompensationMenu = {
     MENU_STRINGS(sourceCompensationMenuOptions),
     MENU_SETTING(source),
     .onSelect = onSensitivityMenuSelect,
-    .onBack = showMeasurementsMenu,
+    .parent = &measurementsMenu,
 };
 
 // Tube type menu
@@ -320,7 +309,7 @@ static const Menu tubeTypeMenu = {
     MENU_STRINGS(tubeTypeStrings),
     MENU_SETTING(tubeType),
     .onSelect = onSensitivityMenuSelect,
-    .onBack = showTubeMenu,
+    .parent = &tubeMenu,
 };
 
 // Value menu option
@@ -354,7 +343,7 @@ static const Menu tubeSensitivityMenu = {
     MENU_CUSTOM(onTubeSensitivityMenuGetOption, TUBE_SENSITIVITY_NUM),
     MENU_SETTING(tubeSensitivity),
     .onSelect = onSensitivityMenuSelect,
-    .onBack = showTubeMenu,
+    .parent = &tubeMenu,
 };
 
 // Dead-time compensation menu
@@ -377,7 +366,7 @@ static const Menu tubeDeadTimeCompensationMenu = {
     .state = &tubeDeadTimeCompensationMenuState,
     MENU_CUSTOM(onTubeDeadTimeCompensationMenuGetOption, TUBE_DEADTIMECOMPENSATION_NUM),
     MENU_SETTING(tubeDeadTimeCompensation),
-    .onBack = showTubeMenu,
+    .parent = &tubeMenu,
 };
 
 #if defined(TUBE_HV_PWM)
@@ -403,7 +392,7 @@ static const Menu hvFrequencyMenu = {
     MENU_CUSTOM(onHVFrequencyMenuGetOption, TUBE_HVFREQUENCY_NUM),
     MENU_SETTING(tubeHVFrequency),
     .onSelect = onHVFrequencyMenuSelect,
-    .onBack = showHVCustomProfileMenu,
+    .parent = &hvCustomProfileMenu,
 };
 
 // HV duty cycle menu
@@ -430,7 +419,7 @@ static const Menu hvDutyCycleMenu = {
     MENU_CUSTOM(onHVDutyCycleMenuGetOption, TUBE_HVDUTYCYCLE_NUM),
     MENU_SETTING(tubeHVDutyCycle),
     .onSelect = onHVDutyCycleMenuSelect,
-    .onBack = showHVCustomProfileMenu,
+    .parent = &hvCustomProfileMenu,
 };
 
 // HV custom profile menu
@@ -446,44 +435,25 @@ static const Menu hvCustomProfileMenu = {
     .title = STRING_CUSTOM,
     .state = &hvCustomProfileMenuState,
     MENU_SUBMENUS(hvCustomProfileMenuOptions),
-    .onBack = showHVProfilesMenu,
+    .parent = &hvProfilesMenu,
 };
 
-static void showHVCustomProfileMenu(void)
+// HV custom profile notification
+
+static void onHVCustomProfileSelect(void)
 {
+    settings.tubeHVProfile = TUBE_HVPROFILE_CUSTOM;
+
+    updateTubeHV();
+
     showMenu(&hvCustomProfileMenu);
 }
 
-// HV custom profile warning
-
-static void onHVCustomProfileWarningEvent(ViewEvent event)
-{
-    switch (event)
-    {
-    case EVENT_KEY_BACK:
-    case EVENT_KEY_RESET:
-        showHVProfilesMenu();
-
-        break;
-
-    case EVENT_KEY_SELECT:
-        settings.tubeHVProfile = TUBE_HVPROFILE_CUSTOM;
-
-        updateTubeHV();
-
-        showHVCustomProfileMenu();
-
-        break;
-
-    case EVENT_DRAW:
-        drawNotification(getString(STRING_CUSTOM), getString(STRING_NOTIFICATION_HVCUSTOM));
-
-        break;
-
-    default:
-        break;
-    }
-}
+static const Notification hvCustomProfileNotification = {
+    .title = STRING_CUSTOM,
+    .message = STRING_NOTIFICATION_HVCUSTOM,
+    .onSelect = onHVCustomProfileSelect,
+};
 
 // HV profiles menu
 
@@ -517,9 +487,9 @@ static void onHVProfilesMenuSelect(menu_size_t index)
     else
     {
         if (settings.tubeHVProfile != index)
-            showView(onHVCustomProfileWarningEvent);
+            showNotification(&hvCustomProfileNotification);
         else
-            showHVCustomProfileMenu();
+            showMenu(&hvCustomProfileMenu);
     }
 }
 
@@ -532,13 +502,8 @@ static const Menu hvProfilesMenu = {
     MENU_SETTING(tubeHVProfile),
     .settingReadOnly = true,
     .onSelect = onHVProfilesMenuSelect,
-    .onBack = showTubeMenu,
+    .parent = &tubeMenu,
 };
-
-static void showHVProfilesMenu(void)
-{
-    showMenu(&hvProfilesMenu);
-}
 
 #endif
 
@@ -559,10 +524,5 @@ const Menu tubeMenu = {
     .title = STRING_GEIGER_TUBE,
     .state = &tubeMenuState,
     MENU_SUBMENUS(tubeMenuOptions),
-    .onBack = showSettingsMenu,
+    .parent = &settingsMenu,
 };
-
-void showTubeMenu(void)
-{
-    showMenu(&tubeMenu);
-}

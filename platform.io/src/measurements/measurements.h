@@ -85,8 +85,6 @@ void showEMFMeterView(void);
 // Key events shared by the measurement apps
 void onMeasurementAppEvent(ViewEvent event);
 
-void showAlertsMenu(void);
 
-void showMeasurementsMenu(void);
 
 #endif

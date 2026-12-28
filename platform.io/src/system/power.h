@@ -42,6 +42,5 @@ void updatePowerState(void);
 float getBatteryVoltage(void);
 uint8_t getBatteryLevel(void);
 
-void showPowerMenu(void);
 
 #endif

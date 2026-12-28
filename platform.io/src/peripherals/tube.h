@@ -52,6 +52,5 @@ void updateTubeHV(void);
 void onTubeTick(void);
 bool readTubeDet(void);
 
-void showTubeMenu(void);
 
 #endif

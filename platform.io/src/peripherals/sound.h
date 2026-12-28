@@ -20,6 +20,5 @@ extern const Menu soundMenu;
 
 void initSound(void);
 
-void showSoundMenu(void);
 
 #endif

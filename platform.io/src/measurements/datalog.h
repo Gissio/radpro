@@ -38,6 +38,5 @@ void stopDatalogRead(void);
 bool isDatalogReadActive(void);
 bool readDatalog(DatalogRecord *record);
 
-void showDatalogMenu(void);
 
 #endif
