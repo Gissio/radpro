@@ -25,16 +25,20 @@ static const ViewOption appsMenuOptions[] = {
 #if defined(EMFMETER)
     {STRING_EMF_METER, showEMFMeterView},
 #endif
+#if defined(APP_CLOUDCHAMBER)
     {STRING_CLOUD_CHAMBER, showCloudChamberView},
+#endif
+#if defined(APP_RNG)
     {STRING_RANDOM_GENERATOR, showRNGMenu},
-#if defined(GAME)
+#endif
+#if defined(APP_CHESS)
     {STRING_GAME, showGameMenu},
 #endif
     {STRING_STATISTICS, showStatisticsView},
     {STRING_SETTINGS, showSettingsMenu},
 };
 
-static_assert(ARRAY_SIZE(appsMenuOptions) == APP_NUM,
+static_assert(ARRAY_SIZE(appsMenuOptions) == APPS_MENU_NUM,
               "appsMenuOptions must match App");
 
 static const char *onAppsMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
@@ -62,7 +66,7 @@ static const Menu appsMenu = {
 
 void resetApps(void)
 {
-    selectApp(APP_HISTORY);
+    selectApp(APPS_MENU_HISTORY);
 }
 
 void selectApp(App app)

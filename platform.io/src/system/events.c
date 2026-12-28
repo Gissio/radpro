@@ -244,7 +244,9 @@ void updateEvents(void)
     }
 
     updateDatalog();
+#if defined(APP_RNG)
     updateRNG();
+#endif
     updateView();
 }
 

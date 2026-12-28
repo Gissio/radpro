@@ -209,7 +209,7 @@ static void step(void)
     onTick();
 
     updateEvents();
-#if defined(GAME)
+#if defined(APP_CHESS)
     updateGame();
 #endif
 }

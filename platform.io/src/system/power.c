@@ -189,8 +189,10 @@ void powerOn(void)
     resetSound();
 #endif
     resetRTC();
+#if defined(APP_RNG)
     resetRNG();
-#if defined(GAME)
+#endif
+#if defined(APP_CHESS)
     resetGame();
 #endif
 
@@ -266,7 +268,7 @@ static void onPowerOffViewEvent(ViewEvent event)
 
 static void powerOffWithBatteryIndicator(bool batteryIndicator)
 {
-#if defined(GAME)
+#if defined(APP_CHESS)
     stopGameSearch();
 #endif
 

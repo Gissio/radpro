@@ -169,7 +169,9 @@ typedef enum
     PROPERTY_MAGNETIC_FIELD,
 #endif
     PROPERTY_DATALOG,
+#if defined(APP_RNG)
     PROPERTY_RANDOM_DATA,
+#endif
 
     PROPERTY_NUM,
 } Property;
@@ -197,7 +199,9 @@ static const char *const commPropertyNames[] = {
     "magneticField",
 #endif
     "datalog",
+#if defined(APP_RNG)
     "randomData",
+#endif
 };
 
 _Static_assert(ARRAY_SIZE(commPropertyNames) == PROPERTY_NUM,
@@ -234,6 +238,7 @@ static void getCommDatalog(const char *s)
     }
 }
 
+#if defined(APP_RNG)
 static void getCommRandomData(void)
 {
     pushCommOk();
@@ -249,6 +254,7 @@ static void getCommRandomData(void)
         strcatUInt8Hex(comm.buffer, value);
     }
 }
+#endif
 
 static void pushCommUInt32(uint32_t value)
 {
@@ -368,10 +374,12 @@ static void processCommGet(const char *s)
         break;
 #endif
 
+#if defined(APP_RNG)
     case PROPERTY_RANDOM_DATA:
         getCommRandomData();
 
         break;
+#endif
 
     default:
         break;

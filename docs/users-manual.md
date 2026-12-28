@@ -60,8 +60,8 @@ The home screen, **Radiation**, shows the instantaneous rate, the average rate a
 
 * **History:** radiation levels over time
 * **EMF meter** (if supported): electric and magnetic field strength
-* **Cloud chamber:** a track on the screen for every detected pulse
-* **Random generator:** random numbers from radioactive decay
+* **Cloud chamber** (if supported): a track on the screen for every detected pulse
+* **Random generator** (if supported): random numbers from radioactive decay
 * **Chess** (if supported): play against the device
 * **Statistics:** tube and device information
 * **Settings**

@@ -164,7 +164,7 @@ static const mr_color_t displayColors[][3] = {
      mr_get_color(0x7A020A),
      mr_get_color(0x460000)},
 
-#if defined(GAME)
+#if defined(APP_CHESS)
     // Selected enabled background [game square selected]
     {mr_get_color(0x2d548b),
      mr_get_color(0x4c6c9a),
@@ -191,6 +191,7 @@ static const mr_color_t displayColors[][3] = {
      mr_get_color(0xeaa75e)},
 #endif
 
+#if defined(APP_CLOUDCHAMBER)
     // Cloud chamber background: always dark (night: container background)
     {mr_get_color(0x101018),
      mr_get_color(0x101018),
@@ -200,6 +201,7 @@ static const mr_color_t displayColors[][3] = {
     {mr_get_color(0xe0e8f0),
      mr_get_color(0xe0e8f0),
      mr_get_color(0x38a784)},
+#endif
 };
 
 #endif

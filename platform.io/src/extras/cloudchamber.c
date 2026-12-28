@@ -7,6 +7,8 @@
  * License: MIT
  */
 
+#if defined(APP_CLOUDCHAMBER)
+
 #include <stdbool.h>
 #include <string.h>
 
@@ -118,3 +120,5 @@ void showCloudChamberView(void)
 
     showView(onCloudChamberViewEvent);
 }
+
+#endif

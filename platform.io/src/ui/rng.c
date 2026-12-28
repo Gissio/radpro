@@ -7,6 +7,8 @@
  * License: MIT
  */
 
+#if defined(APP_RNG)
+
 #include <string.h>
 
 #include "../ui/draw.h"
@@ -89,3 +91,5 @@ void drawRNG(const char *title, bool isLarge, const char *rngString, const char 
         drawCenteredText(rngString, &contentRectangle, &numberOffset);
     }
 }
+
+#endif

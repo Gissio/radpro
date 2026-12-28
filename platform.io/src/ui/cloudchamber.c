@@ -7,6 +7,8 @@
  * License: MIT
  */
 
+#if defined(APP_CLOUDCHAMBER)
+
 #include <stdbool.h>
 #include <stdlib.h>
 
@@ -118,3 +120,5 @@ uint32_t drawCloudChamberTracks(uint32_t seed, uint32_t trackNum, uint32_t phase
 
     return seed;
 }
+
+#endif

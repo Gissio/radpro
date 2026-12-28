@@ -36,7 +36,7 @@ static void simulateFrame(void)
     while (onSDLTick())
     {
         updateEvents();
-#if defined(GAME)
+#if defined(APP_CHESS)
         updateGame();
 #endif
     }
@@ -88,7 +88,7 @@ int main(void)
         syncTick();
 
         updateEvents();
-#if defined(GAME)
+#if defined(APP_CHESS)
         updateGame();
 #endif
     }

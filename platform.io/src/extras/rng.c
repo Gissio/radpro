@@ -7,6 +7,8 @@
  * License: MIT
  */
 
+#if defined(APP_RNG)
+
 #include <stdbool.h>
 
 #include "../extras/rng.h"
@@ -313,3 +315,5 @@ void showRNGMenu(void)
 {
     showMenu(&rngMenu);
 }
+
+#endif

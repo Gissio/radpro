@@ -7,7 +7,7 @@
  * License: MIT
  */
 
-#if defined(GAME)
+#if defined(APP_CHESS)
 
 #include "../system/cstring.h"
 #include "../ui/draw.h"

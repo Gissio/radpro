@@ -445,7 +445,7 @@ static void setMeasurementViewSelect(MeasurementApp app, MeasurementView index)
 #if defined(EMFMETER)
     // Opened by an alert, not from the app list
     if (app == MEASUREMENTS_APP_EMF_METER)
-        selectApp(APP_EMF_METER);
+        selectApp(APPS_MENU_EMFMETER);
 #endif
 
     setMeasurementView();

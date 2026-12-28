@@ -329,11 +329,11 @@ A previous client that closed the port before reading its response may leave tha
   OK
   ```
 
-### Retrieve Random Data
+### Retrieve Random Data (Supported Devices)
 
 * **Request**: `GET randomData\r\n`
 * **Response**: `OK [value]\r\n`
-* **Description**: Returns up to 16 bytes from the random generator, in hexadecimal (0-9, a-f).
+* **Description**: Returns up to 16 bytes from the random generator, in hexadecimal (0-9, a-f). Returns `OK` without a value when no random data is available yet. Returns `ERROR` on devices without the random generator: the FNIRSI GC-01 (CH32), and custom builds without `APP_RNG`.
 * **Example**:
 
   ```text

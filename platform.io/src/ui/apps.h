@@ -12,19 +12,23 @@
 
 typedef enum
 {
-    APP_HISTORY,
+    APPS_MENU_HISTORY,
 #if defined(EMFMETER)
-    APP_EMF_METER,
+    APPS_MENU_EMFMETER,
 #endif
-    APP_CLOUD_CHAMBER,
-    APP_RANDOM_GENERATOR,
-#if defined(GAME)
-    APP_GAME,
+#if defined(APP_CLOUDCHAMBER)
+    APPS_MENU_CLOUDCHAMBER,
 #endif
-    APP_STATISTICS,
-    APP_SETTINGS,
+#if defined(APP_RNG)
+    APPS_MENU_RNG,
+#endif
+#if defined(APP_CHESS)
+    APPS_MENU_CHESS,
+#endif
+    APPS_MENU_STATISTICS,
+    APPS_MENU_SETTINGS,
 
-    APP_NUM,
+    APPS_MENU_NUM,
 } App;
 
 void resetApps(void);

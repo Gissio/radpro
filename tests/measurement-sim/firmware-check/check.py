@@ -47,7 +47,7 @@ MODES = {
 }
 
 # Same flags as the simulator build (CMakeLists.txt)
-CFLAGS = ['-std=c2x', '-O1', '-DSIMULATOR', '-DSIMULATE_PULSES', '-DGAME',
+CFLAGS = ['-std=c2x', '-O1', '-DSIMULATOR', '-DSIMULATE_PULSES', '-DAPP_CHESS',
           '-DDISPLAY_COLOR', '-DDISPLAY_320X240', '-DKEYBOARD_5_KEYS', '-DBUZZER',
           '-DFLASH_PAGE_SIZE=0x400', '-DFIRMWARE_BASE=0', '-DFIRMWARE_SIZE=0',
           '-DSTRINGS="strings/en.h"']
