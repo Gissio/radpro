@@ -101,7 +101,7 @@ void drawMagneticFieldView(void)
     if (magneticFieldTab == MAGNETIC_FIELD_TAB_MAX)
         drawMeasurementInfoValue(getString(STRING_MAX), magneticField.maxValue, unit, minMetricPrefix, MEASUREMENTSTYLE_NORMAL);
     else
-        drawMeasurementInfoValue(getString(STRING_ELECTRIC_FIELD), getElectricField(), &electricFieldUnits, electricFieldMinMetricPrefix, MEASUREMENTSTYLE_NORMAL);
+        drawMeasurementInfoValue(getString(STRING_ELECTRIC_FIELD), getElectricField(), &electricFieldUnits, electricFieldMinMetricPrefix, getAlertMeasurementStyle(getElectricFieldAlertLevel()));
 }
 
 // Magnetic field units menu

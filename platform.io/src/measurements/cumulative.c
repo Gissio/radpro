@@ -112,7 +112,7 @@ void drawCumulativeDoseView(void)
     switch (cumulativeTab)
     {
     case CUMULATIVE_TAB_TIME:
-        drawMeasurementInfoTime(getString(STRING_TIME), cumulative.dose.time, style);
+        drawMeasurementInfoTime(getString(STRING_TIME), cumulative.dose.time, cumulative.alertLevel ? MEASUREMENTSTYLE_NORMAL : style);
 
         break;
 
@@ -122,7 +122,7 @@ void drawCumulativeDoseView(void)
         break;
 
     case CUMULATIVE_TAB_INSTANTANEOUS:
-        drawPulseMeasurementInfo(getString(STRING_INSTANTANEOUS), getInstantaneousRate(), settings.doseUnits, false, style);
+        drawPulseMeasurementInfo(getString(STRING_INSTANTANEOUS), getInstantaneousRate(), settings.doseUnits, false, getAlertMeasurementStyle(getInstantaneousRateAlertLevel()));
 
         break;
 
@@ -147,6 +147,7 @@ static void onCumulativeDoseClearAlertEvent(ViewEvent event)
         break;
 
     case EVENT_KEY_BACK:
+    case EVENT_KEY_RESET:
         setMeasurementView();
 
         break;

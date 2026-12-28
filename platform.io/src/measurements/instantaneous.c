@@ -7,7 +7,9 @@
  * License: MIT
  */
 
+#include "../measurements/electricfield.h"
 #include "../measurements/instantaneous.h"
+#include "../measurements/magneticfield.h"
 #include "../peripherals/tube.h"
 #include "../peripherals/voice.h"
 #include "../system/cmath.h"
@@ -281,22 +283,22 @@ void advanceInstantaneousRateTab(void)
                                              INSTANTANEOUS_TAB_NUM + (getTubeFaultAlertLevel() != ALERTLEVEL_NONE));
 }
 
-static void drawInstantaneousRateTab(MeasurementStyle style)
+static void drawInstantaneousRateTab(InstantaneousTab tab)
 {
-    switch (instantaneousTab)
+    switch (tab)
     {
     case INSTANTANEOUS_TAB_MAX:
-        drawPulseMeasurementInfo(getString(STRING_MAX), instantaneous.maxValue, settings.doseUnits, false, style);
+        drawPulseMeasurementInfo(getString(STRING_MAX), instantaneous.maxValue, settings.doseUnits, false, MEASUREMENTSTYLE_NORMAL);
 
         break;
 
     case INSTANTANEOUS_TAB_RATE:
-        drawPulseMeasurementInfo(getString(STRING_RATE), instantaneous.rate.value, settings.secondaryDoseUnits, false, style);
+        drawPulseMeasurementInfo(getString(STRING_RATE), instantaneous.rate.value, settings.secondaryDoseUnits, false, getAlertMeasurementStyle(instantaneous.alertLevel));
 
         break;
 
     case INSTANTANEOUS_TAB_CUMULATIVE:
-        drawPulseMeasurementInfo(getString(STRING_CUMULATIVE), getCumulativeDosePulseCount(), settings.doseUnits, true, style);
+        drawPulseMeasurementInfo(getString(STRING_DOSE), getCumulativeDosePulseCount(), settings.doseUnits, true, getAlertMeasurementStyle(getCumulativeDoseAlertLevel()));
 
         break;
 
@@ -305,13 +307,28 @@ static void drawInstantaneousRateTab(MeasurementStyle style)
     }
 }
 
+#if defined(EMFMETER)
+static void drawLockScreenInfo(void)
+{
+    drawMeasurementInfoRowValue(0, getString(STRING_DOSE), getCumulativeDosePulseCount(), &pulseUnits[settings.doseUnits].dose, doseUnitsMinMetricPrefix[settings.doseUnits], getCumulativeDoseAlertLevel());
+    drawMeasurementInfoRowValue(1, "E", getElectricField(), &electricFieldUnits, electricFieldMinMetricPrefix, getElectricFieldAlertLevel());
+    drawMeasurementInfoRowValue(2, "M", getMagneticField(), &magneticFieldUnits[settings.magneticFieldUnits], magneticFieldMinMetricPrefix[settings.magneticFieldUnits], getMagneticFieldAlertLevel());
+}
+#endif
+
+// Also the lock screen: with a fixed tab (cumulative dose, or tube fault)
 void drawInstantaneousRateView(void)
 {
+    InstantaneousTab tab = instantaneousTab;
+    bool locked = isLockModeEnabled();
+    if (locked)
+        tab = getTubeFaultAlertLevel() ? INSTANTANEOUS_TAB_ALERT : INSTANTANEOUS_TAB_CUMULATIVE;
+
     MeasurementStyle style = getAlertMeasurementStyle(instantaneous.alertLevel);
 
     drawPulseMeasurementValue(getString(STRING_INSTANTANEOUS), instantaneous.rate.value, false, instantaneous.rate.confidence, style);
 
-    if (instantaneousTab == INSTANTANEOUS_TAB_BAR)
+    if (tab == INSTANTANEOUS_TAB_BAR)
     {
         float scale = pulseUnits[settings.doseUnits].rate.scale;
         float microSievertPerHourScale = scale / pulseUnits[DOSE_UNITS_SIEVERTS].rate.scale;
@@ -321,10 +338,14 @@ void drawInstantaneousRateView(void)
                            rateAlerts[settings.rateWarning] * microSievertPerHourScale,
                            rateAlerts[settings.rateAlarm] * microSievertPerHourScale);
     }
-    else if (instantaneousTab != INSTANTANEOUS_TAB_ALERT)
-        drawInstantaneousRateTab(style);
-    else
+    else if (tab == INSTANTANEOUS_TAB_ALERT)
         drawMeasurementAlert(getString(STRING_ALERT_FAULT));
+#if defined(EMFMETER)
+    else if (locked)
+        drawLockScreenInfo();
+#endif
+    else
+        drawInstantaneousRateTab(tab);
 }
 
 // Instantaneous menu

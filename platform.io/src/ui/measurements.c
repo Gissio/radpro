@@ -11,6 +11,7 @@
 #include "../system/cstring.h"
 #include "../ui/draw.h"
 #include "../ui/measurements.h"
+#include "../ui/view.h"
 
 // Landscape layout:
 //
@@ -60,7 +61,20 @@
 #endif
 
 #define MEASUREMENT_VALUEUNITCONFIDENCE_HEIGHT (MEASUREMENT_VALUE_TEXTHEIGHT + MEASUREMENT_UNIT_HEIGHT + MEASUREMENT_CONFIDENCE_TEXTHEIGHT)
+#if defined(DISPLAY_LANDSCAPE)
 #define MEASUREMENT_VALUEUNITCONFIDENCE_OFFSETY ((CONTENT_HEIGHT - MEASUREMENT_VALUEUNITCONFIDENCE_HEIGHT) / 2)
+#elif defined(DISPLAY_PORTRAIT)
+// Centered between the title bar and the first info line, as seen: without
+// the empty space below the confidence and above the info text
+#define MEASUREMENT_VALUEUNITCONFIDENCE_TEXTSPACING (FONT_SMALL_DESCENT + (FONT_SMALL_LINE_HEIGHT - MEASUREMENT_CONFIDENCE_TEXTHEIGHT) / 2)
+#define MEASUREMENT_VALUEUNITCONFIDENCE_OFFSETY ((CONTENT_HEIGHT - MEASUREMENT_INFO_HEIGHT - MEASUREMENT_VALUEUNITCONFIDENCE_HEIGHT + MEASUREMENT_VALUEUNITCONFIDENCE_TEXTSPACING) / 2)
+#define MEASUREMENT_INFO_HEIGHT ((MEASUREMENT_INFO_LINES - 1) * FONT_SMALL_LINE_HEIGHT + MEASUREMENT_INFOVALUE_HEIGHT)
+#if defined(EMFMETER)
+#define MEASUREMENT_INFO_LINES (isLockModeEnabled() ? MEASUREMENT_INFO_ROWS : 2)
+#else
+#define MEASUREMENT_INFO_LINES 2
+#endif
+#endif
 
 #define MEASUREMENT_VALUE_LEFT CONTENT_LEFT
 #define MEASUREMENT_VALUE_TOP CONTENT_TOP
@@ -173,7 +187,7 @@ void drawMeasurementValue(const char *valueString, const char *unitString, float
                      confidenceUnit,
                      &(mr_rectangle_t){MEASUREMENT_CONFIDENCE_LEFT, MEASUREMENT_CONFIDENCE_TOP, MEASUREMENT_CONFIDENCE_WIDTH, MEASUREMENT_CONFIDENCE_HEIGHT},
                      &(mr_point_t){MEASUREMENT_CONFIDENCE_OFFSETX - getTextWidth(confidenceString) - getTextWidth(confidenceUnit), MEASUREMENT_CONFIDENCE_OFFSETY},
-                     style == MEASUREMENTSTYLE_DONE);
+                     (style == MEASUREMENTSTYLE_DONE) ? COLOR_ELEMENT_ACTIVE : COLOR_INSTRUMENT_ENHANCED_SECONDARY);
 }
 
 void drawMeasurementAlert(const char *alertString)
@@ -200,8 +214,38 @@ void drawMeasurementInfo(const char *keyString, const char *valueString, const c
                      unitString,
                      &(mr_rectangle_t){MEASUREMENT_INFOVALUE_LEFT, MEASUREMENT_INFOVALUE_TOP, MEASUREMENT_INFOVALUE_WIDTH, MEASUREMENT_INFOVALUE_HEIGHT},
                      &(mr_point_t){MEASUREMENT_INFOVALUE_OFFSETX, MEASUREMENT_INFOVALUE_OFFSETY},
-                     style == MEASUREMENTSTYLE_DONE);
+                     measurementStyleColorIndex[style]);
 }
+
+#if defined(EMFMETER)
+// Lock screen: key at the left and value at the right, stacked from the top of the info area
+void drawMeasurementInfoRow(uint32_t row, const char *keyString, const char *valueString, const char *unitString, MeasurementStyle style)
+{
+    // The first row starts at the confidence, the last one ends at the bottom
+    int32_t textTop = MEASUREMENT_INFOVALUE_TOP - (MEASUREMENT_INFO_ROWS - 1 - row) * FONT_SMALL_LINE_HEIGHT;
+    int32_t top = row ? textTop : MEASUREMENT_INFOKEY_TOP;
+    int32_t bottom = (row < (MEASUREMENT_INFO_ROWS - 1)) ? (textTop + FONT_SMALL_LINE_HEIGHT) : CONTENT_BOTTOM;
+    int32_t height = bottom - top;
+    int32_t offsetY = textTop - top;
+
+    setFont(font_small);
+
+    // Key
+    int32_t keyWidth = MEASUREMENT_INFOVALUE_OFFSETX + getTextWidth(keyString);
+    setStrokeColor(COLOR_ELEMENT_NEUTRAL);
+    drawText(keyString,
+             &(mr_rectangle_t){MEASUREMENT_INFOVALUE_LEFT, top, keyWidth, height},
+             &(mr_point_t){MEASUREMENT_INFOVALUE_OFFSETX, offsetY});
+
+    // Value
+    int32_t valueWidth = MEASUREMENT_INFOVALUE_WIDTH - keyWidth;
+    drawValueAndUnit(valueString,
+                     unitString,
+                     &(mr_rectangle_t){MEASUREMENT_INFOVALUE_LEFT + keyWidth, top, valueWidth, height},
+                     &(mr_point_t){valueWidth - MEASUREMENT_PADDING_RIGHT - getTextWidth(valueString) - getTextWidth(unitString), offsetY},
+                     measurementStyleColorIndex[style]);
+}
+#endif
 
 // Bar
 

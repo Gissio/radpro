@@ -120,7 +120,7 @@ Once triggered, an alert stays active until the rate falls below the threshold b
 
 [Dead time](https://en.wikipedia.org/wiki/Geiger%E2%80%93M%C3%BCller_tube#Quenching_and_dead_time) is the brief interval (50–200 µs) after a radiation event during which a Geiger-Müller tube cannot detect another event, leading to undercounting at high radiation levels. Rad Pro can compensate for these missed counts.
 
-To measure dead time, go to **Settings > Statistics** and monitor the **Dead time** value. Measure several hours at normal radiation levels for accuracy, or use a radioactive source to speed up the process.
+To measure dead time, open the **Statistics** app and monitor the **Dead time** value. Measure several hours at normal radiation levels for accuracy, or use a radioactive source to speed up the process.
 
 Rad Pro compensates dead time using the non-paralyzable model:
 

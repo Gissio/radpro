@@ -20,7 +20,6 @@ void loadHistory(void);
 
 void updateHistory(void);
 
-void advanceHistoryTab(void);
-void drawHistoryView(void);
+void showHistoryView(void);
 
 #endif

@@ -12,8 +12,6 @@
 #include <time.h>
 #endif
 
-#include "../extras/game.h"
-#include "../extras/rng.h"
 #include "../measurements/cumulative.h"
 #include "../measurements/datalog.h"
 #include "../measurements/measurements.h"
@@ -25,8 +23,8 @@
 #include "../system/cmath.h"
 #include "../system/power.h"
 #include "../system/settings.h"
-#include "../system/statistics.h"
 #include "../system/system.h"
+#include "../ui/apps.h"
 #include "../ui/menu.h"
 
 static const Menu settingsMenu;
@@ -236,11 +234,6 @@ static const ViewOption settingsMenuOptions[] = {
 #if defined(POWER_MENU)
     {STRING_POWER, showPowerMenu},
 #endif
-    {STRING_RANDOM_GENERATOR, showRNGMenu},
-#if defined(GAME)
-    {STRING_GAME, showGameMenu},
-#endif
-    {STRING_STATISTICS, showStatisticsView},
 };
 
 static const char *onSettingsMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
@@ -263,7 +256,7 @@ static const Menu settingsMenu = {
     ARRAY_SIZE(settingsMenuOptions),
     onSettingsMenuGetOption,
     onSettingsMenuSelect,
-    setMeasurementView,
+    showAppsMenu,
 };
 
 void showSettingsMenu(void)

@@ -73,7 +73,7 @@ SCALE = 2
 # Highlighted rectangle (left, top, right, bottom, in display pixels): the
 # rest of the image is dimmed
 BAR_HIGHLIGHT = (1, 158, 184, 240)
-LOCK_HIGHLIGHT = (142, 6, 174, 39)
+LOCK_HIGHLIGHT = (178, 6, 210, 39)
 
 # Common setup: display always on, rate warning at 1 µSv/h and rate alarm
 # at 10 µSv/h (rateAlerts[] indices in measurements/pulses.c)
@@ -127,7 +127,9 @@ screenshot
     # Levels high enough that 5 s bins stay within one decade
     'view-history': (SETUP + '''
 usvh 0.24
-press up
+press left
+press down
+press right
 wait 180
 usvh 0.19
 wait 120
@@ -149,13 +151,23 @@ clock 15:35
 screenshot
 ''', LOCK_HIGHLIGHT),
 
+    'view-apps': (SETUP + '''
+press left
+clock 15:37
+screenshot
+''', None),
+
     'view-settings': (SETUP + '''
+press left
+press up
 press right
 clock 15:38
 screenshot
 ''', None),
 
     'view-datalog': (SETUP + '''
+press left
+press up
 press right
 press down
 press down
@@ -168,6 +180,8 @@ screenshot
 
     # Settings > Measurements > Instantaneous
     'menu-instantaneous': (SETUP + '''
+press left
+press up
 press right
 press down
 press down
@@ -184,10 +198,9 @@ screenshot
 set displaySleep 5
 wait 3
 cps 50
-press right
-press up
-press up
-press up
+press left
+press down
+press down
 press right
 press down
 press right
@@ -206,7 +219,9 @@ screenshot
 # "on" seconds.
 TITLE = SETUP + '''
 usvh 0.2
-press up
+press left
+press down
+press right
 wait 700
 usvh 50
 wait 31
@@ -214,11 +229,14 @@ clock 12:32
 set displayTheme 1
 screenshot history
 usvh 2.5
-press down
+press left
+press up
+press right
 wait 20
 set displayTheme 2
 screenshot instantaneous
-press right
+press left
+press up
 press up
 press right
 set displayTheme 0

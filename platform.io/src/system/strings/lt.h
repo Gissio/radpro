@@ -114,6 +114,10 @@
 #define STRING_HISTORY_1_MONTH "1 mėn"
 #define STRING_HISTORY_1_YEAR "1 m"
 
+// Apps menu items
+#define STRING_RADIATION "Spinduliuotė"
+#define STRING_EMF_METER "EMF matuoklis"
+
 // Settings menu items
 #define STRING_SETTINGS "Nustatymai"
 #define STRING_PULSES "Impulsai"
@@ -125,7 +129,7 @@
 #define STRING_DATE_AND_TIME "Data ir laikas"
 #define STRING_POWER "Maitinimas"
 #define STRING_RANDOM_GENERATOR "Atsitiktinis generatorius"
-#define STRING_GAME "Žaidimas"
+#define STRING_GAME "Šachmatai"
 #define STRING_STATISTICS "Statistika"
 #define STRING_DATAMODE "Duomenų režimas"
 

@@ -17,6 +17,7 @@
 #include "../system/events.h"
 #include "../system/power.h"
 #include "../system/settings.h"
+#include "../ui/apps.h"
 #include "../ui/game.h"
 #include "../ui/menu.h"
 #include "../ui/view.h"
@@ -312,6 +313,7 @@ static void onGameViewEvent(ViewEvent event)
     switch (event)
     {
     case EVENT_KEY_BACK:
+    case EVENT_KEY_RESET:
         if (game.state == GAME_SEARCHING)
         {
             bool searchRunning = game.searchRunning;
@@ -476,7 +478,7 @@ static const Menu gameStartMenu = {
     ARRAY_SIZE(gameStartMenuOptions),
     onGameStartMenuGetOption,
     onGameStartMenuSelect,
-    showSettingsMenu,
+    showAppsMenu,
 };
 
 // Game continue menu
@@ -526,7 +528,7 @@ static const Menu gameContinueMenu = {
     ARRAY_SIZE(gameContinueMenuOptions),
     onGameContinueMenuGetOption,
     onGameContinueMenuSelect,
-    showSettingsMenu,
+    showAppsMenu,
 };
 
 // Game menu

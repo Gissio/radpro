@@ -114,6 +114,10 @@
 #define STRING_HISTORY_1_MONTH "1 μ"
 #define STRING_HISTORY_1_YEAR "1 έ"
 
+// Apps menu items
+#define STRING_RADIATION "Ακτινοβολία"
+#define STRING_EMF_METER "Μετρητής EMF"
+
 // Settings menu items
 #define STRING_SETTINGS "Ρυθμίσεις"
 #define STRING_PULSES "Παλμοί"
@@ -125,7 +129,7 @@
 #define STRING_DATE_AND_TIME "Ημερομηνία και ώρα"
 #define STRING_POWER "Τροφοδοσία"
 #define STRING_RANDOM_GENERATOR "Γεννήτρια τυχαίων"
-#define STRING_GAME "Παιχνίδι"
+#define STRING_GAME "Σκάκι"
 #define STRING_STATISTICS "Στατιστικά"
 #define STRING_DATAMODE "Λειτουργία δεδομένων"
 

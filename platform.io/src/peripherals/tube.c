@@ -540,6 +540,7 @@ static void onHVCustomProfileWarningEvent(ViewEvent event)
     switch (event)
     {
     case EVENT_KEY_BACK:
+    case EVENT_KEY_RESET:
         showHVProfilesMenu();
 
         break;

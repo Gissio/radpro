@@ -11,6 +11,7 @@
 
 #include "../system/settings.h"
 #include "../system/statistics.h"
+#include "../ui/apps.h"
 #include "../ui/statistics.h"
 #include "../ui/view.h"
 
@@ -21,7 +22,8 @@ static void onStatisticsViewEvent(ViewEvent event)
     switch (event)
     {
     case EVENT_KEY_BACK:
-        showSettingsMenu();
+    case EVENT_KEY_RESET:
+        showAppsMenu();
 
         break;
 

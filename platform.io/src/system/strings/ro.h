@@ -114,6 +114,10 @@
 #define STRING_HISTORY_1_MONTH "1 lună"
 #define STRING_HISTORY_1_YEAR "1 an"
 
+// Apps menu items
+#define STRING_RADIATION "Radiație"
+#define STRING_EMF_METER "Contor EMF"
+
 // Settings menu items
 #define STRING_SETTINGS "Setări"
 #define STRING_PULSES "Impulsuri"
@@ -125,7 +129,7 @@
 #define STRING_DATE_AND_TIME "Dată și oră"
 #define STRING_POWER "Alimentare"
 #define STRING_RANDOM_GENERATOR "Generator aleator"
-#define STRING_GAME "Joc"
+#define STRING_GAME "Șah"
 #define STRING_STATISTICS "Statistici"
 #define STRING_DATAMODE "Mod date"
 

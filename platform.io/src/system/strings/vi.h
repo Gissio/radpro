@@ -114,6 +114,10 @@
 #define STRING_HISTORY_1_MONTH "1 tháng"
 #define STRING_HISTORY_1_YEAR "1 năm"
 
+// Apps menu items
+#define STRING_RADIATION "Bức xạ"
+#define STRING_EMF_METER "Máy đo EMF"
+
 // Settings menu items
 #define STRING_SETTINGS "Cài đặt"
 #define STRING_PULSES "Xung"
@@ -125,7 +129,7 @@
 #define STRING_DATE_AND_TIME "Ngày và giờ"
 #define STRING_POWER "Nguồn"
 #define STRING_RANDOM_GENERATOR "Tạo số ngẫu nhiên"
-#define STRING_GAME "Trò chơi"
+#define STRING_GAME "Cờ vua"
 #define STRING_STATISTICS "Thống kê"
 #define STRING_DATAMODE "Chế độ dữ liệu"
 

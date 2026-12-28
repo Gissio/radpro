@@ -114,6 +114,10 @@
 #define STRING_HISTORY_1_MONTH "1 мес"
 #define STRING_HISTORY_1_YEAR "1 г"
 
+// Apps menu items
+#define STRING_RADIATION "Радиация"
+#define STRING_EMF_METER "ЭМП-метр"
+
 // Settings menu items
 #define STRING_SETTINGS "Настройки"
 #define STRING_PULSES "Импульсы"
@@ -125,7 +129,7 @@
 #define STRING_DATE_AND_TIME "Дата и время"
 #define STRING_POWER "Питание"
 #define STRING_RANDOM_GENERATOR "Генератор случайных чисел"
-#define STRING_GAME "Игра"
+#define STRING_GAME "Шахматы"
 #define STRING_STATISTICS "Статистика"
 #define STRING_DATAMODE "Режим данных"
 

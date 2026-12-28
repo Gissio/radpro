@@ -12,6 +12,8 @@
 #include "../measurements/datalog.h"
 #include "../measurements/history.h"
 #include "../measurements/instantaneous.h"
+#include "../measurements/measurements.h"
+#include "../peripherals/keyboard.h"
 #include "../peripherals/rtc.h"
 #include "../peripherals/voice.h"
 #include "../system/cmath.h"
@@ -268,12 +270,7 @@ void updateHistory(void)
 
 // History view
 
-void advanceHistoryTab(void)
-{
-    historyTab = getNextMeasurementTab(historyTab, HISTORY_TAB_NUM);
-}
-
-void drawHistoryView(void)
+static void drawHistoryView(void)
 {
     const HistoryState *historyState = &historyStates[historyTab];
     const Unit *rateUnit = &pulseUnits[settings.doseUnits].rate;
@@ -286,4 +283,42 @@ void drawHistoryView(void)
                 historyState->logValues,
                 getHistoryLogValue(rateAlerts[settings.rateWarning] / pulseUnits[DOSE_UNITS_SIEVERTS].rate.scale),
                 getHistoryLogValue(rateAlerts[settings.rateAlarm] / pulseUnits[DOSE_UNITS_SIEVERTS].rate.scale));
+}
+
+static void onHistoryViewEvent(ViewEvent event)
+{
+    switch (event)
+    {
+    case EVENT_KEY_UP:
+    case EVENT_KEY_DOWN:
+        historyTab = getAdjacentMeasurementTab(historyTab, HISTORY_TAB_NUM, event);
+
+        requestViewUpdate();
+
+        break;
+
+#if defined(VOICE)
+    case EVENT_KEY_PLAY:
+        playVoiceInstantaneousRate();
+
+        break;
+#endif
+
+    case EVENT_DRAW:
+        drawHistoryView();
+
+        break;
+
+    default:
+        onMeasurementAppEvent(event, APP_HISTORY);
+
+        break;
+    }
+}
+
+void showHistoryView(void)
+{
+    setKeyboardMode(KEYBOARD_MODE_MEASUREMENT);
+
+    showView(onHistoryViewEvent);
 }

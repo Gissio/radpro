@@ -114,6 +114,10 @@
 #define STRING_HISTORY_1_MONTH "1 mês"
 #define STRING_HISTORY_1_YEAR "1 a"
 
+// Apps menu items
+#define STRING_RADIATION "Radiação"
+#define STRING_EMF_METER "Medidor EMF"
+
 // Settings menu items
 #define STRING_SETTINGS "Configurações"
 #define STRING_PULSES "Pulsos"
@@ -125,7 +129,7 @@
 #define STRING_DATE_AND_TIME "Data e hora"
 #define STRING_POWER "Energia"
 #define STRING_RANDOM_GENERATOR "Gerador aleatório"
-#define STRING_GAME "Jogo"
+#define STRING_GAME "Xadrez"
 #define STRING_STATISTICS "Estatísticas"
 #define STRING_DATAMODE "Modo de dados"
 

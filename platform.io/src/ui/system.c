@@ -73,9 +73,16 @@ void drawTitleBar(const char *title)
     setupBatteryIcon(buffer);
     drawRowRight(buffer, &rectangle, PADDING_RIGHT);
 
-    // Alert icon
+    // Lock icon, alternating with the alert icon during alerts
     AlertLevel alertLevel = getAlertLevel();
-    if (isAlertEnabled() || alertLevel)
+    if (isLockModeEnabled() && !isAlertFlashing())
+    {
+        setStrokeColor(COLOR_ELEMENT_NEUTRAL);
+        drawRowRight("<", &rectangle, PADDING_RIGHT);
+    }
+
+    // Alert icon
+    else if (isAlertEnabled() || alertLevel)
     {
         bool notificationIconFilled;
         if (!isAlertFlashing())
@@ -90,12 +97,8 @@ void drawTitleBar(const char *title)
         drawRowRight(notificationIconFilled ? ";" : ":", &rectangle, PADDING_RIGHT);
     }
 
-    // Lock icon
-    setStrokeColor(COLOR_ELEMENT_NEUTRAL);
-    if (isLockModeEnabled())
-        drawRowRight("<", &rectangle, PADDING_RIGHT);
-
     // Sound icon
+    setStrokeColor(COLOR_ELEMENT_NEUTRAL);
     if (isSoundIconActive())
         drawRowRight(settings.pulseSound ? "9" : "8", &rectangle, PADDING_RIGHT);
 

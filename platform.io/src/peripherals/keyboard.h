@@ -15,11 +15,19 @@
 
 #include "../ui/view.h"
 
+// With 4 and 5 keys, the up/down keys repeat in menus, and act on release and
+// have hold functions in measurement views. With KEYBOARD_KEY_POWER_OK, the OK
+// key selects in menus, and turns the display off in measurement views.
+// With 2 and 3 keys, the key map is always the same.
+#if defined(KEYBOARD_4_KEYS) || defined(KEYBOARD_5_KEYS)
+#define KEYBOARD_MODES
+
 typedef enum
 {
     KEYBOARD_MODE_MEASUREMENT,
     KEYBOARD_MODE_MENU,
 } KeyboardMode;
+#endif
 
 #if defined(KEYBOARD_2_KEYS)
 typedef enum
@@ -77,7 +85,11 @@ void onKeyboardUpdate(void);
 bool isPowerKeyDown(void);
 bool waitLongKeyPress(void);
 
+#if defined(KEYBOARD_MODES)
 void setKeyboardMode(KeyboardMode mode);
+#else
+#define setKeyboardMode(mode)
+#endif
 
 ViewEvent getKeyboardEvent(void);
 

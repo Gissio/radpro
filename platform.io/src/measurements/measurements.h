@@ -15,6 +15,7 @@
 
 #include "../peripherals/adc.h"
 #include "../system/cstring.h"
+#include "../ui/apps.h"
 #include "../ui/measurements.h"
 #include "../ui/menu.h"
 #include "../ui/view.h"
@@ -58,15 +59,28 @@ float calculateFieldStrength(const uint16_t *samples, const FieldSensor *sensor)
 #endif
 
 uint32_t getNextMeasurementTab(uint32_t tab, uint32_t tabNum);
+// event: EVENT_KEY_UP (previous) or EVENT_KEY_DOWN (next)
+uint32_t getAdjacentMeasurementTab(uint32_t tab, uint32_t tabNum, ViewEvent event);
 uint32_t updateMeasurementAlertTab(uint32_t tab, uint32_t alertTab, bool alertTriggered, bool alertActive);
 
 void buildValueString(char *valueString, char *unitString, float value, const Unit *unit, int32_t minMetricPrefixIndex);
 void drawMeasurementValueWithUnit(const char *title, float value, const Unit *unit, int32_t minMetricPrefixIndex, float confidence, MeasurementStyle style);
 void drawMeasurementInfoValue(const char *keyString, float value, const Unit *unit, int32_t minMetricPrefixIndex, MeasurementStyle style);
+#if defined(EMFMETER)
+void drawMeasurementInfoRowValue(uint32_t row, const char *keyString, float value, const Unit *unit, int32_t minMetricPrefixIndex, AlertLevel alertLevel);
+#endif
 void drawMeasurementInfoTime(const char *keyString, uint32_t time, MeasurementStyle style);
 const char *buildAlertMenuOption(menu_size_t index, float value, const Unit *unit, int32_t minMetricPrefixIndex);
 
+// Shows the current radiation or EMF meter view
 void setMeasurementView(void);
+void showRadiationView(void);
+#if defined(EMFMETER)
+void showEMFMeterView(void);
+#endif
+
+// Key events shared by the measurement apps
+void onMeasurementAppEvent(ViewEvent event, App app);
 
 void showAlertsMenu(void);
 

@@ -196,7 +196,7 @@ void drawStatistics(void)
             rectangle.x = STATISTICS_VALUE_LEFT;
             rectangle.width = STATISTICS_VALUE_WIDTH;
             offset.x = STATISTICS_VALUE_OFFSETX;
-            drawValueAndUnit(valueString, unitString, &rectangle, &offset, false);
+            drawValueAndUnit(valueString, unitString, &rectangle, &offset, COLOR_INSTRUMENT_ENHANCED_SECONDARY);
         }
 
         y += STATISTICS_LINE_HEIGHT;

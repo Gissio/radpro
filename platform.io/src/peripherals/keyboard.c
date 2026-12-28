@@ -34,10 +34,6 @@ static_assert((KEY_TICKS + KEY_DEBOUNCE_SAMPLES - 1) <= 32,
 static_assert(KEY_DEBOUNCE_SAMPLES == 4,
               "getKeysDown() run detection assumes 4 samples");
 
-#if defined(KEYBOARD_4_KEYS) || defined(KEYBOARD_5_KEYS)
-#define KEYBOARD_REPEAT
-#endif
-
 #define EVENT_QUEUE_SIZE 8
 #define EVENT_QUEUE_MASK (EVENT_QUEUE_SIZE - 1)
 
@@ -50,11 +46,13 @@ static struct
 
     uint32_t previousKeysDown;
 
+#if defined(KEYBOARD_MODES)
     KeyboardMode mode;
+#endif
 
     Key pressedKey;
     uint32_t pressedTicks;
-#if defined(KEYBOARD_REPEAT)
+#if defined(KEYBOARD_MODES)
     uint32_t nextRepeatTick;
 #endif
     bool wasSleeping;
@@ -63,6 +61,14 @@ static struct
     volatile uint32_t eventQueueTail;
     volatile ViewEvent eventQueue[EVENT_QUEUE_SIZE];
 } keyboard;
+
+#if defined(VOICE)
+// The lock screen, which may cover a menu, plays the voice like the
+// measurement views
+#define IS_MEASUREMENT_MODE() ((keyboard.mode == KEYBOARD_MODE_MEASUREMENT) || isLockModeEnabled())
+#else
+#define IS_MEASUREMENT_MODE() (keyboard.mode == KEYBOARD_MODE_MEASUREMENT)
+#endif
 
 // Key map
 //
@@ -74,36 +80,30 @@ static struct
 
 #if defined(KEYBOARD_2_KEYS)
 
-static ViewEvent getKeyReleaseEvent(Key key, bool measurement, uint32_t ticks)
+static ViewEvent getKeyReleaseEvent(Key key, uint32_t ticks)
 {
     if (ticks < KEY_PRESSED_SHORT)
-    {
-        if (key == KEY_RIGHT)
-            return EVENT_KEY_DOWN;
-        if (!measurement && (key == KEY_LEFT))
-            return EVENT_KEY_UP;
-    }
+        return (key == KEY_LEFT) ? EVENT_KEY_UP : EVENT_KEY_DOWN;
 
-    if (measurement && (ticks < KEY_PRESSED_LONG) && (key == KEY_LEFT))
+    // Longer: EVENT_KEY_RESET (see getKeyHoldEvent)
+    if ((ticks < KEY_PRESSED_LONG) && (key == KEY_LEFT))
         return EVENT_KEY_BACK;
 
     return EVENT_NONE;
 }
 
-static ViewEvent getKeyHoldEvent(Key key, uint32_t keysDown, bool measurement, uint32_t ticks)
+static ViewEvent getKeyHoldEvent(Key key, uint32_t keysDown, uint32_t ticks)
 {
     if (ticks == KEY_PRESSED_SHORT)
     {
         if (keysDown == K(KEY_RIGHT))
             return EVENT_KEY_SELECT;
-        if (!measurement && (keysDown == K(KEY_LEFT)))
-            return EVENT_KEY_BACK;
     }
     else if (ticks == KEY_PRESSED_LONG)
     {
         if (keysDown == (K(KEY_LEFT) | K(KEY_RIGHT)))
             return EVENT_KEY_TOGGLELOCK;
-        if (measurement && (key == KEY_LEFT))
+        if (key == KEY_LEFT)
             return EVENT_KEY_RESET;
     }
 
@@ -112,43 +112,34 @@ static ViewEvent getKeyHoldEvent(Key key, uint32_t keysDown, bool measurement, u
 
 #elif defined(KEYBOARD_3_KEYS)
 
-static ViewEvent getKeyReleaseEvent(Key key, bool measurement, uint32_t ticks)
+static ViewEvent getKeyReleaseEvent(Key key, uint32_t ticks)
 {
     if (ticks < KEY_PRESSED_SHORT)
     {
+        if (key == KEY_LEFT)
+            return EVENT_KEY_UP;
         if (key == KEY_RIGHT)
             return EVENT_KEY_DOWN;
-        if (!measurement && (key == KEY_LEFT))
-            return EVENT_KEY_UP;
     }
 
     if (ticks < KEY_PRESSED_LONG)
     {
-        if (measurement && (key == KEY_LEFT))
-            return EVENT_KEY_UP;
+        // Longer: EVENT_KEY_RESET (see getKeyHoldEvent)
+        if (key == KEY_LEFT)
+            return EVENT_KEY_BACK;
         if (key == KEY_OK)
-            return measurement ? EVENT_KEY_BACK : EVENT_KEY_SELECT;
+            return EVENT_KEY_SELECT;
     }
 
     return EVENT_NONE;
 }
 
-static ViewEvent getKeyHoldEvent(Key key, uint32_t keysDown, bool measurement, uint32_t ticks)
+static ViewEvent getKeyHoldEvent(Key key, uint32_t keysDown, uint32_t ticks)
 {
     if (ticks == KEY_PRESSED_SHORT)
     {
-        if (measurement)
-        {
-            if ((keysDown & (K(KEY_LEFT) | K(KEY_RIGHT))) == K(KEY_RIGHT))
-                return EVENT_KEY_SELECT;
-        }
-        else
-        {
-            if ((keysDown & (K(KEY_LEFT) | K(KEY_OK))) == K(KEY_LEFT))
-                return EVENT_KEY_BACK;
-            if (keysDown & K(KEY_RIGHT))
-                return EVENT_KEY_SELECT;
-        }
+        if ((keysDown & (K(KEY_LEFT) | K(KEY_RIGHT))) == K(KEY_RIGHT))
+            return EVENT_KEY_SELECT;
     }
     else if (ticks == KEY_PRESSED_LONG)
     {
@@ -156,13 +147,10 @@ static ViewEvent getKeyHoldEvent(Key key, uint32_t keysDown, bool measurement, u
             return EVENT_KEY_TOGGLELOCK;
         if (keysDown & K(KEY_OK))
             return EVENT_KEY_POWER;
-        if (measurement)
-        {
-            if ((keysDown & (K(KEY_LEFT) | K(KEY_RIGHT))) == (K(KEY_LEFT) | K(KEY_RIGHT)))
-                return EVENT_KEY_TOGGLEPULSESOUND;
-            if (keysDown & K(KEY_LEFT))
-                return EVENT_KEY_RESET;
-        }
+        if ((keysDown & (K(KEY_LEFT) | K(KEY_RIGHT))) == (K(KEY_LEFT) | K(KEY_RIGHT)))
+            return EVENT_KEY_TOGGLEPULSESOUND;
+        if (keysDown & K(KEY_LEFT))
+            return EVENT_KEY_RESET;
     }
 
     return EVENT_NONE;
@@ -170,7 +158,7 @@ static ViewEvent getKeyHoldEvent(Key key, uint32_t keysDown, bool measurement, u
 
 #elif defined(KEYBOARD_4_KEYS)
 
-static ViewEvent getKeyReleaseEvent(Key key, bool measurement, uint32_t ticks)
+static ViewEvent getKeyReleaseEvent(Key key, uint32_t ticks)
 {
     if (ticks < KEY_PRESSED_LONG)
     {
@@ -178,27 +166,27 @@ static ViewEvent getKeyReleaseEvent(Key key, bool measurement, uint32_t ticks)
             return EVENT_KEY_BACK;
         if (key == KEY_RIGHT)
             return EVENT_KEY_SELECT;
-        if (measurement)
+        if (IS_MEASUREMENT_MODE())
             return EVENT_KEY_START + key; // KEY_UP, KEY_DOWN
     }
 
     return EVENT_NONE;
 }
 
-static ViewEvent getKeyHoldEvent(Key key, uint32_t keysDown, bool measurement, uint32_t ticks)
+static ViewEvent getKeyHoldEvent(Key key, uint32_t keysDown, uint32_t ticks)
 {
     if (ticks == KEY_PRESSED_LONG)
     {
         if ((keysDown & (K(KEY_LEFT) | K(KEY_RIGHT))) == (K(KEY_LEFT) | K(KEY_RIGHT)))
             return EVENT_KEY_TOGGLELOCK;
-        if (measurement)
+        if (key == KEY_LEFT)
+            return EVENT_KEY_RESET;
+        if (IS_MEASUREMENT_MODE())
         {
             if (key == KEY_UP)
                 return EVENT_KEY_PLAY;
             if (key == KEY_DOWN)
                 return EVENT_KEY_TOGGLEPULSESOUND;
-            if (key == KEY_LEFT)
-                return EVENT_KEY_RESET;
         }
     }
 
@@ -207,7 +195,7 @@ static ViewEvent getKeyHoldEvent(Key key, uint32_t keysDown, bool measurement, u
 
 #elif defined(KEYBOARD_5_KEYS)
 
-static ViewEvent getKeyReleaseEvent(Key key, bool measurement, uint32_t ticks)
+static ViewEvent getKeyReleaseEvent(Key key, uint32_t ticks)
 {
     if (ticks < KEY_PRESSED_LONG)
     {
@@ -217,30 +205,27 @@ static ViewEvent getKeyReleaseEvent(Key key, bool measurement, uint32_t ticks)
             return EVENT_KEY_SELECT;
         if (key == KEY_OK)
 #if defined(KEYBOARD_KEY_POWER_OK)
-            return measurement ? EVENT_KEY_TOGGLEBACKLIGHT : EVENT_KEY_SELECT;
+            return IS_MEASUREMENT_MODE() ? EVENT_KEY_TOGGLEBACKLIGHT : EVENT_KEY_SELECT;
 #else
             return EVENT_KEY_TOGGLEBACKLIGHT;
 #endif
-        if (measurement)
+        if (IS_MEASUREMENT_MODE())
             return EVENT_KEY_START + key; // KEY_UP, KEY_DOWN
     }
 
     return EVENT_NONE;
 }
 
-static ViewEvent getKeyHoldEvent(Key key, uint32_t keysDown, bool measurement, uint32_t ticks)
+static ViewEvent getKeyHoldEvent(Key key, uint32_t keysDown, uint32_t ticks)
 {
     if (ticks == KEY_PRESSED_LONG)
     {
         if ((keysDown & (K(KEY_LEFT) | K(KEY_OK))) == (K(KEY_LEFT) | K(KEY_OK)))
             return EVENT_KEY_TOGGLELOCK;
-        if (measurement)
-        {
-            if (key == KEY_LEFT)
-                return EVENT_KEY_RESET;
-            if (key == KEY_RIGHT)
-                return EVENT_KEY_TOGGLEPULSESOUND;
-        }
+        if (key == KEY_LEFT)
+            return EVENT_KEY_RESET;
+        if (key == KEY_RIGHT)
+            return EVENT_KEY_TOGGLEPULSESOUND;
     }
 
     return EVENT_NONE;
@@ -340,11 +325,11 @@ static void onKeyPressed(Key key, bool poweredOn)
     if (!poweredOn)
         return;
 
-#if defined(KEYBOARD_REPEAT)
+#if defined(KEYBOARD_MODES)
     keyboard.nextRepeatTick = KEY_REPEAT_START;
 
     // Menu navigation reacts on press (and repeats while held)
-    if ((keyboard.mode == KEYBOARD_MODE_MENU) &&
+    if (!IS_MEASUREMENT_MODE() &&
         ((key == KEY_UP) || (key == KEY_DOWN)))
     {
         enqueueEvent(EVENT_KEY_START + key);
@@ -362,9 +347,7 @@ static void onKeyReleased(bool poweredOn)
     if (!poweredOn)
         enqueueEvent(EVENT_KEY_TOGGLEBACKLIGHT);
     else if (!keyboard.wasSleeping)
-        enqueueEvent(getKeyReleaseEvent(keyboard.pressedKey,
-                                        keyboard.mode == KEYBOARD_MODE_MEASUREMENT,
-                                        keyboard.pressedTicks));
+        enqueueEvent(getKeyReleaseEvent(keyboard.pressedKey, keyboard.pressedTicks));
 
     keyboard.pressedKey = KEY_NONE;
 }
@@ -384,8 +367,8 @@ static void onKeyHeld(uint32_t keysDown, bool poweredOn)
     {
         ViewEvent keyEvent;
 
-#if defined(KEYBOARD_REPEAT)
-        if ((keyboard.mode != KEYBOARD_MODE_MEASUREMENT) &&
+#if defined(KEYBOARD_MODES)
+        if (!IS_MEASUREMENT_MODE() &&
             ((key == KEY_UP) || (key == KEY_DOWN)) &&
             (ticks >= KEY_REPEAT_START) &&
             (ticks >= keyboard.nextRepeatTick))
@@ -396,9 +379,7 @@ static void onKeyHeld(uint32_t keysDown, bool poweredOn)
         }
         else
 #endif
-            keyEvent = getKeyHoldEvent(key, keysDown,
-                                       keyboard.mode == KEYBOARD_MODE_MEASUREMENT,
-                                       ticks);
+            keyEvent = getKeyHoldEvent(key, keysDown, ticks);
 
         if (keyEvent != EVENT_NONE)
             event = keyEvent;
@@ -439,6 +420,7 @@ void onKeyboardUpdate(void)
         onKeyHeld(keysDown, poweredOn);
 }
 
+#if defined(KEYBOARD_MODES)
 NOINLINE void setKeyboardMode(KeyboardMode mode)
 {
     if (mode == KEYBOARD_MODE_MEASUREMENT)
@@ -446,6 +428,7 @@ NOINLINE void setKeyboardMode(KeyboardMode mode)
 
     keyboard.mode = mode;
 }
+#endif
 
 ViewEvent getKeyboardEvent(void)
 {

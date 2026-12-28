@@ -114,6 +114,10 @@
 #define STRING_HISTORY_1_MONTH "1 kk"
 #define STRING_HISTORY_1_YEAR "1 v"
 
+// Apps menu items
+#define STRING_RADIATION "Säteily"
+#define STRING_EMF_METER "EMF-mittari"
+
 // Settings menu items
 #define STRING_SETTINGS "Asetukset"
 #define STRING_PULSES "Pulssit"
@@ -125,7 +129,7 @@
 #define STRING_DATE_AND_TIME "Päiväys ja aika"
 #define STRING_POWER "Virta"
 #define STRING_RANDOM_GENERATOR "Satunnaisgeneraattori"
-#define STRING_GAME "Peli"
+#define STRING_GAME "Shakki"
 #define STRING_STATISTICS "Tilastot"
 #define STRING_DATAMODE "Datatila"
 

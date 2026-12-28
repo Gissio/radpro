@@ -24,6 +24,7 @@
 #include "../system/power.h"
 #include "../system/settings.h"
 #include "../system/system.h"
+#include "../ui/apps.h"
 #include "../ui/menu.h"
 #include "../ui/system.h"
 
@@ -132,7 +133,7 @@ static void onPowerOnViewEvent(ViewEvent event)
 
             setMeasurementsEnabled(true);
             startDatalog();
-            setMeasurementView();
+            showRadiationView();
         }
 
         break;
@@ -177,6 +178,7 @@ void powerOn(void)
 
     setPowerEnabled(true);
 
+    resetApps();
     resetPower();
     resetSettings();
     resetMeasurements();

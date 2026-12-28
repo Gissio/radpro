@@ -114,6 +114,10 @@
 #define STRING_HISTORY_1_MONTH "1 bln"
 #define STRING_HISTORY_1_YEAR "1 thn"
 
+// Apps menu items
+#define STRING_RADIATION "Radiasi"
+#define STRING_EMF_METER "Pengukur EMF"
+
 // Settings menu items
 #define STRING_SETTINGS "Pengaturan"
 #define STRING_PULSES "Pulsa"
@@ -125,7 +129,7 @@
 #define STRING_DATE_AND_TIME "Tanggal dan waktu"
 #define STRING_POWER "Daya"
 #define STRING_RANDOM_GENERATOR "Pembangkit acak"
-#define STRING_GAME "Permainan"
+#define STRING_GAME "Catur"
 #define STRING_STATISTICS "Statistik"
 #define STRING_DATAMODE "Mode data"
 

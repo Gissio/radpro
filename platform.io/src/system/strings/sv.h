@@ -114,6 +114,10 @@
 #define STRING_HISTORY_1_MONTH "1 m"
 #define STRING_HISTORY_1_YEAR "1 å"
 
+// Apps menu items
+#define STRING_RADIATION "Strålning"
+#define STRING_EMF_METER "EMF-mätare"
+
 // Settings menu items
 #define STRING_SETTINGS "Inställningar"
 #define STRING_PULSES "Pulser"
@@ -125,7 +129,7 @@
 #define STRING_DATE_AND_TIME "Datum och tid"
 #define STRING_POWER "Ström"
 #define STRING_RANDOM_GENERATOR "Slumpgenerator"
-#define STRING_GAME "Spel"
+#define STRING_GAME "Schack"
 #define STRING_STATISTICS "Statistik"
 #define STRING_DATAMODE "Dateläge"
 

@@ -50,7 +50,7 @@ typedef struct
     menu_size_t itemCount;
     OnMenuGetOption *onGetOption;
     OnMenuSelect *onSelect;
-    OnMenuBack *onBack;
+    OnMenuBack *onBack; // NULL: top level
 } Menu;
 
 typedef struct

@@ -94,7 +94,7 @@ void drawElectricFieldView(void)
     if (electricFieldTab == ELECTRIC_FIELD_TAB_MAX)
         drawMeasurementInfoValue(getString(STRING_MAX), electricField.maxValue, &electricFieldUnits, electricFieldMinMetricPrefix, MEASUREMENTSTYLE_NORMAL);
     else
-        drawMeasurementInfoValue(getString(STRING_MAGNETIC_FIELD), getMagneticField(), &magneticFieldUnits[settings.magneticFieldUnits], magneticFieldMinMetricPrefix[settings.magneticFieldUnits], MEASUREMENTSTYLE_NORMAL);
+        drawMeasurementInfoValue(getString(STRING_MAGNETIC_FIELD), getMagneticField(), &magneticFieldUnits[settings.magneticFieldUnits], magneticFieldMinMetricPrefix[settings.magneticFieldUnits], getAlertMeasurementStyle(getMagneticFieldAlertLevel()));
 }
 
 // Electric field alarm view

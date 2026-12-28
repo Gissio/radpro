@@ -114,6 +114,10 @@
 #define STRING_HISTORY_1_MONTH "1 hó"
 #define STRING_HISTORY_1_YEAR "1 é"
 
+// Apps menu items
+#define STRING_RADIATION "Sugárzás"
+#define STRING_EMF_METER "EMF-mérő"
+
 // Settings menu items
 #define STRING_SETTINGS "Beállítások"
 #define STRING_PULSES "Impulzusok"
@@ -125,7 +129,7 @@
 #define STRING_DATE_AND_TIME "Dátum és idő"
 #define STRING_POWER "Tápellátás"
 #define STRING_RANDOM_GENERATOR "Véletlenszám-generátor"
-#define STRING_GAME "Játék"
+#define STRING_GAME "Sakk"
 #define STRING_STATISTICS "Statisztika"
 #define STRING_DATAMODE "Adatmód"
 

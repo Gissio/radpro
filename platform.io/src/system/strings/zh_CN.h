@@ -114,6 +114,10 @@
 #define STRING_HISTORY_1_MONTH "1个月"
 #define STRING_HISTORY_1_YEAR "1年"
 
+// Apps menu items
+#define STRING_RADIATION "辐射"
+#define STRING_EMF_METER "电磁场测量"
+
 // Settings menu items
 #define STRING_SETTINGS "设置"
 #define STRING_PULSES "脉冲"
@@ -125,7 +129,7 @@
 #define STRING_DATE_AND_TIME "日期时间"
 #define STRING_POWER "电源"
 #define STRING_RANDOM_GENERATOR "随机生成"
-#define STRING_GAME "游戏"
+#define STRING_GAME "国际象棋"
 #define STRING_STATISTICS "统计"
 #define STRING_DATAMODE "数据模式"
 

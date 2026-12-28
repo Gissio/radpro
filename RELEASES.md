@@ -2,6 +2,11 @@
 
 ## 4.0
 
+* Rad Pro is now organized into **apps**: Radiation, History, EMF meter (FNIRSI GC-03), Random generator, Chess, Statistics and Settings. Press **Back** to open the app list.
+* **The controls are now the same everywhere**: the arrow keys change views, **Select** switches the secondary value, **Back** goes back, and holding **Back** resets the measurement. In History, the arrow keys change the time period.
+* Alerts can now be dismissed in any app, by holding **Back**.
+* **Lock mode** now shows a lock screen with the essentials: the instantaneous rate and the cumulative dose (FNIRSI GC-03: also the electric and magnetic fields). Unlocking returns to the app you were using.
+* On color displays, secondary values are now also colored when they are in alert.
 * Added support for the UNI-T UT334A.
 * Added **Roentgen** dose units (R/h and R), using the usual 1 R = 0.01 Sv (1 µSv/h = 100 µR/h). Voice alerts read Roentgen rates in µR/h without saying the unit.
 * When the battery runs out, the counter now gives three short beeps and vibrations as it powers off, following the alert sound and vibration settings.

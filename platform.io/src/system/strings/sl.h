@@ -114,6 +114,10 @@
 #define STRING_HISTORY_1_MONTH "1 m"
 #define STRING_HISTORY_1_YEAR "1 l"
 
+// Apps menu items
+#define STRING_RADIATION "Sevanje"
+#define STRING_EMF_METER "Merilnik EMF"
+
 // Settings menu items
 #define STRING_SETTINGS "Nastavitve"
 #define STRING_PULSES "Impulzi"
@@ -125,7 +129,7 @@
 #define STRING_DATE_AND_TIME "Datum in čas"
 #define STRING_POWER "Napajanje"
 #define STRING_RANDOM_GENERATOR "Naključni generator"
-#define STRING_GAME "Igra"
+#define STRING_GAME "Šah"
 #define STRING_STATISTICS "Statistika"
 #define STRING_DATAMODE "Način podatkov"
 

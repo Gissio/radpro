@@ -115,6 +115,10 @@
 #define STRING_HISTORY_1_MONTH "1 mēn"
 #define STRING_HISTORY_1_YEAR "1 g"
 
+// Apps menu items
+#define STRING_RADIATION "Starojums"
+#define STRING_EMF_METER "EMF mērītājs"
+
 // Settings menu items
 #define STRING_SETTINGS "Iestatījumi"
 #define STRING_PULSES "Impulsi"
@@ -126,7 +130,7 @@
 #define STRING_DATE_AND_TIME "Datums un laiks"
 #define STRING_POWER "Barošana"
 #define STRING_RANDOM_GENERATOR "Nejaušo skaitļu ģenerators"
-#define STRING_GAME "Spēle"
+#define STRING_GAME "Šahs"
 #define STRING_STATISTICS "Statistika"
 #define STRING_DATAMODE "Datu režīms"
 

@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdint.h>
 
+#include "../peripherals/keyboard.h"
 #include "../ui/draw.h"
 #include "../ui/menu.h"
 #include "../ui/system.h"
@@ -196,7 +197,9 @@ static void onMenuViewEvent(ViewEvent event)
     switch (event)
     {
     case EVENT_KEY_BACK:
-        menu->onBack();
+    case EVENT_KEY_RESET:
+        if (menu->onBack)
+            menu->onBack();
 
         break;
 
@@ -240,6 +243,8 @@ static void onMenuViewEvent(ViewEvent event)
 void showMenu(const Menu *menu)
 {
     currentMenu = menu;
+
+    setKeyboardMode(KEYBOARD_MODE_MENU);
 
     showView(onMenuViewEvent);
 }

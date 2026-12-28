@@ -114,6 +114,10 @@
 #define STRING_HISTORY_1_MONTH "1ヶ月"
 #define STRING_HISTORY_1_YEAR "1年"
 
+// Apps menu items
+#define STRING_RADIATION "放射線"
+#define STRING_EMF_METER "EMFメーター"
+
 // Settings menu items
 #define STRING_SETTINGS "設定"
 #define STRING_PULSES "パルス"
@@ -125,7 +129,7 @@
 #define STRING_DATE_AND_TIME "日時"
 #define STRING_POWER "電源"
 #define STRING_RANDOM_GENERATOR "乱数生成"
-#define STRING_GAME "ゲーム"
+#define STRING_GAME "チェス"
 #define STRING_STATISTICS "統計"
 #define STRING_DATAMODE "データモード"
 

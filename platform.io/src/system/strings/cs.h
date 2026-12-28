@@ -114,6 +114,10 @@
 #define STRING_HISTORY_1_MONTH "1 m"
 #define STRING_HISTORY_1_YEAR "1 r"
 
+// Apps menu items
+#define STRING_RADIATION "Záření"
+#define STRING_EMF_METER "Měřič EMF"
+
 // Settings menu items
 #define STRING_SETTINGS "Nastavení"
 #define STRING_PULSES "Impulzy"
@@ -125,7 +129,7 @@
 #define STRING_DATE_AND_TIME "Datum a čas"
 #define STRING_POWER "Napájení"
 #define STRING_RANDOM_GENERATOR "Náhodný generátor"
-#define STRING_GAME "Hra"
+#define STRING_GAME "Šachy"
 #define STRING_STATISTICS "Statistiky"
 #define STRING_DATAMODE "Datový režim"
 

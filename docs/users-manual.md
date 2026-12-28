@@ -52,17 +52,29 @@ While the instantaneous rate tells you "how intense right now", the dose tells y
 
 ## 2. Using the Device
 
-### 2.1 The Main Screen
+### 2.1 Apps
 
-The main screen is your primary workspace. It provides:
+<img src="img/view-apps.png" alt="App list" width="320px"/>
 
-* Instantaneous rate
-* Average rate
-* Cumulative dose
-* History
-* Electric and magnetic field strength (if supported)
+Rad Pro is organized into apps:
 
-**Note:** To reset the average rate and cumulative dose, refer to the device installation instructions.
+* **Radiation:** instantaneous rate, average rate and cumulative dose
+* **History:** radiation levels over time
+* **EMF meter** (if supported): electric and magnetic field strength
+* **Random generator:** random numbers from radioactive decay
+* **Chess** (if supported): play against the device
+* **Statistics:** tube and device information
+* **Settings**
+
+The device starts in the **Radiation** app. Press **Back** to open the app list, and **Back** inside an app to return to it.
+
+The controls work the same everywhere:
+
+* The **arrow keys** change the view, or move through menus. In **History**, they change the time period.
+* **Select** opens the selected item. In the **Radiation** and **EMF meter** apps, it switches the secondary value.
+* **Holding Back** dismisses an alert, in any app. If there is no alert to dismiss, it resets the current measurement. The cumulative dose asks for confirmation first.
+
+**Note:** To find these keys on your device, refer to the device installation instructions.
 
 ### 2.2 Visual Bar
 
@@ -103,9 +115,11 @@ Like the visual bar, history plots use a **logarithmic scale**.
 
 **Lock mode** prevents accidental input while the device is being carried or handled.
 
-* Disables configuration controls
-* Keeps measurement screens accessible
+* Shows the essentials on a single screen: the instantaneous rate and the cumulative dose, plus the electric (E) and magnetic (M) fields on devices with an EMF meter
+* Shows a padlock in the title bar, which alternates with the bell during an alert
+* Ignores all keys, except to wake up the display, to dismiss alerts and, on devices with voice, to hear the instantaneous rate
 * Requires a key combination to lock and unlock
+* Unlocking returns to the app you were using
 
 **Note:** To toggle lock mode, refer to the device installation instructions.
 

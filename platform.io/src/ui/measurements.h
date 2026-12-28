@@ -23,6 +23,11 @@ typedef enum
 void drawMeasurementValue(const char *valueString, const char *unitString, float confidence, MeasurementStyle style);
 void drawMeasurementAlert(const char *alertString);
 void drawMeasurementInfo(const char *keyString, const char *valueString, const char *unitString, MeasurementStyle style);
+#if defined(EMFMETER)
+#define MEASUREMENT_INFO_ROWS 3
+
+void drawMeasurementInfoRow(uint32_t row, const char *keyString, const char *valueString, const char *unitString, MeasurementStyle style);
+#endif
 void drawMeasurementBar(float value, int32_t minExponent, float warningValue, float alarmValue);
 
 #endif

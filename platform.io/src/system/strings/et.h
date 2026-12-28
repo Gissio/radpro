@@ -114,6 +114,10 @@
 #define STRING_HISTORY_1_MONTH "1 k"
 #define STRING_HISTORY_1_YEAR "1 a"
 
+// Apps menu items
+#define STRING_RADIATION "Kiirgus"
+#define STRING_EMF_METER "EMF-mõõtur"
+
 // Settings menu items
 #define STRING_SETTINGS "Seaded"
 #define STRING_PULSES "Impulsid"
@@ -125,7 +129,7 @@
 #define STRING_DATE_AND_TIME "Kuupäev ja kellaaeg"
 #define STRING_POWER "Toide"
 #define STRING_RANDOM_GENERATOR "Juhuarvugeneraator"
-#define STRING_GAME "Mäng"
+#define STRING_GAME "Male"
 #define STRING_STATISTICS "Statistika"
 #define STRING_DATAMODE "Andmerežiim"
 

@@ -522,11 +522,11 @@ void setupBatteryIcon(char *text)
     setStrokeColor(colorIndex);
 }
 
-void drawValueAndUnit(const char *valueString, const char *unitString, const mr_rectangle_t *rectangle, const mr_point_t *offset, bool isHold)
+void drawValueAndUnit(const char *valueString, const char *unitString, const mr_rectangle_t *rectangle, const mr_point_t *offset, ColorIndex valueColor)
 {
     mr_rectangle_t partialRectangle = *rectangle;
     partialRectangle.width = offset->x + getTextWidth(valueString);
-    setStrokeColor(isHold ? COLOR_ELEMENT_ACTIVE : COLOR_INSTRUMENT_ENHANCED_SECONDARY);
+    setStrokeColor(valueColor);
     drawText(valueString, &partialRectangle, offset);
 
     partialRectangle.x += partialRectangle.width;

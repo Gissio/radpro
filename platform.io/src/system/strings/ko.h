@@ -114,6 +114,10 @@
 #define STRING_HISTORY_1_MONTH "1개월"
 #define STRING_HISTORY_1_YEAR "1년"
 
+// Apps menu items
+#define STRING_RADIATION "방사선"
+#define STRING_EMF_METER "EMF 측정기"
+
 // Settings menu items
 #define STRING_SETTINGS "설정"
 #define STRING_PULSES "펄스"
@@ -125,7 +129,7 @@
 #define STRING_DATE_AND_TIME "날짜 및 시간"
 #define STRING_POWER "전원"
 #define STRING_RANDOM_GENERATOR "난수 생성기"
-#define STRING_GAME "게임"
+#define STRING_GAME "체스"
 #define STRING_STATISTICS "통계"
 #define STRING_DATAMODE "데이터 모드"
 

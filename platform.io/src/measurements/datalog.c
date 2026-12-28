@@ -694,6 +694,7 @@ static void onDatalogClearConfirmationEvent(ViewEvent event)
     switch (event)
     {
     case EVENT_KEY_BACK:
+    case EVENT_KEY_RESET:
     case EVENT_KEY_SELECT:
         showDatalogMenu();
 
@@ -716,6 +717,7 @@ static void onDatalogClearAlertEvent(ViewEvent event)
     switch (event)
     {
     case EVENT_KEY_BACK:
+    case EVENT_KEY_RESET:
         showDatalogMenu();
 
         break;

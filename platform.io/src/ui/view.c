@@ -7,9 +7,11 @@
  * License: MIT
  */
 
+#include "../measurements/instantaneous.h"
 #include "../measurements/measurements.h"
 #include "../peripherals/display.h"
 #include "../peripherals/keyboard.h"
+#include "../peripherals/voice.h"
 #include "../system/cmath.h"
 #include "../system/events.h"
 #include "../system/power.h"
@@ -67,16 +69,18 @@ void updateView(void)
 
             // Locking also turns the display off
             if (lock)
-            {
-                setMeasurementView();
-
                 event = EVENT_KEY_TOGGLEBACKLIGHT;
-            }
 
             setLockModeEnabled(lock);
         }
-        else
+        else if ((event == EVENT_KEY_RESET) && isAlertPending())
+            setAlertPending(false);
+        else if (!view.lockModeEnabled)
             view.onViewEvent(event);
+#if defined(VOICE)
+        else if (event == EVENT_KEY_PLAY)
+            playVoiceInstantaneousRate();
+#endif
 
         if ((event == EVENT_KEY_TOGGLEBACKLIGHT) && isDisplayAwake())
             cancelBacklight();
@@ -103,7 +107,11 @@ void updateView(void)
     {
         view.drawUpdate = false;
 
-        view.onViewEvent(EVENT_DRAW);
+        // Locked: drawn over the current view, which stays as it was
+        if (view.lockModeEnabled)
+            drawInstantaneousRateView();
+        else
+            view.onViewEvent(EVENT_DRAW);
 
 #if defined(DISPLAY_MONOCHROME)
         refreshDisplay();

@@ -208,6 +208,6 @@ void drawRowRight(const char *text, mr_rectangle_t *rectangle, int16_t padding);
 
 void setupBatteryIcon(char *text);
 
-void drawValueAndUnit(const char *valueString, const char *unitString, const mr_rectangle_t *rectangle, const mr_point_t *offset, bool isHold);
+void drawValueAndUnit(const char *valueString, const char *unitString, const mr_rectangle_t *rectangle, const mr_point_t *offset, ColorIndex valueColor);
 
 #endif
