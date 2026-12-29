@@ -508,13 +508,24 @@ static void onMeasurementViewEvent(ViewEvent event)
     const MeasurementViewHandlers *view = &measurementViews[firstView + viewIndex];
 
     // Radiation is the home screen, with nothing to go back to: Select opens
-    // the app list, and Back does what Select does in the other apps
+    // the app list, and Back does what Select does in the other apps. With 2
+    // and 3 keys, Back is a hold: Up goes through the views, and Down does what
+    // Select does in the other apps.
     if (app == MEASUREMENTS_APP_RADIATION)
     {
         if (event == EVENT_KEY_SELECT)
             event = EVENT_KEY_BACK;
+#if defined(KEYBOARD_2_KEYS) || defined(KEYBOARD_3_KEYS)
+        else if (event == EVENT_KEY_UP)
+            event = EVENT_KEY_DOWN;
+        else if (event == EVENT_KEY_DOWN)
+            event = EVENT_KEY_SELECT;
+        else if (event == EVENT_KEY_BACK)
+            return;
+#else
         else if (event == EVENT_KEY_BACK)
             event = EVENT_KEY_SELECT;
+#endif
     }
 
     switch (event)

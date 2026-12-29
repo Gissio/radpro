@@ -113,9 +113,9 @@ Once installed, here are the essential controls:
 
 #### Navigation
 
-* **Press Mode / Set:** Change view / navigate menus
+* **Press Mode / Set:** Navigate menus
 * **Short Hold Set:** Select / open the app list
-* **Short Hold Mode:** Go back / switch secondary display
+* **Short Hold Mode:** Go back
 
 #### System
 
@@ -124,6 +124,8 @@ Once installed, here are the essential controls:
 
 ### Measurement Screen
 
+* **Press Mode:** Change view
+* **Press Set:** Switch secondary display
 * **Long Hold Mode:** Reset measurement / dismiss alerts (in any app)
 
 #### Random generator

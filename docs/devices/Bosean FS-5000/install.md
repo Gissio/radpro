@@ -104,9 +104,9 @@ Once installed, here are the essential controls:
 
 ### Navigation
 
-* **Press Up / Down:** Change view / navigate menus
+* **Press Up / Down:** Navigate menus
 * **Press OK** or **Short Hold Down:** Select / open the app list
-* **Short Hold Up:** Go back / switch secondary display
+* **Short Hold Up:** Go back
 
 ### System
 
@@ -115,6 +115,8 @@ Once installed, here are the essential controls:
 
 ### Measurement Screen
 
+* **Press Up:** Change view
+* **Press Down:** Switch secondary display
 * **Long Hold Up:** Reset measurement / dismiss alerts (in any app)
 * **Long Hold Up + Down:** Toggle pulse sound
 
