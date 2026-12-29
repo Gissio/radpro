@@ -15,6 +15,7 @@
 * The History scale now shows cps values below 1 as decimals (0.1 instead of 100 m).
 * When the battery runs out, the counter now gives three short beeps and vibrations as it powers off, following the alert sound and vibration settings.
 * Resetting the cumulative dose now asks for confirmation.
+* With the display off, the key press that turns it on no longer also moves the selection in menus and chess.
 * GQ GMC-800, GQ GMC-800V2: The History app no longer reads the instantaneous rate aloud, as it doesn't show it.
 * **USB auto power-on** now turns the counter on only when USB is connected. Before, a short press of the power key also turned it on.
 * FNIRSI GC-01: When powered from USB without a battery, the counter should no longer vibrate and wake the screen at random. As a result, it takes 2 to 3 seconds to notice that USB was unplugged.

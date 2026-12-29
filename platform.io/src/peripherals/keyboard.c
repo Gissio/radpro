@@ -318,12 +318,24 @@ static void onKeyPressed(Key key, bool poweredOn)
     wasSleeping &= (settings.displaySleep != DISPLAY_SLEEP_ALWAYS_OFF);
 #endif
 
+    bool firstKey = (keyboard.pressedKey == KEY_NONE);
+
     keyboard.pressedKey = key;
     keyboard.pressedTicks = 0;
     keyboard.wasSleeping = wasSleeping;
 
     if (!poweredOn)
         return;
+
+    // The key press that wakes the display does nothing else. With two keys
+    // pressed at once, a second event would turn the display off again.
+    if (wasSleeping)
+    {
+        if (firstKey)
+            enqueueEvent(EVENT_KEY_TOGGLEBACKLIGHT);
+
+        return;
+    }
 
 #if defined(KEYBOARD_MODES)
     keyboard.nextRepeatTick = KEY_REPEAT_START;
@@ -333,13 +345,8 @@ static void onKeyPressed(Key key, bool poweredOn)
         ((key == KEY_UP) || (key == KEY_DOWN)))
     {
         enqueueEvent(EVENT_KEY_START + key);
-
-        return;
     }
 #endif
-
-    if (wasSleeping)
-        enqueueEvent(EVENT_KEY_TOGGLEBACKLIGHT);
 }
 
 static void onKeyReleased(bool poweredOn)
