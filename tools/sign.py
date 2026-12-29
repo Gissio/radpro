@@ -8,6 +8,7 @@
 
 from email.mime import image
 import os
+import shutil
 import struct
 
 from elftools.elf.elffile import ELFFile
@@ -146,6 +147,27 @@ def sign_firmware(env_name):
         print(f"done: size 0x{firmware_size:04x}, empty space {firmware_empty_space}")
 
 
+def copy_installer(env_name):
+    """Copy installer, which is not signed"""
+
+    bin_file = (
+        get_radpro_path()
+        + "platform.io/.pio/build/installer-"
+        + env_name
+        + "/firmware.bin"
+    )
+
+    if not os.path.exists(bin_file):
+        print("warning: file not found: " + bin_file)
+        return
+
+    os.makedirs(env_name, exist_ok=True)
+    shutil.copyfile(
+        bin_file,
+        f"{env_name}/radpro-{env_name}-installer-{get_firmware_version()}.bin",
+    )
+
+
 # Sign firmware
 envs = [
     "fs2011-stm32f051c8",
@@ -164,3 +186,5 @@ envs = [
 
 for env in envs:
     sign_firmware(env)
+
+copy_installer("fnirsi-gc01")

@@ -100,6 +100,23 @@ CODEPOINT_SET_SYMBOLS_COLOR = "0x30-0x3e,0x41-0x46"
 CODEPOINT_SET_SYMBOLS_COLOR_LOW = "0x30-0x3e"
 CODEPOINT_SET_LARGE = "0x2e,0x30-0x39,0x2012"
 
+# Installer (stm32_installer.c)
+for name, pixels, text in [
+    ("font_medium", 32, "Rad Pro"),
+    (
+        "font_small",
+        16,
+        "Open the web installer:gissio.github.io/radpro-installerUnknown MCU",
+    ),
+]:
+    run_fontconv(
+        "NotoSans-SemiBold.ttf",
+        get_codepoint_set(f'"{text}"'),
+        f"font_installer_color_{pixels}.h",
+        name,
+        pixels=pixels,
+    )
+
 # Common fonts
 run_fontconv(
     "RadPro-Symbols8.bdf",

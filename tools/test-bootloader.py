@@ -198,9 +198,9 @@ def check_firmware(firmware, name, flash, page_size, offset):
     if name.encode("ascii") + b";" not in firmware:
         raise BootloaderError("the firmware is for another device")
     # Location of the settings, which is written by sign.py. An unfinished
-    # update has no firmware to compare with.
-    installed = flash[offset : offset + page_size]
-    if installed != b"\xff" * page_size and firmware[0x20:0x28] != installed[0x20:0x28]:
+    # update and the installer have none to compare with.
+    installed = flash[offset + 0x20 : offset + 0x28]
+    if installed not in (b"\xff" * 8, bytes(8)) and firmware[0x20:0x28] != installed:
         raise BootloaderError("the firmware stores the settings elsewhere")
 
 

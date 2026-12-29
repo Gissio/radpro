@@ -20,6 +20,13 @@ On devices whose system bootloader can't use the serial port or USB (currently t
 
 See the [communications protocol description](comm.md#ram-bootloader) for details.
 
+## Installers
+
+On devices whose bootloader shows up as a USB drive (currently the GC-01), an installer takes the place of the firmware: it starts a loader for the web installer. It is not signed, and never changes the flash memory by itself.
+
+* Build the loaders of the device first, because the installer includes one of them. Then, build the `installer-fnirsi-gc01` environment. The `tools/sign.py` script copies the installer to the `tools` folder.
+* The bootloaders of the GC-01 write whatever the computer sends, in the order it arrives. To test an installer, copy it with File Explorer, 10 seconds after the drive appears. Some programs set the size of the file last, which makes the installation fail.
+
 ## Internal Storage Format
 
 Data is stored internally using a compressed storage format. Integer values are represented in big-endian byte order.

@@ -2,6 +2,8 @@
 
 This guide explains how to install **Rad Pro** on FNIRSI GC-01 and JOY-IT JT-RAD01 Geiger counters.
 
+If Rad Pro 4.0 or newer is already installed on your device, you can upgrade using the [Rad Pro web installer](https://gissio.github.io/radpro-installer/). If you have an older version of Rad Pro, download the data log before following this guide.
+
 ## What You'll Need
 
 * A **USB data cable** (charging-only cables will not work)
@@ -15,49 +17,58 @@ This guide explains how to install **Rad Pro** on FNIRSI GC-01 and JOY-IT JT-RAD
 2. Download the latest `radpro-[version].zip`.
 3. Extract the archive on your computer.
 
-## Step 2: Flash Rad Pro
+## Step 2: Start the Installer
 
 1. Make sure your device is powered off.
 2. Connect it to your computer using the USB data cable.
 3. A **USB drive** should appear.
 
-   > If no drive appears, your device may be incompatible. See Troubleshooting below.
+   > If no drive appears, see Troubleshooting below.
 
-4. Open the extracted firmware folder: `fnirsi-gc01_[microprocessor]/firmware/` and choose the correct firmware file: `radpro-fnirsi-gc01_[microprocessor]-[language]-x.y.z.bin`
-   * `[microprocessor]` is `apm32f103rbt6` or `ch32f103r8t6`. Start with `apm32f103rbt6`. If you get a **Drive full** error, disconnect the device and retry using `ch32f103r8t6`.
-   * `[language]` is a two-letter code (e.g., `en`, `es`)
-5. Copy the file to the USB drive.
+4. **Wait 10 seconds.** Windows writes its own files to the drive when it appears, and copying too early makes the installation fail.
+5. In File Explorer, copy `fnirsi-gc01/radpro-fnirsi-gc01-installer-x.y.z.bin` from the extracted folder to the USB drive. This replaces the firmware of the device.
 
-The device will automatically reboot when the transfer completes.
+The device restarts, the drive disappears, and the screen shows **Open the web installer**.
 
-After reboot, **Rad Pro is installed**.
+## Step 3: Install Rad Pro
+
+1. Keep the device connected, and open the Rad Pro web installer in Chrome or Edge: <https://gissio.github.io/radpro-installer/>
+2. Follow the steps on the page. When the browser asks for a serial port, choose the one of your device.
+
+The web installer detects the microprocessor of your device, and installs the right firmware. This can take a minute or more.
+
+> If the installation is interrupted, keep the device connected, reload the page and try again. If the device was disconnected, start again from step 2.
 
 ### Troubleshooting
 
-**Device not detected:**
+**No USB drive appears:**
 
 * Make sure your USB cable supports data transfer
 * Try another USB port
 * Try a USB hub
+* Try another Windows computer
 * Hold **Right/Settings + OK/Power** to expose the USB drive
 * After plugging in, press the **reset switch** (located near the USB connector, opposite the charge LED)
 
-**Installation fails:**
+**The installer doesn't start:**
 
-* Try another USB port
-* Try a USB hub
+* Disconnect the device, connect it again, wait 10 seconds and copy the file again. After a failed copy, copying again without disconnecting doesn't work.
 * Hold **OK/Power** before plugging in the USB cable, and keep holding throughout the process
-* If the file copy seems to succeed but the device doesn't reboot correctly, try copying the file a second time
+* Try another USB port or a USB hub
+
+**The screen shows "Unknown MCU":**
+
+* The installer doesn't know the microprocessor of your device, so it stopped without changing anything else. Restore the original firmware as explained below, and [open an issue](https://github.com/Gissio/radpro/issues) with a photo of the circuit board.
 
 **Want to restore the original firmware?**
 
-* Copy the stock firmware from the [firmware](firmware) folder to the device using the same process
+* Connect the device, wait 10 seconds, and copy the stock firmware from the [firmware](firmware) folder to the USB drive
 
 **Still no joy?**
 
 * Try the alternative installation instructions: [install-stlink.md](install-stlink.md)
 
-## Step 3: Basic Controls
+## Step 4: Basic Controls
 
 Once installed, here are the essential controls:
 
@@ -82,7 +93,7 @@ Once installed, here are the essential controls:
 
 * **Press Right:** Restart random generator
 
-## Step 4: First Configuration
+## Step 5: First Configuration
 
 Check that background radiation readings are in the expected range of **~0.05–0.25 µSv/h**.
 
@@ -91,7 +102,7 @@ If readings are too low:
 1. Open **Settings > Geiger tube > Tube type**
 2. Select **HH614**
 
-## Step 5: Finish Up
+## Step 6: Finish Up
 
 * 📖 **Read the documentation**:
   * [Rad Pro user's manual](../../users-manual.md) – Easy guide to using Rad Pro
