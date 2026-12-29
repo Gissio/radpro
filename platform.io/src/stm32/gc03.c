@@ -28,6 +28,9 @@ void initGPIO(void)
 
 void initSystem(void)
 {
+    // SystemInit() of some CMSIS versions sets VTOR to the bootloader's
+    SCB->VTOR = FIRMWARE_BASE;
+
     // Disable TIM7 (left on by bootloader)
     rcc_disable_tim(TIM7);
 

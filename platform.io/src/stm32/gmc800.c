@@ -59,9 +59,6 @@ __attribute__((naked, noreturn)) void Reset_Handler(void)
         "   dsb\n"
         "   isb\n"
 
-        // Call the clock system initialization function
-        "   bl      SystemInit\n"
-
         // Copy the data segment initializers from flash to SRAM
         "   ldr     r0, =_sdata\n"
         "   ldr     r1, =_edata\n"
