@@ -1,7 +1,7 @@
 /* Programs run from RAM by the bootloader, on devices with USB. The origin is
    BOOTLOADER_PROGRAM_BASE in gc01.h. */
 
-ENTRY(loaderHeader)
+ENTRY(loaderVectorTable)
 
 MEMORY
 {

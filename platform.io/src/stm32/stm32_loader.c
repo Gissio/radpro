@@ -26,11 +26,8 @@
 #include "../stm32/device.h"
 #include "../stm32/stm32_restart.h"
 #if defined(USB_INTERFACE)
-#include "../stm32/stm32_loader.h"
 #include "../stm32/stm32_usb.h"
 #include "../system/events.h"
-
-extern const volatile LoaderHeader loaderHeader;
 #endif
 
 #define LOADER_BAUDRATE 115200
@@ -58,21 +55,12 @@ extern const volatile LoaderHeader loaderHeader;
 #endif
 #define LOADER_IDLE_TIMEOUTS 30
 
-#if defined(USB_INTERFACE)
-// Set by the installer (see stm32_loader.h)
-#define flashSize (loaderHeader.flashSize)
-#define deviceName (loaderHeader.deviceName)
-#define FLASH_PAGE_NUM_MAX 128
-#else
-#define flashSize FLASH_SIZE_
-#define FLASH_PAGE_NUM_MAX FLASH_PAGE_NUM
-static const char deviceName[] = DEVICE_NAME;
-#endif
-
-#define FLASH_END (FLASH_BASE_ + flashSize)
+#define FLASH_END (FLASH_BASE_ + FLASH_SIZE_)
 
 #define FLASH_FIRST_PAGE ((FIRMWARE_BASE - FLASH_BASE_) / FLASH_PAGE_SIZE)
-#define FLASH_PAGE_NUM (flashSize / FLASH_PAGE_SIZE)
+#define FLASH_PAGE_NUM (FLASH_SIZE_ / FLASH_PAGE_SIZE)
+
+static const char deviceName[] = DEVICE_NAME;
 
 // Whether flash memory was erased: the firmware may not work
 static bool erased;
@@ -228,13 +216,7 @@ static void processGet(void)
 
 static void processGetId(void)
 {
-#if defined(USB_INTERFACE)
-    uint32_t length = 0;
-    while (deviceName[length])
-        length++;
-#else
     const uint32_t length = sizeof(DEVICE_NAME) - 1;
-#endif
 
     sendByte(length - 1);
     for (uint32_t i = 0; i < length; i++)
@@ -277,7 +259,7 @@ static void processWrite(void)
 
 static void processErase(void)
 {
-    uint8_t pages[FLASH_PAGE_NUM_MAX];
+    uint8_t pages[FLASH_PAGE_NUM];
     int32_t count = receiveByte();
     bool valid = (count >= 0) && (count < FLASH_PAGE_NUM) &&
                  receiveData(pages, count + 1, count);
@@ -391,17 +373,6 @@ extern uint32_t _ebss;
 void NMI_Handler(void);
 #endif
 
-#if defined(USB_INTERFACE)
-
-__attribute__((section(".loader"), used)) const volatile LoaderHeader loaderHeader = {
-    &_estack,
-    startLoader,
-    FLASH_SIZE_,
-    DEVICE_NAME,
-};
-
-#else
-
 __attribute__((section(".loader"), used)) const struct
 {
     uint32_t *sp;
@@ -416,8 +387,6 @@ __attribute__((section(".loader"), used)) const struct
     NMI_Handler,
 #endif
 };
-
-#endif
 
 // The receiver leaves the interrupts disabled and the power enabled
 static __attribute__((noreturn)) void startLoader(void)
@@ -434,9 +403,6 @@ static __attribute__((noreturn)) void startLoader(void)
     set_bits(RCC->APB1RSTR, RCC_APB1RSTR_USBRST);
     clear_bits(RCC->APB1RSTR, RCC_APB1RSTR_USBRST);
     clear_bits(RCC->APB1ENR, RCC_APB1ENR_USBEN);
-
-    // The installer is not signed: wait for the host, as after erasing
-    erased = !((const uint32_t *)FIRMWARE_BASE)[8];
 
     initUSB();
 #else
