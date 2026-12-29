@@ -13,11 +13,11 @@
 #include "../apps/game.h"
 #include "../apps/intervals.h"
 #include "../apps/rng.h"
+#include "../apps/statistics.h"
 #include "../measurements/history.h"
 #include "../measurements/measurements.h"
 #include "../system/cmath.h"
 #include "../system/settings.h"
-#include "../system/statistics.h"
 #include "../ui/apps.h"
 #include "../ui/menu.h"
 

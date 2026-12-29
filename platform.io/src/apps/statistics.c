@@ -9,8 +9,8 @@
 
 #include <stddef.h>
 
+#include "../apps/statistics.h"
 #include "../system/settings.h"
-#include "../system/statistics.h"
 #include "../ui/apps.h"
 #include "../ui/statistics.h"
 #include "../ui/view.h"
