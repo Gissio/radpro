@@ -44,6 +44,7 @@ void updateView(void);
 
 void requestViewUpdate(void);
 void showView(OnViewEvent *onViewEvent);
+bool isViewShown(OnViewEvent *onViewEvent);
 void updateViewHeartbeat(void);
 
 void setLockModeEnabled(bool value);

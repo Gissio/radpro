@@ -470,6 +470,14 @@ void showEMFMeterView(void)
 }
 #endif
 
+#if defined(KEYBOARD_4_KEYS)
+bool isHomeScreen(void)
+{
+    return isViewShown(onMeasurementViewEvent) &&
+           (measurements.app == MEASUREMENTS_APP_RADIATION);
+}
+#endif
+
 static void onMeasurementViewEvent(ViewEvent event)
 {
     MeasurementApp app = measurements.app;
@@ -478,14 +486,15 @@ static void onMeasurementViewEvent(ViewEvent event)
     const MeasurementViewHandlers *view = &measurementViews[firstView + viewIndex];
 
     // Radiation is the home screen, with nothing to go back to: Select opens
-    // the app list, and Back does what Select does in the other apps. With 2
-    // and 3 keys, Back is a hold: Up goes through the views, and Down does what
-    // Select does in the other apps.
+    // the app list, and Back does what Select does in the other apps. With
+    // fewer than 5 keys, Up goes through the views and Down does what Select does
+    // in the other apps; Back does nothing with 2 and 3 keys, where it is a hold,
+    // and turns the display off with 4 keys (see updateView()).
     if (app == MEASUREMENTS_APP_RADIATION)
     {
         if (event == EVENT_KEY_SELECT)
             event = EVENT_KEY_BACK;
-#if defined(KEYBOARD_2_KEYS) || defined(KEYBOARD_3_KEYS)
+#if !defined(KEYBOARD_5_KEYS)
         else if (event == EVENT_KEY_UP)
             event = EVENT_KEY_DOWN;
         else if (event == EVENT_KEY_DOWN)
