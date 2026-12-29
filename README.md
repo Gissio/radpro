@@ -40,7 +40,7 @@ Supported devices:
 * [Rad Pro user's manual](docs/users-manual.md) – Easy guide to using Rad Pro
 * [Rad Pro reference manual](docs/reference-manual.md) – Technical reference for Rad Pro
 * [Ionizing radiation field guide](https://github.com/Gissio/ionizing-radiation-field-guide) – Learn about ionizing radiation
-* [Rad Pro developers's manual](docs/developers-manual.md) – Technical details for developers
+* [Rad Pro developer's manual](docs/developers-manual.md) – Technical details for developers
 
 ## Tools & Software
 
@@ -55,4 +55,4 @@ Supported devices:
 
 * Rad Pro's user interface leverages the industry-standard [OpenBridge 6.1](https://www.openbridge.no/) design system.
 * Special thanks to `Alfred90`, `danielhahn76`, `felixsteghofer`, `DG0MG`, `murkle`, `cromagn`, `ivohar`,`mryndzionek`, `JantarX`,  `mizsha`, `Tig3rch3n`, `Arparela`, `w01fdev`, `martin-machacek`, `dsl71`, `Davegsm82`, `alfmck`, `jonwhite227`, `dc1rdb`, `ihrapsa`, `Montecri`, `boromix`, `maxobe`, `TheAsgard`, `ugopapetti`, `NuclearPhoenixx`, `technils`, `Ilja-code-art`, `ICantMakeThings`, `mayrthom`, `hackra76`, `plamenbe`, `bwisn`, `CalmWookie`, `guestus`, `Marfibooy`, `fonix232`, `iROOT`, `starchaser01`, `ErrorTPkR`, `1n5aN1aC`, `jdogg836`, `ge0rg`, `Keyvan-Rostyslav` and many others for their invaluable testing and feedback.
-* Special thanks to `pixitha` for FS2011 (GD32F150) board photos with a J305 Geiger tube, `felixsteghofer` for FS2011 (GD32F103) board photos, `DG0MG` for Bosean FS-600 board photos, `murkle` for Bosean FS-1000 board photos, `ivohar` for FNIRSCI GC-01 schematics, `oOblik` for Bosean FS-5000 board photos, `guener` for FNIRSI GC-03 board photos, and `MazenGomaa` for the UNI-T UT334A port.
+* Special thanks to `pixitha` for FS2011 (GD32F150) board photos with a J305 Geiger tube, `felixsteghofer` for FS2011 (GD32F103) board photos, `DG0MG` for Bosean FS-600 board photos, `murkle` for Bosean FS-1000 board photos, `ivohar` for FNIRSI GC-01 schematics, `oOblik` for Bosean FS-5000 board photos, `guener` for FNIRSI GC-03 board photos, and `MazenGomaa` for the UNI-T UT334A port.

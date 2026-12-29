@@ -92,6 +92,7 @@ Once installed, here are the essential controls:
 
 * **Press Up / Down:** Change view / navigate menus
 * **Press Right:** Select / open the app list
+* **Press OK:** Select (in menus)
 * **Press Back:** Go back / switch secondary display
 
 #### System
@@ -99,7 +100,7 @@ Once installed, here are the essential controls:
 * **Hold OK:** Power on/off
 * **Hold Back + OK:** Toggle lock mode
 
-### Measurement Screen
+#### Measurement Screen
 
 * **Hold Back:** Reset measurement / dismiss alerts (in any app)
 * **Hold Right:** Toggle pulse sound
@@ -122,7 +123,7 @@ Once installed, here are the essential controls:
 * **Long Hold Set:** Power on/off
 * **Long Hold Mode + Set:** Toggle lock mode
 
-### Measurement Screen
+#### Measurement Screen
 
 * **Press Mode:** Change view
 * **Press Set:** Switch secondary display

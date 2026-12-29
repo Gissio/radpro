@@ -114,15 +114,15 @@ Once installed, here are the essential controls:
 
 ### System
 
-* **Hold OK:** Power on/off
-* **Hold Left + OK:** Toggle lock mode
+* **Long Hold OK:** Power on/off
+* **Long Hold Left + OK:** Toggle lock mode
 
 ### Measurement Screen
 
 * **Press Left:** Change view
 * **Press Right:** Switch secondary display
 * **Long Hold Left:** Reset measurement / dismiss alerts (in any app)
-* **Hold Left + Right:** Toggle pulse sound
+* **Long Hold Left + Right:** Toggle pulse sound
 * **Press OK:** Turn off display
 
 ### Random generator
