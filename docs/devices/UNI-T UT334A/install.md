@@ -65,8 +65,8 @@ Keep the battery connected, leave the ST-LINK 3.3 V pin unconnected and unplug U
    * **Windows:** double-click `install.bat`
    * **Linux:** run `./install.sh` in a terminal
    * **macOS:** open Terminal and run `install.sh`
-3. When prompted, enter your preferred language (e.g., `en`, `es`)
-4. The original firmware turns the SWD pins into outputs right after boot, so the programmer can only connect while the MCU is held in reset. When the installer asks, **hold NRST**, and release it when told to.
+3. The original firmware turns the SWD pins into outputs right after boot, so the programmer can only connect while the MCU is held in reset. When the installer asks, **hold NRST**, and release it when told to.
+4. When prompted, enter your preferred language (e.g., `en`, `es`)
 
 The original firmware is automatically **backed up** into the `backup/` folder.
 
@@ -78,9 +78,9 @@ If the installer reports that the device is **read-protected**, stop: the origin
 
 ### Troubleshooting
 
-* **The installer cannot connect:** check the wiring, and make sure you hold NRST until the installer tells you to release it.
-* **Flash controller locked ("Nothing was erased"):** disconnect the battery for 5 seconds, reconnect it and run the installer again.
-* **Verification fails:** do not power-cycle the device. Run the installer again, or restore the original firmware.
+* **The installer keeps waiting for the device:** check the wiring and the ST-LINK, and make sure you hold NRST until the installer tells you to release it.
+* **The flash is locked ("Nothing was erased"):** disconnect the battery for 5 seconds, reconnect it and run the installer again.
+* **Flash error or wrong data:** do not power-cycle the device. Run the installer again, or restore the original firmware.
 * **The device stays dark after a failed session:** disconnect the battery for 5 seconds, reconnect it and run the installer again.
 
 ### Restoring Original Firmware
