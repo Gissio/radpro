@@ -143,6 +143,10 @@ NOINLINE void showView(OnViewEvent *onViewEvent)
 {
     view.onViewEvent = onViewEvent;
 
+#if !defined(KEYBOARD_MODES)
+    cancelKeyPress();
+#endif
+
     requestViewUpdate();
 }
 

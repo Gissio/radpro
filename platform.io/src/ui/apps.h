@@ -44,8 +44,7 @@ void selectApp(App app);
 
 void showAppsMenu(void);
 
-// Key events shared by the apps: Back returns to the app list, and so does
-// Select if there is no Back key
+// Key events shared by the apps: Back returns to the app list
 void onAppEvent(ViewEvent event);
 
 #endif

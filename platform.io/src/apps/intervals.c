@@ -163,6 +163,13 @@ static void onIntervalsViewEvent(ViewEvent event)
     }
 }
 
+#if defined(KEYBOARD_3_KEYS)
+bool isIntervalsViewShown(void)
+{
+    return isViewShown(onIntervalsViewEvent);
+}
+#endif
+
 void showIntervalsView(void)
 {
     setKeyboardMode(KEYBOARD_MODE_MEASUREMENT);

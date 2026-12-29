@@ -18,7 +18,8 @@
 // With 4 and 5 keys, the up/down keys repeat in menus, and act on release and
 // have hold functions in measurement views. With KEYBOARD_KEY_POWER_OK, the OK
 // key selects in menus, and turns the display off in measurement views.
-// With 2 and 3 keys, the key map is always the same.
+// With 2 and 3 keys, short holds go back and select, before the key is
+// released.
 #if defined(KEYBOARD_4_KEYS) || defined(KEYBOARD_5_KEYS)
 #define KEYBOARD_MODES
 
@@ -89,6 +90,10 @@ bool waitLongKeyPress(void);
 void setKeyboardMode(KeyboardMode mode);
 #else
 #define setKeyboardMode(mode)
+#endif
+
+#if !defined(KEYBOARD_MODES)
+void cancelKeyPress(void);
 #endif
 
 ViewEvent getKeyboardEvent(void);

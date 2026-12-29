@@ -108,7 +108,8 @@ Once installed, here are the essential controls:
 ### Navigation
 
 * **Press Left / Right:** Navigate menus
-* **Press OK** or **Short Hold Right:** Select / open the app list
+* **Short Hold Right:** Select / open the app list
+* **Press OK:** Select (in menus)
 * **Short Hold Left:** Go back
 
 ### System
@@ -122,10 +123,11 @@ Once installed, here are the essential controls:
 * **Press Right:** Switch secondary display
 * **Long Hold Left:** Reset measurement / dismiss alerts (in any app)
 * **Hold Left + Right:** Toggle pulse sound
+* **Press OK:** Turn off display
 
 ### Random generator
 
-* **Press OK:** Restart random generator
+* **Press OK** or **Short Hold Right:** Restart random generator
 
 ## Step 6: First Configuration
 

@@ -6,7 +6,7 @@
 * Added the **Cloud chamber** app, which draws a track for every detected pulse, inspired by the instrument that made radiation visible.
 * Added the **Intervals** app, which shows how much time passes between pulses, from 10 µs to 100 s.
 * **The controls are now the same everywhere**: the arrow keys change views, **Select** selects, **Back** goes back (in the measurement screens, it switches the secondary value), and holding **Back** resets the measurement. In History, the arrow keys change the time period.
-* Bosean FS-1000, Bosean FS-5000: In the measurement screens, the up key (FS-1000: **Mode**) now goes to the next view, and the down key (FS-1000: **Set**) switches the secondary value. On the Bosean FS-5000, **OK**, which used to switch it, opens the app list.
+* Bosean FS-1000, Bosean FS-5000: In the measurement screens, the up key (FS-1000: **Mode**) now goes to the next view, and the down key (FS-1000: **Set**) switches the secondary value. On the Bosean FS-5000, **OK**, which used to switch it, turns the display off.
 * GQ GMC-800, GQ GMC-800V2: In the measurement screens, the up key now goes to the next view, the down key switches the secondary value, and **Back** turns the display off.
 * Alerts can now be dismissed in any app, by holding **Back**.
 * **Lock mode** now shows a lock screen with the essentials: the instantaneous rate and the cumulative dose (FNIRSI GC-03: also the electric and magnetic fields). Unlocking returns to the app you were using.

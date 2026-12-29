@@ -24,4 +24,8 @@ void onPulseInterval(uint32_t interval, bool isValid);
 
 void showIntervalsView(void);
 
+#if defined(KEYBOARD_3_KEYS)
+bool isIntervalsViewShown(void);
+#endif
+
 #endif

@@ -470,7 +470,7 @@ void showEMFMeterView(void)
 }
 #endif
 
-#if defined(KEYBOARD_4_KEYS)
+#if !defined(KEYBOARD_5_KEYS)
 bool isHomeScreen(void)
 {
     return isViewShown(onMeasurementViewEvent) &&
