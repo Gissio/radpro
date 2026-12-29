@@ -17,6 +17,10 @@
 #define CLOUDCHAMBER_PHASE_NUM 4
 #define CLOUDCHAMBER_PHASE_ALL ((1 << CLOUDCHAMBER_PHASE_NUM) - 1)
 
+// Call this before drawing. On color displays, the pixels are then drawn only
+// once until the next call: the first tracks have priority.
+void startCloudChamberUpdate(void);
+
 void clearCloudChamber(void);
 
 // Turns on or off the pixels of trackNum tracks whose phase is in phaseMask. The

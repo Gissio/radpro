@@ -68,6 +68,8 @@ static void drawCloudChamber(void)
 {
     drawTitleBar(getString(STRING_CLOUD_CHAMBER));
 
+    startCloudChamberUpdate();
+
     if (cloudChamber.redrawRequested)
     {
         clearCloudChamber();
@@ -82,10 +84,18 @@ static void drawCloudChamber(void)
     }
     else if (cloudChamber.stepRequested)
     {
+#if defined(DISPLAY_COLOR)
+        // The new tracks go first, so that their pixels are not turned off:
+        // otherwise, they would blink
+        drawTracks(0, CLOUDCHAMBER_PHASE_ALL, true);
+#endif
+
         for (uint32_t i = 1; i <= CLOUDCHAMBER_PHASE_NUM; i++)
             drawTracks(i, 1 << cloudChamber.phase, false);
 
+#if defined(DISPLAY_MONOCHROME)
         drawTracks(0, CLOUDCHAMBER_PHASE_ALL, true);
+#endif
     }
 
     cloudChamber.redrawRequested = false;
