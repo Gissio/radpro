@@ -236,54 +236,41 @@ screenshot
 }
 
 
-# Title images (README, simulator page): background radiation (long enough
-# that the 10 minute history starts after power-on), then the last 30
-# seconds at 50 µSv/h (history, Dusk theme). Then the level drops to
-# 2.5 µSv/h, a warning (instantaneous rate, Night theme; statistics, Day
-# theme). The alert icon flashes with the heartbeat: screenshots land on
-# "on" seconds.
+# Title images: the README title, which links to the simulator, and the social
+# preview of the GitHub repository. They show the name and a screenshot at
+# background radiation (Dusk theme), over the tracks of the Cloud chamber.
 TITLE = SETUP + '''
-usvh 0.2
-press right
-press right
-wait 700
-usvh 50
-wait 31
-clock 12:32
 set displayTheme 1
-screenshot history
-usvh 2.5
-press left
-press left
-wait 20
-set displayTheme 2
-screenshot instantaneous
-press right
-press up
-press up
-press right
-set displayTheme 0
-screenshot statistics
+set instantaneousAveraging 1
+usvh 0.14
+wait 1290
+clock 12:32
+screenshot
 '''
 
-# Photo of a counter with a monochrome display (not generated)
-PHOTO = os.path.join(HERE, 'monochrome-photo.png')
-
-# Composite images: script, rows of tiles (screenshot names or image
-# files), and whether to add the "Try me!" ribbon
-COMPOSITES = {
-    'radpro-title-tryme': (TITLE, [['instantaneous', PHOTO], ['history', 'statistics']], True),
-    'radpro-media': (TITLE, [['instantaneous', 'history']], False),
+# Title images, and whether they have the button and rounded corners
+TITLES = {
+    'radpro-title-tryme': True,
+    'radpro-media': False,
 }
 
-# "Try me!" ribbon: a black band across the bottom right corner, between
-# the lines x + y = RIBBON_START and x + y = RIBBON_END (image pixels)
-RIBBON_START = 1840
-RIBBON_END = 2008
-RIBBON_TEXT = 'Try me!'
-RIBBON_FONT = os.path.join(os.environ.get('WINDIR', r'C:\Windows'), 'Fonts', 'arialbd.ttf')
-RIBBON_TEXT_LENGTH = 209
-RIBBON_TEXT_CENTRE = 319  # along the band, as x - y
+TITLE_SIZE = (1280, 640)
+TITLE_FONT = os.path.join(ROOT, 'fonts', 'NotoSans-SemiBold.ttf')
+TITLE_NAME = 'Rad Pro'
+TITLE_DESCRIPTION = ['Open-source firmware', 'for Geiger counters']
+TITLE_BUTTON = 'Try the simulator'
+TITLE_SCREEN = (588, 80)
+
+# Colors of the Dusk theme (ui/draw.c), and of the tracks
+TITLE_TEXT_COLOR = (0xb0, 0xb0, 0xb0)
+TITLE_BUTTON_COLOR = (0x84, 0xb3, 0xef)
+TITLE_FRAME_COLOR = (0x3d, 0x3d, 0x3d)
+TITLE_TRACK_COLOR = (0x78, 0x80, 0x8a)
+
+TITLE_TRACK_SEED = 0x123c123
+TITLE_TRACK_NUM = 90
+TITLE_TRACK_PIXEL_SIZE = 4
+TITLE_TRACK_AGES = (0, 0, 1, 0, 2, 0, 1, 3)  # in seconds: older tracks fade
 
 
 # Build
@@ -390,52 +377,110 @@ def highlight_rectangle(image, rectangle):
     return dimmed
 
 
-def add_ribbon(image):
-    """Draws the "Try me!" ribbon (antialiased) over the bottom right corner."""
-    width, height = image.size
+def get_next_random(value):
+    """getNextRandom() in ui/cloudchamber.c."""
+    value ^= (value << 13) & 0xffffffff
+    value ^= value >> 17
+    value ^= (value << 5) & 0xffffffff
+    return value
+
+
+def get_track_pixel_phase(x, y):
+    value = ((x + (y << 8)) * 0x9e3779b1) & 0xffffffff
+    value = ((value ^ (value >> 15)) * 0x85ebca77) & 0xffffffff
+    return value >> 30
+
+
+def draw_tracks(draw, avoid):
+    """Draws tracks like drawCloudChamberTracks() in ui/cloudchamber.c, except
+    those that touch the rectangles to avoid."""
+    size = TITLE_TRACK_PIXEL_SIZE
+    width, height = (value // size for value in TITLE_SIZE)
+    seed = TITLE_TRACK_SEED
+
+    for i in range(TITLE_TRACK_NUM):
+        age = TITLE_TRACK_AGES[i % len(TITLE_TRACK_AGES)]
+
+        seed = get_next_random(seed)
+        x = ((seed & 0xffff) * width) >> 16
+        y = ((seed >> 16) * height) >> 16
+
+        seed = get_next_random(seed)
+        thick = (seed & 0xff) < 90
+        length = 7 if thick else 30
+        dx = ((((seed >> 8) & 0xfff) * (2 * length + 1)) >> 12) - length
+        dy = (((seed >> 20) * (2 * length + 1)) >> 12) - length
+
+        if any((min(x, x + dx) * size < right) and ((max(x, x + dx) + 1) * size > left) and
+               (min(y, y + dy) * size < bottom) and ((max(y, y + dy) + 1) * size > top)
+               for left, top, right, bottom in avoid):
+            continue
+
+        # Bresenham's line algorithm
+        step_x = -1 if dx < 0 else 1
+        step_y = -1 if dy < 0 else 1
+        dx = abs(dx)
+        dy = abs(dy)
+        error = dx - dy
+        for _ in range(max(dx, dy) + 1):
+            pixels = [(x, y)]
+            if thick:
+                pixels.append((x + (dy > dx), y + (dy <= dx)))
+            for pixel_x, pixel_y in pixels:
+                if get_track_pixel_phase(pixel_x, pixel_y) >= age:
+                    left, top = pixel_x * size, pixel_y * size
+                    draw.rectangle((left, top, left + size - 1, top + size - 1),
+                                   fill=TITLE_TRACK_COLOR)
+
+            error2 = 2 * error
+            if error2 > -dy:
+                error -= dy
+                x += step_x
+            if error2 < dx:
+                error += dx
+                y += step_y
+
+
+def get_rounded_mask(size, radius):
+    """Returns an antialiased mask of a rounded rectangle."""
     supersampling = 4
+    mask = Image.new('L', (size[0] * supersampling, size[1] * supersampling))
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, mask.width - 1, mask.height - 1),
+                                           radius * supersampling, fill=255)
+    return mask.resize(size, Image.LANCZOS)
 
-    band = Image.new('L', (width * supersampling, height * supersampling))
-    corners = [(RIBBON_START - height, height), (width, RIBBON_START - width),
-               (width, RIBBON_END - width), (RIBBON_END - height, height)]
-    ImageDraw.Draw(band).polygon([(x * supersampling, y * supersampling) for x, y in corners],
-                                 fill=255)
-    band = band.resize((width, height), Image.LANCZOS)
-    image.paste((0, 0, 0), (0, 0, width, height), band)
 
-    # Font size: the text spans RIBBON_TEXT_LENGTH pixels
-    size = 10
-    while True:
-        font = ImageFont.truetype(RIBBON_FONT, size + 1)
-        left, top, right, bottom = font.getbbox(RIBBON_TEXT)
-        if right - left > RIBBON_TEXT_LENGTH:
-            break
-        size += 1
-    font = ImageFont.truetype(RIBBON_FONT, size)
-    left, top, right, bottom = font.getbbox(RIBBON_TEXT)
+def draw_title(screenshot, is_button):
+    image = Image.new('RGB', TITLE_SIZE)
+    draw = ImageDraw.Draw(image)
 
-    text = Image.new('L', (right - left + 8, bottom - top + 8))
-    ImageDraw.Draw(text).text((4 - left, 4 - top), RIBBON_TEXT, font=font, fill=255)
-    text = text.rotate(45, resample=Image.BICUBIC, expand=True)
+    # Without the button, the text is centered vertically
+    top = 0 if is_button else 45
 
-    # Centre: RIBBON_TEXT_CENTRE along the band, in the middle across it
-    across = (RIBBON_START + RIBBON_END) / 2
-    centre_x = (across + RIBBON_TEXT_CENTRE) / 2
-    centre_y = (across - RIBBON_TEXT_CENTRE) / 2
-    position = (round(centre_x - text.width / 2), round(centre_y - text.height / 2))
-    image.paste(Image.new('RGB', text.size, (255, 255, 255)), position, text)
+    draw_tracks(draw, [(60, top + 164, 540, top + 300),
+                       (60, top + 300, 530, top + (508 if is_button else 410))])
+
+    draw.text((72, top + 176), TITLE_NAME, font=ImageFont.truetype(TITLE_FONT, 116),
+              fill=(255, 255, 255), anchor='lt')
+    for i, line in enumerate(TITLE_DESCRIPTION):
+        draw.text((76, top + 308 + 50 * i), line, font=ImageFont.truetype(TITLE_FONT, 38),
+                  fill=TITLE_TEXT_COLOR, anchor='lt')
+
+    if is_button:
+        button = Image.new('RGB', (330, 68), TITLE_BUTTON_COLOR)
+        image.paste(button, (76, 424), get_rounded_mask(button.size, 34))
+        draw.text((241, 457), TITLE_BUTTON, font=ImageFont.truetype(TITLE_FONT, 32),
+                  fill=(0, 0, 0), anchor='mm')
+
+    screen = upscale(screenshot)
+    frame = Image.new('RGB', (screen.width + 12, screen.height + 12), TITLE_FRAME_COLOR)
+    x, y = TITLE_SCREEN
+    image.paste(frame, (x - 6, y - 6), get_rounded_mask(frame.size, 18))
+    image.paste(screen, (x, y), get_rounded_mask(screen.size, 12))
+
+    if is_button:
+        image.putalpha(get_rounded_mask(image.size, 24))
     return image
-
-
-def compose(tiles, layout, ribbon):
-    rows = [[Image.open(tile).convert('RGB') if tile.endswith('.png') else upscale(tiles[tile])
-             for tile in row] for row in layout]
-    tile_width, tile_height = rows[0][0].size
-    image = Image.new('RGB', (tile_width * len(rows[0]), tile_height * len(rows)))
-    for y, row in enumerate(rows):
-        for x, tile in enumerate(row):
-            image.paste(tile, (x * tile_width, y * tile_height))
-    return add_ribbon(image) if ribbon else image
 
 
 def main():
@@ -446,11 +491,11 @@ def main():
     args = parser.parse_args()
 
     if args.list:
-        print('\n'.join(list(SCENARIOS) + list(COMPOSITES)))
+        print('\n'.join(list(SCENARIOS) + list(TITLES)))
         return
 
-    names = args.names or (list(SCENARIOS) + list(COMPOSITES))
-    unknown = [name for name in names if name not in SCENARIOS and name not in COMPOSITES]
+    names = args.names or (list(SCENARIOS) + list(TITLES))
+    unknown = [name for name in names if name not in SCENARIOS and name not in TITLES]
     if unknown:
         sys.exit('unknown image: ' + ', '.join(unknown))
 
@@ -460,7 +505,7 @@ def main():
         print('Building...')
         exe = build(directory)
 
-        # Composites sharing a script run it once
+        # Images sharing a script run it once
         runs = {}
 
         def run(name, script):
@@ -475,8 +520,7 @@ def main():
                 if highlight:
                     image = highlight_rectangle(image, tuple(value * SCALE for value in highlight))
             else:
-                script, layout, ribbon = COMPOSITES[name]
-                image = compose(run(name, script), layout, ribbon)
+                image = draw_title(run(name, TITLE)['screenshot'], TITLES[name])
 
             path = os.path.join(args.out, name + '.png')
             image.save(path)

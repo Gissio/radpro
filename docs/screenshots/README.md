@@ -13,6 +13,6 @@ python generate.py --list
 
 Each screenshot is a script in `SCENARIOS` in `generate.py`, starting from a freshly powered-on counter with default settings. The script commands are listed in `harness.c`; `clock HH:MM` sets the time shown in the title bar. Optionally, a rectangle can be highlighted: the rest of the image is dimmed.
 
-The title images are `COMPOSITES`: one script takes several named screenshots (`screenshot NAME`), which are laid out as 640×480 tiles. The title image also uses [monochrome-photo.png](monochrome-photo.png), a photo of a counter with a monochrome display, and gets the "Try me!" ribbon (Arial Bold). The title image used by the README is served by the simulator website, so copy it there after regenerating it.
+The title images (1280×640) show a screenshot next to the name, over Cloud chamber tracks drawn like the firmware does. Their texts are at `TITLE` in `generate.py`. After regenerating them, copy `radpro-title-tryme.png` to the simulator website, which serves it to the README, and upload `radpro-media.png` in the settings of the GitHub repository (**Social preview**).
 
 Needs gcc on the PATH (on Windows, MSYS2 UCRT64; run it from PowerShell or cmd) and Pillow.
