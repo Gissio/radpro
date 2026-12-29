@@ -20,7 +20,7 @@ Technical notes for developers. To install Rad Pro, see the [installation guide]
 | Pin | Mode | Signal | Notes |
 | --- | --- | --- | --- |
 | PA1 | Input | TUBE_DET2 | Not used by Rad Pro |
-| PA2 | AF (USART2) | USART_TX | |
+| PA2 | AF (USART2); input with pull-up between responses | USART_TX | Driving it all the time would power the USB-to-serial converter after unplugging USB |
 | PA3 | AF (USART2), pull-down | USART_RX | High while the USB-to-serial mod is connected |
 | PA4 | Analog | PWR_BAT | |
 | PA5 | Input, pull-up | PWR_CHRG | Not used by Rad Pro |

@@ -33,6 +33,15 @@
 #define USART_RX_MODE GPIO_MODE_INPUT_FLOATING
 #endif
 
+static void driveTX(void)
+{
+#if defined(STM32F0) || defined(STM32G0) || defined(STM32L4)
+    gpio_setup_af(USART_TX_PORT, USART_TX_PIN, GPIO_OUTPUTTYPE_PUSHPULL, GPIO_OUTPUTSPEED_50MHZ, GPIO_PULL_FLOATING, USART_TX_AF);
+#elif defined(STM32F1)
+    gpio_setup(USART_TX_PORT, USART_TX_PIN, GPIO_MODE_OUTPUT_50MHZ_AF_PUSHPULL);
+#endif
+}
+
 void openComm(void)
 {
     // RCC
@@ -42,11 +51,10 @@ void openComm(void)
     // GPIO
 #if defined(STM32F0) || defined(STM32G0) || defined(STM32L4)
     gpio_setup_af(USART_RX_PORT, USART_RX_PIN, GPIO_OUTPUTTYPE_PUSHPULL, GPIO_OUTPUTSPEED_50MHZ, USART_RX_PULL, USART_RX_AF);
-    gpio_setup_af(USART_TX_PORT, USART_TX_PIN, GPIO_OUTPUTTYPE_PUSHPULL, GPIO_OUTPUTSPEED_50MHZ, GPIO_PULL_FLOATING, USART_TX_AF);
 #elif defined(STM32F1)
     gpio_setup(USART_RX_PORT, USART_RX_PIN, USART_RX_MODE);
-    gpio_setup(USART_TX_PORT, USART_TX_PIN, GPIO_MODE_OUTPUT_50MHZ_AF_PUSHPULL);
 #endif
+    driveTX();
 
     // USART
     usart_setup_8n1(USART_INTERFACE, (USART_APB_FREQUENCY + COMM_SERIAL_BAUDRATE / 2) / COMM_SERIAL_BAUDRATE);
@@ -95,6 +103,10 @@ void transmitComm(void)
     COMM_BARRIER();
 
     comm.state = COMM_TX;
+
+#if defined(PWR_USB_USART)
+    driveTX();
+#endif
 
     usart_enable_transmit_interrupt(USART_INTERFACE);
 }
@@ -619,6 +631,21 @@ void initCommHardware(void)
 
 void pollComm(void)
 {
+#if defined(PWR_USB_USART)
+    // Between responses, a pull-up keeps the TX line high: driving it would
+    // power the serial adapter after unplugging USB, and its TX line would stay
+    // high
+    if (comm.open &&
+        (comm.state == COMM_RX) &&
+        usart_is_transmission_complete(USART_INTERFACE))
+    {
+#if defined(STM32F0) || defined(STM32G0) || defined(STM32L4)
+        gpio_setup_input(USART_TX_PORT, USART_TX_PIN, GPIO_PULL_PULLUP);
+#elif defined(STM32F1)
+        gpio_setup(USART_TX_PORT, USART_TX_PIN, GPIO_MODE_INPUT_PULLUP);
+#endif
+    }
+#endif
 }
 
 #endif

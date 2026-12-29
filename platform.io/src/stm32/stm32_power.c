@@ -76,9 +76,6 @@ void setPowerEnabled(bool value)
 // times while it sends data: ignore changes that do not last. Connecting is
 // faster, as it must fit between the requests of a host that keeps trying, and
 // immediate at startup.
-//
-// The USB-to-serial mod powers the device like the batteries do, so batteries
-// also power the adapter: with them, the line stays high after unplugging USB.
 #define USB_CONNECT_TICKS ((uint32_t)(0.05 * SYSTICK_FREQUENCY))
 #define USB_DISCONNECT_TICKS ((uint32_t)(1.0 * SYSTICK_FREQUENCY))
 
