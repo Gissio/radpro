@@ -19,6 +19,7 @@
 * FNIRSI GC-01: When powered from USB without a battery, the counter should no longer vibrate and wake the screen at random. As a result, it takes 2 to 3 seconds to notice that USB was unplugged.
 * GQ GMC-800V2: The firmware now has 4 kB more space, taken from the data log. Download the data log before updating.
 * The counter now shows **Update mode** while its firmware is being updated.
+* The Statistics screen now right-aligns the values, so labels have more room and are no longer cut in most cases.
 * Monochrome displays: The battery icon now shows a lightning bolt while USB is connected.
 * FS2011: Removed **Data mode**. With the USB-to-serial mod, communications are now enabled automatically while USB is connected.
 * FS2011: Added the `START bootloader` command, which allows updating over the serial port (see the developer's manual).

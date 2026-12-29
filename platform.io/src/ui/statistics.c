@@ -20,21 +20,8 @@
 #define STATISTICS_TOPMARGIN_HEIGHT ((CONTENT_HEIGHT - STATISTICS_LINES_HEIGHT) / 2)
 #define STATISTICS_BOTTOMMARGIN_HEIGHT (CONTENT_HEIGHT - STATISTICS_TOPMARGIN_HEIGHT - STATISTICS_LINES_HEIGHT)
 #define STATISTICS_KEY_LEFT 0
-#if defined(DISPLAY_128X64)
-#define STATISTICS_KEY_WIDTH (CONTENT_WIDTH / 2 - FONT_SMALL_LINE_HEIGHT / 2)
-#elif defined(DISPLAY_320X240)
-#define STATISTICS_KEY_WIDTH (CONTENT_WIDTH / 2 - FONT_SMALL_LINE_HEIGHT / 2)
-#elif defined(DISPLAY_240X320)
-#if defined(DISPLAY_125PPI)
-#define STATISTICS_KEY_WIDTH (CONTENT_WIDTH / 2 - FONT_SMALL_LINE_HEIGHT / 2)
-#else
-#define STATISTICS_KEY_WIDTH 72
-#endif
-#endif
 #define STATISTICS_KEY_OFFSETX PADDING_LEFT
-#define STATISTICS_VALUE_LEFT STATISTICS_KEY_WIDTH
-#define STATISTICS_VALUE_WIDTH (CONTENT_WIDTH - STATISTICS_KEY_WIDTH)
-#define STATISTICS_VALUE_OFFSETX (FONT_SMALL_LINE_HEIGHT / 2)
+#define STATISTICS_VALUE_GAP (FONT_SMALL_LINE_HEIGHT / 3)
 
 static cstring statisticsKeyStrings[] = {
 #if defined(DISPLAY_LANDSCAPE)
@@ -159,15 +146,22 @@ void drawStatistics(void)
             break;
         }
 
+        // The value is right-aligned, the key gets the remaining width
+        int32_t keyWidth = CONTENT_WIDTH;
+        if (statisticsType[i] != STATISTICS_TITLE)
+        {
+            keyWidth -= PADDING_RIGHT + STATISTICS_VALUE_GAP + getTextWidth(value) + getTextWidth(unitString);
+            if (keyWidth < 0)
+                keyWidth = 0;
+        }
+
         // Key
         rectangle = (mr_rectangle_t){
             STATISTICS_KEY_LEFT,
             y,
-            STATISTICS_KEY_WIDTH,
+            keyWidth,
             STATISTICS_LINE_HEIGHT,
         };
-        if (statisticsType[i] == STATISTICS_TITLE)
-            rectangle.width = CONTENT_WIDTH;
 
         offset = (mr_point_t){
             STATISTICS_KEY_OFFSETX,
@@ -188,9 +182,9 @@ void drawStatistics(void)
         // Value
         if (statisticsType[i] != STATISTICS_TITLE)
         {
-            rectangle.x = STATISTICS_VALUE_LEFT;
-            rectangle.width = STATISTICS_VALUE_WIDTH;
-            offset.x = STATISTICS_VALUE_OFFSETX;
+            rectangle.x = keyWidth;
+            rectangle.width = CONTENT_WIDTH - keyWidth;
+            offset.x = STATISTICS_VALUE_GAP;
             drawValueAndUnit(value, unitString, &rectangle, &offset, COLOR_INSTRUMENT_ENHANCED_SECONDARY);
         }
 
