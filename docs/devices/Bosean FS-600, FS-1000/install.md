@@ -2,7 +2,7 @@
 
 This guide explains how to install **Rad Pro** on Bosean FS-600 and FS-1000 Geiger counters.
 
-If Rad Pro is already installed on your device, you can upgrade using the [Rad Pro web installer](https://gissio.github.io/radpro-installer/).
+If Rad Pro is already installed on your device, see [Updating Rad Pro](#updating-rad-pro).
 
 ## What You'll Need
 
