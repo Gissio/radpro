@@ -189,11 +189,7 @@ bool getTubeDefaultHVDutyCycle(float *value)
 
 // Communications
 
-#if defined(CH32)
-const char *const commId = "FNIRSI GC-01 (CH32F103C8);" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
-#elif defined(APM32)
-const char *const commId = "FNIRSI GC-01 (APM32F103CB);" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
-#endif
+const char *const commId = DEVICE_NAME ";" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
 
 // Keyboard
 

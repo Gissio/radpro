@@ -30,13 +30,18 @@ ERASE = 0x43
 BLOCK_SIZE = 256
 PAGE_TRIES = 3
 
-# Device name: loader, flash base, flash size, flash page size
+RECONNECT_TIMEOUT = 10
+
+# Device name: loader, flash base, flash size, flash page size, firmware offset,
+# whether the microcontroller is the USB device
 DEVICES = {
-    "FS2011 (STM32F051C8)": ("loader-fs2011-stm32f051c8", 0x08000000, 0x10000, 0x400),
-    "FS2011 (GD32F150C8)": ("loader-fs2011-gd32f150c8", 0x08000000, 0x10000, 0x400),
-    "FS2011 (GD32F103C8)": ("loader-fs2011-gd32f103c8", 0x08000000, 0x10000, 0x400),
-    "Bosean FS-600": ("loader-bosean-fs600", 0x08000000, 0x20000, 0x800),
-    "Bosean FS-1000": ("loader-bosean-fs1000", 0x08000000, 0x20000, 0x800),
+    "FS2011 (STM32F051C8)": ("loader-fs2011-stm32f051c8", 0x08000000, 0x10000, 0x400, 0, False),
+    "FS2011 (GD32F150C8)": ("loader-fs2011-gd32f150c8", 0x08000000, 0x10000, 0x400, 0, False),
+    "FS2011 (GD32F103C8)": ("loader-fs2011-gd32f103c8", 0x08000000, 0x10000, 0x400, 0, False),
+    "Bosean FS-600": ("loader-bosean-fs600", 0x08000000, 0x20000, 0x800, 0, False),
+    "Bosean FS-1000": ("loader-bosean-fs1000", 0x08000000, 0x20000, 0x800, 0, False),
+    "FNIRSI GC-01 (CH32F103C8)": ("loader-fnirsi-gc01_ch32f103r8", 0x08000000, 0x10000, 0x400, 0x4000, True),
+    "FNIRSI GC-01 (APM32F103CB)": ("loader-fnirsi-gc01_apm32f103rb", 0x08000000, 0x20000, 0x400, 0x4000, True),
 }
 
 
@@ -63,6 +68,24 @@ def request(port, command):
     response = port.readline().decode("ascii", "replace").strip()
 
     return response[2:].strip() if response.startswith("OK") else None
+
+
+def reconnect(port, parity):
+    """Waits for a USB device to come back, after it restarts its USB"""
+
+    port.close()
+    port.parity = parity
+    time.sleep(0.5)
+
+    end = time.monotonic() + RECONNECT_TIMEOUT
+    while True:
+        try:
+            port.open()
+            return
+        except serial.SerialException:
+            if time.monotonic() > end:
+                raise
+            time.sleep(0.1)
 
 
 def xor(data):
@@ -165,10 +188,10 @@ def get_crc(data):
     return crc
 
 
-def check_firmware(firmware, name, flash, page_size):
+def check_firmware(firmware, name, flash, page_size, offset):
     """Checks that a firmware suits the device and its stored settings"""
 
-    if not firmware or len(firmware) % page_size or len(firmware) > len(flash):
+    if not firmware or len(firmware) % page_size or len(firmware) > len(flash) - offset:
         raise BootloaderError("wrong firmware size")
     if get_crc(firmware[:-4]) != int.from_bytes(firmware[-4:], "little"):
         raise BootloaderError("wrong firmware checksum (is it signed?)")
@@ -176,7 +199,8 @@ def check_firmware(firmware, name, flash, page_size):
         raise BootloaderError("the firmware is for another device")
     # Location of the settings, which is written by sign.py. An unfinished
     # update has no firmware to compare with.
-    if flash[:page_size] != b"\xff" * page_size and firmware[0x20:0x28] != flash[0x20:0x28]:
+    installed = flash[offset : offset + page_size]
+    if installed != b"\xff" * page_size and firmware[0x20:0x28] != installed[0x20:0x28]:
         raise BootloaderError("the firmware stores the settings elsewhere")
 
 
@@ -192,7 +216,9 @@ def write_page(loader, flash_base, page, data):
     for i in range(PAGE_TRIES):
         try:
             loader.erase(page)
-            for j in range(0, page_size, BLOCK_SIZE):
+            # Backwards: a manufacturer's bootloader stays active until the start
+            # of the firmware is written
+            for j in reversed(range(0, page_size, BLOCK_SIZE)):
                 if data[j : j + BLOCK_SIZE] != b"\xff" * BLOCK_SIZE:
                     loader.write_memory(address + j, data[j : j + BLOCK_SIZE])
             if read_page(loader, address, page_size) == data:
@@ -209,15 +235,15 @@ def write_page(loader, flash_base, page, data):
     raise BootloaderError(f"can't write page {page}")
 
 
-def install(loader, flash_base, page_size, firmware):
+def install(loader, flash_base, page_size, firmware, first_page):
     """Installs a firmware. The first page is written last: until then, the
     firmware does not start."""
 
     pages = [firmware[i : i + page_size] for i in range(0, len(firmware), page_size)]
 
-    loader.erase(0)
+    loader.erase(first_page)
     for page in list(range(1, len(pages))) + [0]:
-        write_page(loader, flash_base, page, pages[page])
+        write_page(loader, flash_base, first_page + page, pages[page])
         print(f"\rInstalling: {100 * (page or len(pages)) // len(pages)}%", end="", flush=True)
     print()
 
@@ -277,6 +303,9 @@ def test_bootloader(port, build_path, output, firmware=None, page_test=False):
         # Let the serial adapter send its buffer before changing the parity
         time.sleep(0.2)
 
+        if DEVICES[name][5]:
+            reconnect(port, serial.PARITY_EVEN)
+
     port.parity = serial.PARITY_EVEN
     if not loader.sync():
         raise BootloaderError("the loader doesn't answer")
@@ -286,10 +315,10 @@ def test_bootloader(port, build_path, output, firmware=None, page_test=False):
     print(f"Loader: {name}, commands " + " ".join(f"{c:02x}" for c in commands))
     if name not in DEVICES:
         raise BootloaderError("this device is not supported")
-    _, flash_base, flash_size, page_size = DEVICES[name]
+    _, flash_base, flash_size, page_size, offset, is_usb = DEVICES[name]
 
     flash = read_flash(loader, flash_base, flash_size)
-    if flash[:page_size] != b"\xff" * page_size:
+    if flash[offset : offset + page_size] != b"\xff" * page_size:
         with open(output, "wb") as f:
             f.write(flash)
         print("Saved to " + output)
@@ -300,16 +329,22 @@ def test_bootloader(port, build_path, output, firmware=None, page_test=False):
         test_page(loader, flash_base, page_size, flash)
 
     if firmware:
-        check_firmware(firmware, name, flash, page_size)
-        install(loader, flash_base, page_size, firmware)
+        check_firmware(firmware, name, flash, page_size, offset)
+        install(loader, flash_base, page_size, firmware, offset // page_size)
 
-        if read_flash(loader, flash_base, flash_size) != firmware + flash[len(firmware) :]:
+        if read_flash(loader, flash_base, flash_size) != flash[:offset] + firmware + flash[offset + len(firmware) :]:
             raise BootloaderError("verification failed: do not disconnect the device, and try again")
         print("Verified: the firmware is correct, and nothing else has changed")
 
     # Restart the device
-    loader.go(flash_base)
-    port.parity = serial.PARITY_NONE
+    loader.go(flash_base + offset)
+    if is_usb:
+        reconnect(port, serial.PARITY_NONE)
+        # Wait for the firmware to start
+        time.sleep(2)
+        print("Restarted: " + (request(port, "GET deviceId") or "no answer"))
+    else:
+        port.parity = serial.PARITY_NONE
 
 
 def main():

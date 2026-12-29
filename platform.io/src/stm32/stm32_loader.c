@@ -7,8 +7,8 @@
  * License: MIT
  */
 
-// This program accesses the flash memory of the device, over the serial port,
-// to update the firmware. It is run from RAM by the receiver in the firmware
+// This program accesses the flash memory of the device, over the serial port or
+// USB, to update the firmware. It is run from RAM by the receiver in the firmware
 // (stm32_bootloader.c), and is built by the loader environments of
 // platformio.ini.
 //
@@ -24,6 +24,11 @@
 
 #include "../peripherals/flash.h"
 #include "../stm32/device.h"
+#include "../stm32/stm32_restart.h"
+#if defined(USB_INTERFACE)
+#include "../stm32/stm32_usb.h"
+#include "../system/events.h"
+#endif
 
 #define LOADER_BAUDRATE 115200
 
@@ -40,9 +45,14 @@
 #define LOADER_WRITE 0x31
 #define LOADER_ERASE 0x43
 
-// Polls of the serial port before giving up on a byte (about 1 s at 8 MHz), and
-// number of times this can happen between commands before restarting
+// Polls of the serial port (at 8 MHz) or USB (at 72 MHz) before giving up on a
+// byte (about 1 s), and number of times this can happen between commands before
+// restarting
+#if defined(USB_INTERFACE)
+#define LOADER_RECEIVE_POLLS 1000000
+#else
 #define LOADER_RECEIVE_POLLS 250000
+#endif
 #define LOADER_IDLE_TIMEOUTS 30
 
 #define FLASH_END (FLASH_BASE_ + FLASH_SIZE_)
@@ -54,6 +64,70 @@ static const char deviceName[] = DEVICE_NAME;
 
 // Whether flash memory was erased: the firmware may not work
 static bool erased;
+
+#if defined(USB_INTERFACE)
+
+// USB
+
+// Shorter than a USB packet: the host waits for more data after a full packet
+static uint8_t sendBuffer[USB_DATA_PACKETSIZE_MAX - 1];
+static uint32_t sendCount;
+
+// Used by initUSB()
+void sleep(uint32_t value)
+{
+    // At least 4 cycles per loop
+    for (volatile uint32_t i = value * (SYSCLK_FREQUENCY / 4000); i; i--)
+        iwdg_reload();
+}
+
+void onUSBDisconnect(void)
+{
+}
+
+void onUSBData(usbd_device *dev, uint8_t event, uint8_t ep)
+{
+    onUSBPolledData(dev, event, ep);
+}
+
+static void flushSend(void)
+{
+    // The data is lost if the host does not read it
+    for (uint32_t i = 0; sendCount && (i < LOADER_RECEIVE_POLLS); i++)
+    {
+        iwdg_reload();
+
+        if (usbd_ep_write(&usbDevice, USB_DATA_TRANSMIT_ENDPOINT, sendBuffer, sendCount) >= 0)
+            break;
+    }
+    sendCount = 0;
+}
+
+static void sendByte(uint8_t value)
+{
+    sendBuffer[sendCount++] = value;
+    if (sendCount == sizeof(sendBuffer))
+        flushSend();
+}
+
+// Returns a byte, or -1 on timeout
+static int32_t receiveByte(void)
+{
+    flushSend();
+
+    for (uint32_t i = 0; i < LOADER_RECEIVE_POLLS; i++)
+    {
+        iwdg_reload();
+
+        int32_t value = pollUSB();
+        if (value >= 0)
+            return value;
+    }
+
+    return -1;
+}
+
+#else
 
 // Serial port
 
@@ -79,6 +153,8 @@ static void sendByte(uint8_t value)
 {
     usart_send_blocking(USART_INTERFACE, value);
 }
+
+#endif
 
 // Receives data followed by a checksum, which is the exclusive or of the data
 // and the initial value
@@ -204,19 +280,19 @@ static void processErase(void)
     acknowledge(valid);
 }
 
-// Lets the watchdog reset the device: the firmware then powers on by itself
-static __attribute__((noreturn)) void restart(void)
-{
-    while (true)
-        ;
-}
-
 // Only supports the address of the firmware, which restarts the device
 static void processGo(void)
 {
     uint32_t address = receiveAddress();
     if (acknowledge(address == FIRMWARE_BASE))
+    {
+#if defined(USB_INTERFACE)
+        // Let the host read the acknowledgement
+        flushSend();
+        sleep(50);
+#endif
         restart();
+    }
 }
 
 static __attribute__((noreturn)) void processCommands(void)
@@ -287,6 +363,10 @@ static __attribute__((noreturn)) void processCommands(void)
 static __attribute__((noreturn)) void startLoader(void);
 
 extern uint32_t _estack;
+#if defined(USB_INTERFACE)
+extern uint32_t _sbss;
+extern uint32_t _ebss;
+#endif
 
 #if defined(STM32G0)
 // Handles damaged flash words: the one in the firmware may be erased
@@ -315,9 +395,21 @@ static __attribute__((noreturn)) void startLoader(void)
     SCB->VTOR = (uint32_t)&loaderVectorTable;
 #endif
 
+#if defined(USB_INTERFACE)
+    memset(&_sbss, 0, (uint32_t)&_ebss - (uint32_t)&_sbss);
+
+    // Turn off USB, which the firmware left on: otherwise it keeps its pins, and
+    // the host does not notice the disconnection
+    set_bits(RCC->APB1RSTR, RCC_APB1RSTR_USBRST);
+    clear_bits(RCC->APB1RSTR, RCC_APB1RSTR_USBRST);
+    clear_bits(RCC->APB1ENR, RCC_APB1ENR_USBEN);
+
+    initUSB();
+#else
     erased = false;
 
     usart_setup_8e1(USART_INTERFACE, (USART_APB_FREQUENCY + LOADER_BAUDRATE / 2) / LOADER_BAUDRATE);
+#endif
 
     processCommands();
 }

@@ -9,6 +9,12 @@
 
 #include "stm32-ext.h"
 
+#if defined(CH32)
+#define DEVICE_NAME "FNIRSI GC-01 (CH32F103C8)"
+#elif defined(APM32)
+#define DEVICE_NAME "FNIRSI GC-01 (APM32F103CB)"
+#endif
+
 #define SYSCLK_FREQUENCY 72000000
 #define AHB_FREQUENCY (SYSCLK_FREQUENCY / 1)
 #define APB1_FREQUENCY (AHB_FREQUENCY / 2)
@@ -94,3 +100,8 @@
 #define USB_WAKEUP_PIN 18
 #define USB_WAKEUP_IRQ OTG_FS_WKUP_IRQn
 #define USB_WAKEUP_IRQ_HANDLER OTG_FS_WKUP_IRQHandler
+
+// RAM for the loader: from the end of the firmware's variables (checked by the
+// linker script) to its stack
+#define BOOTLOADER_PROGRAM_BASE 0x20003400
+#define BOOTLOADER_PROGRAM_SIZE 0x1800
