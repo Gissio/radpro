@@ -26,66 +26,70 @@
 
 // Each second draws one track per pulse, and turns off a quarter of the
 // pixels of the tracks of the previous seconds. The tracks are not stored:
-// they are drawn again from their random seed.
+// they are drawn again from the pulse counts.
 static struct
 {
-    uint32_t pulseCount;
+    // At the end of each second, latest first
+    uint32_t pulseCounts[CLOUDCHAMBER_PHASE_NUM + 2];
 
-    bool clearRequested;
-    bool stepRequested;
-
+    // Phase turned off in the latest second
     uint32_t phase;
-    uint32_t seed;
-    uint32_t trackNum;
-    struct
-    {
-        uint32_t seed;
-        uint32_t trackNum;
-    } seconds[CLOUDCHAMBER_PHASE_NUM];
+
+    bool redrawRequested;
+    bool stepRequested;
 } cloudChamber;
 
 static void updateCloudChamber(void)
 {
-    uint32_t pulseCount = getTubePulseCount();
-    cloudChamber.trackNum = MIN(pulseCount - cloudChamber.pulseCount, CLOUDCHAMBER_TRACKS_MAX);
-    cloudChamber.pulseCount = pulseCount;
+    memmove(cloudChamber.pulseCounts + 1, cloudChamber.pulseCounts,
+            sizeof(cloudChamber.pulseCounts) - sizeof(cloudChamber.pulseCounts[0]));
+    cloudChamber.pulseCounts[0] = getTubePulseCount();
+
+    cloudChamber.phase = (cloudChamber.phase + 1) % CLOUDCHAMBER_PHASE_NUM;
 
     cloudChamber.stepRequested = true;
 
-    // The tracks on the display were lost
+    // The view is not being drawn
     if (isLockModeEnabled() || !isDisplayEnabled())
-        cloudChamber.clearRequested = true;
+        cloudChamber.redrawRequested = true;
+}
+
+// Draws the tracks detected a number of seconds ago
+static void drawTracks(uint32_t second, uint32_t phaseMask, bool on)
+{
+    uint32_t pulseCount = cloudChamber.pulseCounts[second];
+    uint32_t trackNum = MIN(pulseCount - cloudChamber.pulseCounts[second + 1], CLOUDCHAMBER_TRACKS_MAX);
+
+    // The multiplication spreads the seeds of similar pulse counts
+    drawCloudChamberTracks(pulseCount * 0x9e3779b1, trackNum, phaseMask, on);
 }
 
 static void drawCloudChamber(void)
 {
     drawTitleBar(getString(STRING_CLOUD_CHAMBER));
 
-    if (cloudChamber.clearRequested)
+    if (cloudChamber.redrawRequested)
     {
-        cloudChamber.clearRequested = false;
-        cloudChamber.stepRequested = false;
-
-        cloudChamber.seed = ~cloudChamber.pulseCount;
-        memset(cloudChamber.seconds, 0, sizeof(cloudChamber.seconds));
-
         clearCloudChamber();
+
+        uint32_t phaseMask = CLOUDCHAMBER_PHASE_ALL;
+        for (uint32_t i = 0; i < CLOUDCHAMBER_PHASE_NUM; i++)
+        {
+            drawTracks(i, phaseMask, true);
+
+            phaseMask &= ~(1 << ((cloudChamber.phase - i) % CLOUDCHAMBER_PHASE_NUM));
+        }
+    }
+    else if (cloudChamber.stepRequested)
+    {
+        for (uint32_t i = 1; i <= CLOUDCHAMBER_PHASE_NUM; i++)
+            drawTracks(i, 1 << cloudChamber.phase, false);
+
+        drawTracks(0, CLOUDCHAMBER_PHASE_ALL, true);
     }
 
-    if (!cloudChamber.stepRequested)
-        return;
+    cloudChamber.redrawRequested = false;
     cloudChamber.stepRequested = false;
-
-    uint32_t phase = cloudChamber.phase;
-    for (uint32_t i = 0; i < CLOUDCHAMBER_PHASE_NUM; i++)
-        drawCloudChamberTracks(cloudChamber.seconds[i].seed, cloudChamber.seconds[i].trackNum, phase);
-
-    // The oldest second is now completely off
-    cloudChamber.seconds[phase].seed = cloudChamber.seed;
-    cloudChamber.seconds[phase].trackNum = cloudChamber.trackNum;
-    cloudChamber.seed = drawCloudChamberTracks(cloudChamber.seed, cloudChamber.trackNum, CLOUDCHAMBER_PHASE_NUM);
-
-    cloudChamber.phase = (phase + 1) % CLOUDCHAMBER_PHASE_NUM;
 }
 
 static void onCloudChamberViewEvent(ViewEvent event)
@@ -115,8 +119,10 @@ static void onCloudChamberViewEvent(ViewEvent event)
 
 void showCloudChamberView(void)
 {
-    cloudChamber.pulseCount = getTubePulseCount();
-    cloudChamber.clearRequested = true;
+    // Start without tracks
+    for (uint32_t i = 0; i < ARRAY_SIZE(cloudChamber.pulseCounts); i++)
+        cloudChamber.pulseCounts[i] = getTubePulseCount();
+    cloudChamber.redrawRequested = true;
 
     showView(onCloudChamberViewEvent);
 }

@@ -54,20 +54,17 @@ static uint32_t getNextRandom(uint32_t value)
     return value;
 }
 
-static void drawCloudChamberPixel(int32_t x, int32_t y, uint32_t phase)
+static void drawCloudChamberPixel(int32_t x, int32_t y, uint32_t phaseMask)
 {
     if (((uint32_t)x >= CLOUDCHAMBER_WIDTH) ||
         ((uint32_t)y >= CLOUDCHAMBER_HEIGHT))
         return;
 
-    if (phase < CLOUDCHAMBER_PHASE_NUM)
-    {
-        // Every pixel has a fixed phase, spread like noise
-        uint32_t hash = (x + (y << 8)) * 0x9e3779b1;
-        hash = (hash ^ (hash >> 15)) * 0x85ebca77;
-        if ((hash >> 30) != phase)
-            return;
-    }
+    // Every pixel has a fixed phase, spread like noise
+    uint32_t hash = (x + (y << 8)) * 0x9e3779b1;
+    hash = (hash ^ (hash >> 15)) * 0x85ebca77;
+    if (!((phaseMask >> (hash >> 30)) & 1))
+        return;
 
     drawRectangle(&(mr_rectangle_t){CONTENT_LEFT + x * CLOUDCHAMBER_PIXEL_SIZE,
                                     CONTENT_TOP + y * CLOUDCHAMBER_PIXEL_SIZE,
@@ -75,9 +72,9 @@ static void drawCloudChamberPixel(int32_t x, int32_t y, uint32_t phase)
                                     CLOUDCHAMBER_PIXEL_SIZE});
 }
 
-uint32_t drawCloudChamberTracks(uint32_t seed, uint32_t trackNum, uint32_t phase)
+void drawCloudChamberTracks(uint32_t seed, uint32_t trackNum, uint32_t phaseMask, bool on)
 {
-    setCloudChamberColor(phase == CLOUDCHAMBER_PHASE_NUM);
+    setCloudChamberColor(on);
 
     for (; trackNum; trackNum--)
     {
@@ -100,9 +97,9 @@ uint32_t drawCloudChamberTracks(uint32_t seed, uint32_t trackNum, uint32_t phase
 
         for (int32_t i = MAX(dx, dy); i >= 0; i--)
         {
-            drawCloudChamberPixel(x, y, phase);
+            drawCloudChamberPixel(x, y, phaseMask);
             if (thick)
-                drawCloudChamberPixel(x + (dy > dx), y + (dy <= dx), phase);
+                drawCloudChamberPixel(x + (dy > dx), y + (dy <= dx), phaseMask);
 
             int32_t error2 = 2 * error;
             if (error2 > -dy)
@@ -117,8 +114,6 @@ uint32_t drawCloudChamberTracks(uint32_t seed, uint32_t trackNum, uint32_t phase
             }
         }
     }
-
-    return seed;
 }
 
 #endif

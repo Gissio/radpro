@@ -10,14 +10,17 @@
 #if !defined(UI_CLOUDCHAMBER_H)
 #define UI_CLOUDCHAMBER_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
+// Every pixel belongs to a phase
 #define CLOUDCHAMBER_PHASE_NUM 4
+#define CLOUDCHAMBER_PHASE_ALL ((1 << CLOUDCHAMBER_PHASE_NUM) - 1)
 
 void clearCloudChamber(void);
 
-// Draws trackNum tracks. If phase < CLOUDCHAMBER_PHASE_NUM, turns off instead
-// the pixels of that phase. Returns the seed for the next tracks.
-uint32_t drawCloudChamberTracks(uint32_t seed, uint32_t trackNum, uint32_t phase);
+// Turns on or off the pixels of trackNum tracks whose phase is in phaseMask. The
+// seed must not be zero.
+void drawCloudChamberTracks(uint32_t seed, uint32_t trackNum, uint32_t phaseMask, bool on);
 
 #endif
