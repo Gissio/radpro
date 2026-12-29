@@ -28,14 +28,15 @@ WRITE = 0x31
 ERASE = 0x43
 
 BLOCK_SIZE = 256
-PAGE_SIZE = 0x400
 PAGE_TRIES = 3
 
-# Device name: loader, flash base, flash size
+# Device name: loader, flash base, flash size, flash page size
 DEVICES = {
-    "FS2011 (STM32F051C8)": ("loader-fs2011-stm32f051c8", 0x08000000, 0x10000),
-    "FS2011 (GD32F150C8)": ("loader-fs2011-gd32f150c8", 0x08000000, 0x10000),
-    "FS2011 (GD32F103C8)": ("loader-fs2011-gd32f103c8", 0x08000000, 0x10000),
+    "FS2011 (STM32F051C8)": ("loader-fs2011-stm32f051c8", 0x08000000, 0x10000, 0x400),
+    "FS2011 (GD32F150C8)": ("loader-fs2011-gd32f150c8", 0x08000000, 0x10000, 0x400),
+    "FS2011 (GD32F103C8)": ("loader-fs2011-gd32f103c8", 0x08000000, 0x10000, 0x400),
+    "Bosean FS-600": ("loader-bosean-fs600", 0x08000000, 0x20000, 0x800),
+    "Bosean FS-1000": ("loader-bosean-fs1000", 0x08000000, 0x20000, 0x800),
 }
 
 
@@ -164,10 +165,10 @@ def get_crc(data):
     return crc
 
 
-def check_firmware(firmware, name, flash):
+def check_firmware(firmware, name, flash, page_size):
     """Checks that a firmware suits the device and its stored settings"""
 
-    if not firmware or len(firmware) % PAGE_SIZE or len(firmware) > len(flash):
+    if not firmware or len(firmware) % page_size or len(firmware) > len(flash):
         raise BootloaderError("wrong firmware size")
     if get_crc(firmware[:-4]) != int.from_bytes(firmware[-4:], "little"):
         raise BootloaderError("wrong firmware checksum (is it signed?)")
@@ -175,25 +176,26 @@ def check_firmware(firmware, name, flash):
         raise BootloaderError("the firmware is for another device")
     # Location of the settings, which is written by sign.py. An unfinished
     # update has no firmware to compare with.
-    if flash[:PAGE_SIZE] != b"\xff" * PAGE_SIZE and firmware[0x20:0x28] != flash[0x20:0x28]:
+    if flash[:page_size] != b"\xff" * page_size and firmware[0x20:0x28] != flash[0x20:0x28]:
         raise BootloaderError("the firmware stores the settings elsewhere")
 
 
-def read_page(loader, address):
-    return b"".join(loader.read_memory(address + i, BLOCK_SIZE) for i in range(0, PAGE_SIZE, BLOCK_SIZE))
+def read_page(loader, address, page_size):
+    return b"".join(loader.read_memory(address + i, BLOCK_SIZE) for i in range(0, page_size, BLOCK_SIZE))
 
 
 def write_page(loader, flash_base, page, data):
     """Erases, writes and verifies a page"""
 
-    address = flash_base + page * PAGE_SIZE
+    page_size = len(data)
+    address = flash_base + page * page_size
     for i in range(PAGE_TRIES):
         try:
             loader.erase(page)
-            for j in range(0, PAGE_SIZE, BLOCK_SIZE):
+            for j in range(0, page_size, BLOCK_SIZE):
                 if data[j : j + BLOCK_SIZE] != b"\xff" * BLOCK_SIZE:
                     loader.write_memory(address + j, data[j : j + BLOCK_SIZE])
-            if read_page(loader, address) == data:
+            if read_page(loader, address, page_size) == data:
                 return
             error = "verification failed"
         except BootloaderError as e:
@@ -207,11 +209,11 @@ def write_page(loader, flash_base, page, data):
     raise BootloaderError(f"can't write page {page}")
 
 
-def install(loader, flash_base, firmware):
+def install(loader, flash_base, page_size, firmware):
     """Installs a firmware. The first page is written last: until then, the
     firmware does not start."""
 
-    pages = [firmware[i : i + PAGE_SIZE] for i in range(0, len(firmware), PAGE_SIZE)]
+    pages = [firmware[i : i + page_size] for i in range(0, len(firmware), page_size)]
 
     loader.erase(0)
     for page in list(range(1, len(pages))) + [0]:
@@ -220,16 +222,16 @@ def install(loader, flash_base, firmware):
     print()
 
 
-def test_page(loader, flash_base, flash):
+def test_page(loader, flash_base, page_size, flash):
     """Tests erasing and writing on an empty page"""
 
-    empty = b"\xff" * PAGE_SIZE
-    pages = [i for i in range(len(flash) // PAGE_SIZE) if flash[i * PAGE_SIZE : (i + 1) * PAGE_SIZE] == empty]
+    empty = b"\xff" * page_size
+    pages = [i for i in range(len(flash) // page_size) if flash[i * page_size : (i + 1) * page_size] == empty]
     if not pages:
         raise BootloaderError("there is no empty page")
     page = pages[-1]
 
-    write_page(loader, flash_base, page, bytes((i * 7 + i // 256) & 0xFF for i in range(PAGE_SIZE)))
+    write_page(loader, flash_base, page, bytes((i * 7 + i // 256) & 0xFF for i in range(page_size)))
     write_page(loader, flash_base, page, empty)
     print(f"Tested erasing and writing on empty page {page}")
 
@@ -284,10 +286,10 @@ def test_bootloader(port, build_path, output, firmware=None, page_test=False):
     print(f"Loader: {name}, commands " + " ".join(f"{c:02x}" for c in commands))
     if name not in DEVICES:
         raise BootloaderError("this device is not supported")
-    _, flash_base, flash_size = DEVICES[name]
+    _, flash_base, flash_size, page_size = DEVICES[name]
 
     flash = read_flash(loader, flash_base, flash_size)
-    if flash[:PAGE_SIZE] != b"\xff" * PAGE_SIZE:
+    if flash[:page_size] != b"\xff" * page_size:
         with open(output, "wb") as f:
             f.write(flash)
         print("Saved to " + output)
@@ -295,11 +297,11 @@ def test_bootloader(port, build_path, output, firmware=None, page_test=False):
         print("Unfinished update: not saved, to keep any previous backup")
 
     if page_test:
-        test_page(loader, flash_base, flash)
+        test_page(loader, flash_base, page_size, flash)
 
     if firmware:
-        check_firmware(firmware, name, flash)
-        install(loader, flash_base, firmware)
+        check_firmware(firmware, name, flash, page_size)
+        install(loader, flash_base, page_size, firmware)
 
         if read_flash(loader, flash_base, flash_size) != firmware + flash[len(firmware) :]:
             raise BootloaderError("verification failed: do not disconnect the device, and try again")

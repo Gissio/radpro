@@ -20,7 +20,9 @@
 #if defined(STM32) && defined(LOADER)
 
 #include <stddef.h>
+#include <string.h>
 
+#include "../peripherals/flash.h"
 #include "../stm32/device.h"
 
 #define LOADER_BAUDRATE 115200
@@ -52,15 +54,6 @@ static const char deviceName[] = DEVICE_NAME;
 
 // Whether flash memory was erased: the firmware may not work
 static bool erased;
-
-static void enablePower(void)
-{
-#if defined(PWR_EN_ACTIVE_LOW)
-    gpio_clear(PWR_EN_PORT, PWR_EN_PIN);
-#else
-    gpio_set(PWR_EN_PORT, PWR_EN_PIN);
-#endif
-}
 
 // Serial port
 
@@ -170,55 +163,22 @@ static void processRead(void)
         sendByte(((const uint8_t *)address)[i]);
 }
 
-static bool finishFlashOperation(void)
-{
-    flash_wait_while_busy();
-
-    FLASH->CR = FLASH_CR_LOCK;
-
-    return !flash_has_errors();
-}
-
-static bool eraseFlashPage(uint32_t page)
-{
-    iwdg_reload();
-
-    flash_unlock();
-    flash_clear_status();
-    FLASH->CR = FLASH_CR_PER;
-    FLASH->AR = FLASH_BASE_ + page * FLASH_PAGE_SIZE;
-    FLASH->CR = FLASH_CR_PER | FLASH_CR_STRT;
-
-    return finishFlashOperation();
-}
-
-static bool writeFlashHalfword(uint32_t address, uint16_t value)
-{
-    flash_unlock();
-    flash_clear_status();
-    FLASH->CR = FLASH_CR_PG;
-    *(__IO uint16_t *)address = value;
-
-    return finishFlashOperation() && (*(__IO uint16_t *)address == value);
-}
-
-// Addresses and sizes must be even
+// Addresses and sizes must be multiples of FLASH_WORD_SIZE
 static void processWrite(void)
 {
     uint32_t address = receiveAddress();
-    if (!acknowledge((address >= FIRMWARE_BASE) && (address < FLASH_END) && !(address & 1)))
+    if (!acknowledge((address >= FIRMWARE_BASE) && (address < FLASH_END) && !(address % FLASH_WORD_SIZE)))
         return;
 
-    uint16_t data[128];
+    uint8_t data[256];
     int32_t count = receiveByte();
-    bool valid = (count >= 0) && (count & 1) &&
+    bool valid = (count >= 0) && !((count + 1) % FLASH_WORD_SIZE) &&
                  (address + count < FLASH_END) &&
-                 receiveData((uint8_t *)data, count + 1, count);
+                 receiveData(data, count + 1, count);
 
-    for (int32_t i = 0; valid && (i <= count); i += 2)
-        valid = writeFlashHalfword(address + i, data[i / 2]);
-
-    acknowledge(valid);
+    acknowledge(valid &&
+                writeFlash(address, data, count + 1) &&
+                !memcmp((const void *)address, data, count + 1));
 }
 
 static void processErase(void)
@@ -232,14 +192,14 @@ static void processErase(void)
         valid = (pages[i] >= FLASH_FIRST_PAGE) && (pages[i] < FLASH_PAGE_NUM);
 
     if (valid)
-    {
-        // Stay on if USB is disconnected, so that the update can be resumed
-        enablePower();
         erased = true;
-    }
 
     for (int32_t i = 0; valid && (i <= count); i++)
-        valid = eraseFlashPage(pages[i]);
+    {
+        iwdg_reload();
+
+        valid = eraseFlash(FLASH_BASE_ + pages[i] * FLASH_PAGE_SIZE);
+    }
 
     acknowledge(valid);
 }
@@ -324,10 +284,35 @@ static __attribute__((noreturn)) void processCommands(void)
     }
 }
 
+static __attribute__((noreturn)) void startLoader(void);
+
+extern uint32_t _estack;
+
+#if defined(STM32G0)
+// Handles damaged flash words: the one in the firmware may be erased
+void NMI_Handler(void);
+#endif
+
+__attribute__((section(".loader"), used)) const struct
+{
+    uint32_t *sp;
+    void (*onReset)(void);
+#if defined(STM32G0)
+    void (*onNMI)(void);
+#endif
+} loaderVectorTable = {
+    &_estack,
+    startLoader,
+#if defined(STM32G0)
+    NMI_Handler,
+#endif
+};
+
+// The receiver leaves the interrupts disabled and the power enabled
 static __attribute__((noreturn)) void startLoader(void)
 {
-#if defined(PWR_USB_USART)
-    enablePower();
+#if defined(STM32G0)
+    SCB->VTOR = (uint32_t)&loaderVectorTable;
 #endif
 
     erased = false;
@@ -336,14 +321,5 @@ static __attribute__((noreturn)) void startLoader(void)
 
     processCommands();
 }
-
-// The receiver leaves the interrupts disabled
-extern uint32_t _estack;
-
-__attribute__((section(".loader"), used)) const struct
-{
-    uint32_t *sp;
-    void (*onReset)(void);
-} loaderVectorTable = {&_estack, startLoader};
 
 #endif

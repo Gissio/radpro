@@ -26,7 +26,7 @@ Technical notes for developers. To install Rad Pro, see the [installation guide]
 | PA8 | Input, pull-down | KEY_DOWN | |
 | PA9 | Input | KEY_UP | |
 | PA10 | Output | BUZZER | Active low; board KL7.820.403A |
-| PA11 | Output | PWR_EN | |
+| PA11 | Output | PWR_EN | Keeps the power on, also when powered from USB |
 | PA13 | AF0 | SWDIO | |
 | PA14 | AF0 | SWCLK | |
 | PB0 | AF1 (TIM3_CH3) | DISPLAY_BACKLIGHT | |

@@ -98,30 +98,9 @@ void setFastSystemClock(bool value)
     }
 }
 
-// Bootloader
-
-void startBootloader(void)
-{
-    // Disable interrupts
-    NVIC_DisableAllIRQs();
-    SysTick->CTRL = SysTick_CTRL_CLKSOURCE_Msk;
-    SysTick->VAL = 0;
-
-    // Set SYSCLK to HSI16/1
-    modify_bits(RCC->CR, RCC_CR_HSIDIV_Msk, RCC_CR_HSIDIV_DIV1);
-
-    // Jump to bootloader
-    __set_MSP(SYSTEM_VECTOR_TABLE->sp);
-    SYSTEM_VECTOR_TABLE->onReset();
-}
-
 // Communications
 
-#if defined(FS600)
-const char *const commId = "Bosean FS-600;" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
-#elif defined(FS1000)
-const char *const commId = "Bosean FS-1000;" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
-#endif
+const char *const commId = DEVICE_NAME ";" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
 
 // Keyboard
 

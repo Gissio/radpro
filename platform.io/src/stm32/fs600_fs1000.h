@@ -9,6 +9,12 @@
 
 #include "stm32-ext.h"
 
+#if defined(FS600)
+#define DEVICE_NAME "Bosean FS-600"
+#elif defined(FS1000)
+#define DEVICE_NAME "Bosean FS-1000"
+#endif
+
 #define SYSCLK_FREQUENCY 8000000
 #define AHB_FREQUENCY (SYSCLK_FREQUENCY / 1)
 #define APB_FREQUENCY (AHB_FREQUENCY / 2)

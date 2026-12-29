@@ -12,9 +12,9 @@ To build the software, follow these steps:
 
 ## Loaders
 
-On devices whose system bootloader can't use the serial port (currently the FS2011), `START bootloader` receives a loader: a program that runs from RAM and reads, erases and writes the flash memory.
+On devices whose system bootloader can't use the serial port (currently the FS2011, FS-600 and FS-1000), `START bootloader` receives a loader: a program that runs from RAM and reads, erases and writes the flash memory.
 
-* To build a loader, select its PlatformIO environment (for example, `loader-fs2011-stm32f051c8`). Loaders are not signed.
+* To build a loader, select its PlatformIO environment (for example, `loader-fs2011-stm32f051c8`). Loaders are not signed. All are built from `stm32_loader.c`, and use the flash memory code of the firmware.
 * To test it, connect the device, go to the `tools` folder and run `python test-bootloader.py -p [port]`. It saves the content of the flash memory to `flash.bin`, without changing the device.
 * To also install a signed firmware, add `-i [file]`. The settings and the data log are kept. If the installation is interrupted, **do not disconnect the device**: run the command again. Otherwise, the device will not start, and can only be recovered with an ST-LINK.
 

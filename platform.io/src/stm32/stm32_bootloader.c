@@ -9,15 +9,10 @@
 
 // Receives a program over the serial port and runs it from RAM. Used on devices
 // whose system bootloader can't use the serial port. See docs/comm.md.
-//
-// The device turns off when USB is disconnected: powerOff() has disabled the
-// power, so it only runs while USB powers it. With PWR_USB_USART, USB is the only
-// power source, but needs the power enabled.
 
 #if defined(STM32) && defined(BOOTLOADER_RAM)
 
 #include "../stm32/device.h"
-#include "../system/power.h"
 #include "../system/system.h"
 
 #define BOOTLOADER_READY 0x79
@@ -95,10 +90,6 @@ static __attribute__((noreturn, used)) void receiveProgram(void)
 void startBootloader(void)
 {
     __disable_irq();
-
-#if defined(PWR_USB_USART)
-    setPowerEnabled(true);
-#endif
 
     // Move the stack to the top of the RAM, out of the way of the program
     __asm__ volatile("msr msp, %0\n"

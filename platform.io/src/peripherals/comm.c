@@ -597,6 +597,12 @@ static void processCommTransmitReady(void)
 
         powerOff();
 
+#if defined(BOOTLOADER_RAM)
+        // Stay on, even if USB does not power the device or is disconnected
+        // during an update
+        setPowerEnabled(true);
+#endif
+
         // Shown until the bootloader ends: the display keeps its contents
         drawSplash(getString(STRING_SPLASH_UPDATE_MODE));
 #if defined(DISPLAY_MONOCHROME)

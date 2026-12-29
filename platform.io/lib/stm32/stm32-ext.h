@@ -1974,7 +1974,11 @@ __STATIC_INLINE void rtc_set_count(uint32_t value)
 // USART
 
 #define USART_CR1_M_8BITS 0
+#if defined(USART_CR1_M0)
+#define USART_CR1_M_9BITS USART_CR1_M0 // USART_CR1_M is a two-bit field
+#else
 #define USART_CR1_M_9BITS USART_CR1_M
+#endif
 
 #define USART_CR1_PCE_NONE 0
 #define USART_CR1_PCE_EVEN USART_CR1_PCE

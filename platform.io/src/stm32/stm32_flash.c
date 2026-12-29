@@ -9,10 +9,23 @@
 
 #if defined(STM32)
 
+#include <string.h>
+
 #include "../peripherals/flash.h"
 #include "../system/cmath.h"
-#include "../system/cstring.h"
 #include "../stm32/device.h"
+
+#if defined(CH32F2)
+// The CH32F2 has the bad habit of erasing flash memory to 0xe339.
+#define FLASH_INVERT16 0x1cc6
+#define FLASH_INVERT32 0x1cc61cc6
+
+static uint8_t flashBuffer[FLASH_PAGE_SIZE];
+#else
+#define FLASH_INVERT16 0
+#endif
+
+#if !defined(LOADER)
 
 #define FIRMWARE_PAYLOAD_SIZE (FIRMWARE_SIZE - 0x4)
 #define FIRMWARE_CRC (*(uint32_t *)(FIRMWARE_BASE + FIRMWARE_PAYLOAD_SIZE))
@@ -35,16 +48,6 @@ __asm__(".pushsection .comment\n"
         ".string \"DATALOG_SIZE: " TOSTRING(DATALOG_SIZE) "\"\n"
         ".popsection\n");
 
-#if defined(CH32F2)
-// The CH32F2 has the bad habit of erasing flash memory to 0xe339.
-#define FLASH_INVERT16 0x1cc6
-#define FLASH_INVERT32 0x1cc61cc6
-
-static uint8_t flashBuffer[FLASH_PAGE_SIZE];
-#else
-#define FLASH_INVERT16 0
-#endif
-
 void initFlash(void)
 {
 }
@@ -63,6 +66,8 @@ bool verifyFlash(void)
 
     return (crc == FIRMWARE_CRC);
 }
+
+#endif
 
 const uint8_t *readFlash(uint32_t address, uint32_t count)
 {
@@ -100,12 +105,14 @@ static bool finishFlashOperation(void)
 {
     flash_wait_while_busy();
 
+#if !defined(LOADER)
     // The CPU stalled while flash was busy: a pulse interrupt that was held
     // off has just run with a late timestamp, so the next pulse interval
     // would be too short for the dead-time measurement. An update event sets
     // the pulse timer's overflow flag, which makes the pulse interrupt skip
     // that interval.
     tim_generate_update(TUBE_DET_TIMER);
+#endif
 
     // Clear the operation bits and lock in one store. Whole-register writes
     // are safe on all supported MCUs: the other lock bits (OPTLOCK, FLOCK)
