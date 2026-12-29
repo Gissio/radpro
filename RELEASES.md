@@ -20,7 +20,7 @@
 * FNIRSI GC-01 (CH32): Removed the random generator, including `GET randomData`, to make room for the new features.
 * Custom builds can now leave out the Cloud chamber (`APP_CLOUDCHAMBER`), Intervals (`APP_INTERVALS`), the random generator (`APP_RNG`) and chess (`APP_CHESS`, previously `GAME`).
 * Improved the **Korean** translation.
-* Updated **mcu-renderer** to 1.0.21.
+* Updated **mcu-renderer** to 2.0.0, which makes the fonts smaller.
 
 AI Disclaimer: Claude Code was used for code and documentation review.
 
