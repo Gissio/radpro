@@ -72,7 +72,7 @@ Press **Select** in the home screen to open the app list. **Back** returns from 
 The controls work the same everywhere:
 
 * The **arrow keys** change the view, or move through menus. In **History**, they change the time period.
-* **Select** opens the selected item, and **Back** goes back.
+* **Select** opens the selected item, and **Back** goes back. In **History**, **Cloud chamber**, **Intervals** and **Statistics**, **Select** also returns to the app list.
 * In the home screen, **Back** switches the secondary value. In the **EMF meter** app, **Select** does.
 * **Holding Back** dismisses an alert, in any app. If there is no alert to dismiss, it resets the current measurement. The cumulative dose asks for confirmation first.
 
