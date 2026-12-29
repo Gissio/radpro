@@ -72,7 +72,7 @@ Press **Select** in the home screen to open the app list. **Back** returns from 
 The controls work the same everywhere:
 
 * The **arrow keys** change the view, or move through menus. In **History**, they change the time period.
-* **Select** opens the selected item, and **Back** goes back. In **History**, **Cloud chamber**, **Intervals** and **Statistics**, **Select** also returns to the app list.
+* **Select** opens the selected item, and **Back** goes back. On the Bosean FS-1000, Bosean FS-5000 and UNI-T UT334A, which have no Back key, **Select** also returns to the app list from **History**, **Cloud chamber**, **Intervals** and **Statistics**.
 * In the home screen, **Back** switches the secondary value. In the **EMF meter** app, **Select** does.
 * On the Bosean FS-1000, Bosean FS-5000, GQ GMC-800, GQ GMC-800V2 and UNI-T UT334A, the home screen is different: the **up/left** key goes to the next view, and the **down/right** key switches the secondary value. On the GQ GMC-800 and GQ GMC-800V2, **Back** turns the display off.
 * **Holding Back** dismisses an alert, in any app. If there is no alert to dismiss, it resets the current measurement. The cumulative dose asks for confirmation first.

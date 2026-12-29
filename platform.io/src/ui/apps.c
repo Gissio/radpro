@@ -71,6 +71,12 @@ void showAppsMenu(void)
 
 void onAppEvent(ViewEvent event)
 {
-    if ((event == EVENT_KEY_SELECT) || (event == EVENT_KEY_BACK))
+#if defined(KEYBOARD_2_KEYS) || defined(KEYBOARD_3_KEYS)
+    // There is no Back key
+    if (event == EVENT_KEY_SELECT)
+        event = EVENT_KEY_BACK;
+#endif
+
+    if (event == EVENT_KEY_BACK)
         showAppsMenu();
 }

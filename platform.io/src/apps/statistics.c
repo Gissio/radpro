@@ -21,8 +21,6 @@ static void onStatisticsViewEvent(ViewEvent event)
 {
     switch (event)
     {
-    case EVENT_KEY_SELECT:
-    case EVENT_KEY_BACK:
     case EVENT_KEY_RESET:
         showAppsMenu();
 
@@ -34,6 +32,8 @@ static void onStatisticsViewEvent(ViewEvent event)
         break;
 
     default:
+        onAppEvent(event);
+
         break;
     }
 }
