@@ -7,8 +7,8 @@
  * License: MIT
  */
 
-#include "../extras/game.h"
-#include "../extras/rng.h"
+#include "../apps/game.h"
+#include "../apps/rng.h"
 #include "../measurements/datalog.h"
 #include "../measurements/history.h"
 #include "../measurements/measurements.h"

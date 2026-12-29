@@ -7,7 +7,7 @@
  * License: MIT
  */
 
-#include "../extras/rng.h"
+#include "../apps/rng.h"
 #include "../measurements/datalog.h"
 #include "../measurements/electricfield.h"
 #include "../measurements/magneticfield.h"

@@ -11,8 +11,8 @@
 
 #include <string.h>
 
+#include "../apps/intervals.h"
 #include "../measurements/history.h"
-#include "../measurements/intervals.h"
 #include "../measurements/measurements.h"
 #include "../peripherals/keyboard.h"
 #include "../system/cmath.h"

@@ -13,8 +13,8 @@
 
 #if defined(FM33)
 
+#include "../apps/intervals.h"
 #include "../fm33/device.h"
-#include "../measurements/intervals.h"
 #include "../peripherals/tube.h"
 #include "../system/events.h"
 

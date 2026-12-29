@@ -9,7 +9,7 @@
 
 #include <stdint.h>
 
-#include "../extras/rng.h"
+#include "../apps/rng.h"
 #include "../measurements/datalog.h"
 #include "../measurements/pulses.h"
 #include "../peripherals/adc.h"

@@ -10,11 +10,11 @@
 #include <assert.h>
 #include <float.h>
 
+#include "../apps/intervals.h"
 #include "../measurements/average.h"
 #include "../measurements/cumulative.h"
 #include "../measurements/electricfield.h"
 #include "../measurements/instantaneous.h"
-#include "../measurements/intervals.h"
 #include "../measurements/magneticfield.h"
 #include "../peripherals/display.h"
 #include "../peripherals/keyboard.h"

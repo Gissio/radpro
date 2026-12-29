@@ -11,7 +11,7 @@
 
 #include <stdbool.h>
 
-#include "../extras/rng.h"
+#include "../apps/rng.h"
 #include "../peripherals/tube.h"
 #include "../peripherals/voice.h"
 #include "../system/cmath.h"

@@ -9,11 +9,11 @@
 
 #include <assert.h>
 
-#include "../extras/cloudchamber.h"
-#include "../extras/game.h"
-#include "../extras/rng.h"
+#include "../apps/cloudchamber.h"
+#include "../apps/game.h"
+#include "../apps/intervals.h"
+#include "../apps/rng.h"
 #include "../measurements/history.h"
-#include "../measurements/intervals.h"
 #include "../measurements/measurements.h"
 #include "../system/cmath.h"
 #include "../system/settings.h"

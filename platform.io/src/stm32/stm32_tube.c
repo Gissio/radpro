@@ -9,7 +9,7 @@
 
 #if defined(STM32)
 
-#include "../measurements/intervals.h"
+#include "../apps/intervals.h"
 #include "../peripherals/tube.h"
 #include "../system/events.h"
 #include "../system/settings.h"

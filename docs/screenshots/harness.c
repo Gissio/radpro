@@ -32,7 +32,7 @@
 
 #include <mcu-renderer.h>
 
-#include "extras/game.h"
+#include "apps/game.h"
 #include "measurements/datalog.h"
 #include "peripherals/adc.h"
 #include "peripherals/buzzer.h"

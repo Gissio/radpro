@@ -13,7 +13,7 @@
 #include <stdlib.h>
 #include <time.h>
 
-#include "../measurements/intervals.h"
+#include "../apps/intervals.h"
 #include "../peripherals/tube.h"
 #include "../system/events.h"
 #include "sdlsim.h"

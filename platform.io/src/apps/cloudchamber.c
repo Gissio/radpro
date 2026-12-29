@@ -12,7 +12,7 @@
 #include <stdbool.h>
 #include <string.h>
 
-#include "../extras/cloudchamber.h"
+#include "../apps/cloudchamber.h"
 #include "../measurements/pulses.h"
 #include "../peripherals/display.h"
 #include "../system/cmath.h"

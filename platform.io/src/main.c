@@ -11,7 +11,7 @@
 #include <emscripten.h>
 #endif
 
-#include "extras/game.h"
+#include "apps/game.h"
 #include "measurements/datalog.h"
 #include "peripherals/adc.h"
 #include "peripherals/comm.h"

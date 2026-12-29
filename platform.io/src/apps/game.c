@@ -12,7 +12,7 @@
 
 #include <mcu-max.h>
 
-#include "../extras/game.h"
+#include "../apps/game.h"
 #include "../system/cmath.h"
 #include "../system/events.h"
 #include "../system/power.h"

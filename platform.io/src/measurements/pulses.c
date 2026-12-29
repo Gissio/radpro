@@ -7,11 +7,11 @@
  * License: MIT
  */
 
+#include "../apps/intervals.h"
 #include "../measurements/average.h"
 #include "../measurements/cumulative.h"
 #include "../measurements/history.h"
 #include "../measurements/instantaneous.h"
-#include "../measurements/intervals.h"
 #include "../peripherals/led.h"
 #include "../peripherals/pulsesoundenable.h"
 #include "../peripherals/tube.h"
