@@ -27,6 +27,10 @@
 #define PWR_CHRG_SAMPLE_NUM 16
 #define PWR_CHRG_USB_CHARGING_THRESHOLD 500
 #define PWR_CHRG_USB_POWERED_THRESHOLD 2500
+
+// Consecutive readings (one per second) without USB before reporting it as
+// disconnected: without a battery, the charger signal is not steady
+#define USB_DISCONNECTED_READINGS 3
 #endif
 
 #if defined(EMFMETER)
@@ -54,7 +58,8 @@ typedef struct
 static struct
 {
 #if defined(PWR_CHRG_CHANNEL)
-    volatile bool usbPowered;
+    // Readings left before reporting USB as disconnected; 0: disconnected
+    volatile uint8_t usbPoweredCount;
     volatile bool batteryCharging;
 #endif
 
@@ -125,7 +130,10 @@ static void readPowerState(void)
     uint32_t pwrChrgValue = convertADC(PWR_CHRG_SAMPLE_NUM) / PWR_CHRG_SAMPLE_NUM;
 
     adcHardware.batteryCharging = (pwrChrgValue < PWR_CHRG_USB_CHARGING_THRESHOLD);
-    adcHardware.usbPowered = adcHardware.batteryCharging || (pwrChrgValue > PWR_CHRG_USB_POWERED_THRESHOLD);
+    if (adcHardware.batteryCharging || (pwrChrgValue > PWR_CHRG_USB_POWERED_THRESHOLD))
+        adcHardware.usbPoweredCount = USB_DISCONNECTED_READINGS;
+    else if (adcHardware.usbPoweredCount)
+        adcHardware.usbPoweredCount--;
 #endif
 
     // With the EMF meter, the ADC and VREF channel stay enabled for the
@@ -246,7 +254,7 @@ void initADC(void)
 
 bool isUSBPowered(void)
 {
-    return adcHardware.usbPowered;
+    return adcHardware.usbPoweredCount != 0;
 }
 
 bool isBatteryCharging(void)
