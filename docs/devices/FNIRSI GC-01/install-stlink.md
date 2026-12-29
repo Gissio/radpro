@@ -131,6 +131,8 @@ Once installed, here are the essential controls:
 
 ### Random generator
 
+Not available on CH32F103R8 devices, which also leave out chess in Chinese, Japanese and Korean.
+
 * **Press Right:** Restart random generator
 
 ## Step 7: First Configuration

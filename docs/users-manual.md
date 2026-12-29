@@ -59,11 +59,11 @@ While the instantaneous rate tells you "how intense right now", the dose tells y
 The home screen, **Radiation**, shows the instantaneous rate, the average rate and the cumulative dose. Everything else is organized into apps:
 
 * **History:** radiation levels over time
-* **Cloud chamber** (if supported): a track on the screen for every detected pulse
+* **Cloud chamber:** a track on the screen for every detected pulse
 * **EMF meter** (if supported): electric and magnetic field strength
-* **Random generator** (if supported): random numbers from radioactive decay
-* **Chess** (if supported): play against the device
-* **Intervals** (if supported): how much time passes between pulses
+* **Random generator:** random numbers from radioactive decay
+* **Chess:** play against the device
+* **Intervals:** how much time passes between pulses (see the [reference manual](reference-manual.md#intervals))
 * **Statistics:** tube and device information
 * **Settings**
 
@@ -112,19 +112,17 @@ These views help you:
 
 Like the visual bar, history plots use a **logarithmic scale**.
 
-### 2.4 Intervals Screen
+### 2.4 Cloud Chamber
 
-<img src="img/view-intervals.png" alt="Intervals screen" width="320px"/>
+<img src="img/view-cloud-chamber.png" alt="Cloud chamber" width="320px"/>
 
-Shows how much time passes between one pulse and the next:
+A cloud chamber is an instrument that makes ionizing radiation visible: particles leave tracks of tiny droplets that fade after a few seconds.
 
-* Each bar covers intervals up to twice as long as the previous one, from 10 µs (left) to 100 s (right)
-* The height of a bar shows how many intervals of that length were counted
-* Both axes use a **logarithmic scale**
+The **Cloud chamber** app imitates its look:
 
-Radioactive decay is random, so the bars form a single hump. Its peak is close to the average interval, and moves to the left as the radiation level rises.
-
-Rad Pro records the intervals from power-on, also while you use other apps. Hold **Back** to start over. On the Bosean FS-5000 and UNI-T UT334A, hold **down/right** for one second instead. On the Bosean FS-1000, turn the device off and on.
+* Each track is a real pulse from the Geiger tube, drawn in the second it was detected (up to 200 per second)
+* More tracks mean more radiation
+* The position, direction and thickness of the tracks are decorative: a Geiger tube cannot tell where a particle came from or what kind it was
 
 ### 2.5 Lock Mode
 

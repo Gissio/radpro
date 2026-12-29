@@ -181,13 +181,19 @@ The device triggers an alarm if:
 $t_s = \frac{12000}{S}$, where $S$ is the tube's sensitivity (cpm/µSv/h).
 * The tube is saturated (due to high radiation) or shorted (due to malfunction).
 
-## Cloud Chamber
+## Intervals
 
-<img src="img/view-cloud-chamber.png" alt="Cloud chamber" width="320px"/>
+<img src="img/view-intervals.png" alt="Intervals" width="320px"/>
 
-A cloud chamber is an instrument that makes ionizing radiation visible: particles leave tracks of tiny droplets that fade after a few seconds.
+The **Intervals** app shows how much time passes between one pulse and the next:
 
-The **Cloud chamber** app imitates its look. Each track is a real pulse from the Geiger tube, drawn in the second it was detected (up to 200 per second). A Geiger tube cannot tell where a particle came from or what kind it was, so the position, direction and thickness of the tracks are decorative.
+* Each bar covers intervals up to twice as long as the previous one, from 10 µs (left) to 100 s (right)
+* The height of a bar shows how many intervals of that length were counted
+* Both axes use a **logarithmic scale**
+
+Radioactive decay is random, so the bars form a single hump. Its peak is close to the average interval, and moves to the left as the radiation level rises.
+
+Rad Pro records the intervals from power-on, also while you use other apps. Hold **Back** to start over. On the Bosean FS-5000 and UNI-T UT334A, hold **down/right** for one second instead. On the Bosean FS-1000, turn the device off and on.
 
 ## Random Generator
 
