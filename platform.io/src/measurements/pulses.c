@@ -330,6 +330,12 @@ uint32_t getTubePulseCount(void)
     return pulses.tubeDose.pulseCount;
 }
 
+// Fewer than the tube pulses with a high sensitivity, like the pulse indication
+uint32_t getIndicatedPulseCount(void)
+{
+    return ((uint64_t)pulses.tubeDose.pulseCount * pulses.indicationFactor) / PULSE_INDICATION_FACTOR_UNIT;
+}
+
 float getTubeDeadTime(void)
 {
     float value = tubeDeadTime * (1.0F / PULSE_MEASUREMENT_FREQUENCY);

@@ -24,8 +24,8 @@
 
 #define CLOUDCHAMBER_TRACKS_MAX 200 // Per second
 
-// Each second draws one track per pulse, and turns off a quarter of the
-// pixels of the tracks of the previous seconds. The tracks are not stored:
+// Each second draws one track per indicated pulse, and turns off a quarter of
+// the pixels of the tracks of the previous seconds. The tracks are not stored:
 // they are drawn again from the pulse counts.
 static struct
 {
@@ -43,7 +43,7 @@ static void updateCloudChamber(void)
 {
     memmove(cloudChamber.pulseCounts + 1, cloudChamber.pulseCounts,
             sizeof(cloudChamber.pulseCounts) - sizeof(cloudChamber.pulseCounts[0]));
-    cloudChamber.pulseCounts[0] = getTubePulseCount();
+    cloudChamber.pulseCounts[0] = getIndicatedPulseCount();
 
     cloudChamber.phase = (cloudChamber.phase + 1) % CLOUDCHAMBER_PHASE_NUM;
 
@@ -132,7 +132,7 @@ void showCloudChamberView(void)
 {
     // Start without tracks
     for (uint32_t i = 0; i < ARRAY_SIZE(cloudChamber.pulseCounts); i++)
-        cloudChamber.pulseCounts[i] = getTubePulseCount();
+        cloudChamber.pulseCounts[i] = getIndicatedPulseCount();
     cloudChamber.redrawRequested = true;
 
     showView(onCloudChamberViewEvent);
