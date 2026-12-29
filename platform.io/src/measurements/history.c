@@ -19,6 +19,7 @@
 #include "../system/events.h"
 #include "../system/settings.h"
 #include "../system/system.h"
+#include "../ui/apps.h"
 #include "../ui/history.h"
 #include "../ui/system.h"
 
@@ -280,7 +281,7 @@ static void onHistoryViewEvent(ViewEvent event)
         break;
 
     default:
-        onMeasurementAppEvent(event);
+        onAppEvent(event);
 
         break;
     }

@@ -18,6 +18,7 @@
 #include "../system/cmath.h"
 #include "../system/events.h"
 #include "../system/settings.h"
+#include "../ui/apps.h"
 #include "../ui/history.h"
 #include "../ui/system.h"
 #include "../ui/view.h"
@@ -156,7 +157,7 @@ static void onIntervalsViewEvent(ViewEvent event)
         break;
 
     default:
-        onMeasurementAppEvent(event);
+        onAppEvent(event);
 
         break;
     }

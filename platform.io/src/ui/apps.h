@@ -44,4 +44,7 @@ void selectApp(App app);
 
 void showAppsMenu(void);
 
+// Key events shared by the apps: Select and Back return to the app list
+void onAppEvent(ViewEvent event);
+
 #endif

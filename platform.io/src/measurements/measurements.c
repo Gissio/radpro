@@ -470,36 +470,6 @@ void showEMFMeterView(void)
 }
 #endif
 
-void onMeasurementAppEvent(ViewEvent event)
-{
-    switch (event)
-    {
-    case EVENT_KEY_SELECT:
-    case EVENT_KEY_BACK:
-        measurements.soundIconActive = false;
-
-        showAppsMenu();
-
-        break;
-
-    case EVENT_KEY_TOGGLEPULSESOUND:
-        measurements.soundIconActive = true;
-
-        settings.pulseSound = !settings.pulseSound;
-
-#if defined(PULSESOUND_ENABLE)
-        updatePulseSoundEnable();
-#endif
-
-        triggerVibration();
-
-        break;
-
-    default:
-        break;
-    }
-}
-
 static void onMeasurementViewEvent(ViewEvent event)
 {
     MeasurementApp app = measurements.app;
@@ -537,6 +507,13 @@ static void onMeasurementViewEvent(ViewEvent event)
 
         break;
 
+    case EVENT_KEY_BACK:
+        measurements.soundIconActive = false;
+
+        showAppsMenu();
+
+        break;
+
     case EVENT_KEY_UP:
     case EVENT_KEY_DOWN:
         measurements.viewIndex[app] = getAdjacentMeasurementTab(viewIndex, measurementAppViews[app + 1] - firstView, event);
@@ -554,6 +531,25 @@ static void onMeasurementViewEvent(ViewEvent event)
 
         break;
 
+    case EVENT_KEY_TOGGLEPULSESOUND:
+#if defined(EMFMETER)
+        // Only in the home screen
+        if (app != MEASUREMENTS_APP_RADIATION)
+            break;
+#endif
+
+        measurements.soundIconActive = true;
+
+        settings.pulseSound = !settings.pulseSound;
+
+#if defined(PULSESOUND_ENABLE)
+        updatePulseSoundEnable();
+#endif
+
+        triggerVibration();
+
+        break;
+
 #if defined(VOICE)
     case EVENT_KEY_PLAY:
         if (view->onPlay)
@@ -568,8 +564,6 @@ static void onMeasurementViewEvent(ViewEvent event)
         break;
 
     default:
-        onMeasurementAppEvent(event);
-
         break;
     }
 }

@@ -82,9 +82,4 @@ void showRadiationView(void);
 void showEMFMeterView(void);
 #endif
 
-// Key events shared by the measurement apps
-void onMeasurementAppEvent(ViewEvent event);
-
-
-
 #endif

@@ -68,3 +68,9 @@ void showAppsMenu(void)
 {
     showMenu(&appsMenu);
 }
+
+void onAppEvent(ViewEvent event)
+{
+    if ((event == EVENT_KEY_SELECT) || (event == EVENT_KEY_BACK))
+        showAppsMenu();
+}
