@@ -1996,6 +1996,19 @@ __STATIC_INLINE void usart_setup_8n1(USART_TypeDef *base, uint32_t baud_rate)
     base->CR3 = 0;                   // No flow control
 }
 
+__STATIC_INLINE void usart_setup_8e1(USART_TypeDef *base, uint32_t baud_rate)
+{
+    base->CR1 = 0; // Disable USART
+    base->BRR = baud_rate;
+    base->CR1 = USART_CR1_UE |       // Enable USART
+                USART_CR1_M_9BITS |  // 8 bits and parity
+                USART_CR1_PCE_EVEN | // Parity even
+                USART_CR1_TE |       // Enable transmitter
+                USART_CR1_RE;        // Enable receiver
+    base->CR2 = USART_CR2_STOP_1BIT; // 1 stop bit
+    base->CR3 = 0;                   // No flow control
+}
+
 __STATIC_INLINE void usart_enable_receive_interrupt(USART_TypeDef *base)
 {
 #if defined(STM32F0) || defined(STM32F1) || defined(STM32L4)

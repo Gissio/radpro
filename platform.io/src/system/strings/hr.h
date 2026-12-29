@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "UPOZORENJE\n\nNeuspjeh provjere kontrolnog zbroja firmvera."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "Način ažuriranja"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "UPOZORENJE\n\nPogrešne vrijednosti mogu oštetiti uređaj."
 

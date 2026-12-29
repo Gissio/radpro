@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "警告\n\n固件\t校验和\t失败。"
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "更新模式"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "警告\n\n错误的值\t可能会\t损坏设备。"
 

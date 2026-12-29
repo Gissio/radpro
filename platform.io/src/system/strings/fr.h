@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "AVERTISSEMENT\n\nÉchec de la vérification du micrologiciel."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "Mode mise à jour"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "AVERTISSEMENT\n\nValeurs incorrectes peuvent endommager l'appareil."
 

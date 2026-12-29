@@ -49,6 +49,9 @@ build_flags =
     ${base.build_flags}
     -DFS2011
     -DFIRMWARE_BASE=0x08000000
+    -DBOOTLOADER
+    -DBOOTLOADER_RAM
+    -DPWR_USB_USART
     -DFAST_SYSTEM_CLOCK
     -DBATTERY_REMOVABLE
     -DTUBE_HV_PWM
@@ -58,7 +61,6 @@ build_flags =
     -DMCURENDERER_GLYPH_WIDTH_MAX=32
     -DBUZZER
     -DVIBRATOR
-    -DPWR_USB_USART
     -DAPP_CLOUDCHAMBER
     -DAPP_INTERVALS
     -DAPP_RNG
@@ -82,6 +84,36 @@ extends = fs2011
 board = gd32f103c8
 build_flags =
     ${fs2011.build_flags}
+
+; The loaders are programs that run from RAM to update the firmware
+[loader]
+extends = stm32
+lib_deps =
+build_flags =
+    -flto
+    -DLOADER
+build_src_filter = -<*> +<stm32/stm32_loader.c>
+board_build.ldscript = scripts/loader.ld
+
+[loader-fs2011]
+extends = loader
+build_flags =
+    ${loader.build_flags}
+    -DFS2011
+    -DPWR_USB_USART
+    -DFIRMWARE_BASE=0x08000000
+
+[env:loader-fs2011-stm32f051c8]
+extends = loader-fs2011
+board = stm32f051c8
+
+[env:loader-fs2011-gd32f150c8]
+extends = loader-fs2011
+board = gd32f150c8
+
+[env:loader-fs2011-gd32f103c8]
+extends = loader-fs2011
+board = gd32f103c8
 
 [bosean-fs600_fs1000]
 extends = stm32

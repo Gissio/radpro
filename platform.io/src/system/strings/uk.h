@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "ПОПЕРЕДЖЕННЯ\n\nПомилка контрольної суми прошивки."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "Режим оновлення"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "ПОПЕРЕДЖЕННЯ\n\nНеправильні значення можуть пошкодити пристрій."
 

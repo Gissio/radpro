@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "WARNING\n\nFirmware checksum failure."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "Update mode"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "WARNING\n\nWrong values may harm device."
 

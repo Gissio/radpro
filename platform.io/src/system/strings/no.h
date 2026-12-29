@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "ADVARSEL\n\nFirmware kontrollsumfeil."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "Oppdateringsmodus"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "ADVARSEL\n\nFeil verdier kan skade enheten."
 

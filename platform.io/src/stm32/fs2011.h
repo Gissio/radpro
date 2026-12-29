@@ -9,6 +9,14 @@
 
 #include "stm32-ext.h"
 
+#if defined(STM32F0) && !defined(GD32)
+#define DEVICE_NAME "FS2011 (STM32F051C8)"
+#elif defined(STM32F0) && defined(GD32)
+#define DEVICE_NAME "FS2011 (GD32F150C8)"
+#elif defined(STM32F1)
+#define DEVICE_NAME "FS2011 (GD32F103C8)"
+#endif
+
 #define SYSCLK_FREQUENCY 8000000
 #define AHB_FREQUENCY (SYSCLK_FREQUENCY / 1)
 #if defined(STM32F0)

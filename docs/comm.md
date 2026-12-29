@@ -345,13 +345,32 @@ A previous client that closed the port before reading its response may leave tha
 
 * **Request**: `START bootloader\r\n`
 * **Response**: `OK\r\n`
-* **Description**: Initiates the system bootloader for device updates.
+* **Description**: Powers off the measurements, shows "Update mode" and starts the bootloader. On most devices, this is the system bootloader of the microcontroller. On the FS2011, it is the RAM bootloader described below.
 * **Example**:
 
   ```text
   START bootloader
   OK
   ```
+
+#### RAM bootloader
+
+The RAM bootloader receives a program and runs it from RAM. It uses the same serial settings as the rest of the protocol (115200 baud, 8N1).
+
+1. After the `OK` response, the device sends the byte `0x79` when it is ready.
+2. Send, without waiting for further responses:
+   * The size of the program in bytes (32 bits, most significant byte first).
+   * The checksum of the program (32 bits, most significant byte first).
+   * The program.
+3. The device checks the program and runs it.
+
+If the checksum is wrong, the program is too large (the last 512 bytes of the RAM are reserved), or no byte arrives for about 10 seconds, the device restarts.
+
+The checksum is the value that becomes zero after doing the following for every byte of the program: subtract the byte, then rotate left by one bit. To calculate it, start from zero and go through the program backwards: rotate right by one bit, then add the byte.
+
+The program is stored at the start of the RAM (`0x20000000`) and must begin with its initial stack pointer and the address of its first function. The device turns off when USB is disconnected. A program that must keep running (for example, while the firmware is erased) has to enable the power itself. It starts with interrupts disabled and the watchdog running (it must be reloaded at least every 0.5 seconds), and never returns: to restart the device, stop reloading the watchdog.
+
+`platform.io/src/stm32/stm32_loader.c` is such a program. It speaks the protocol of the STM32 system bootloader (ST application note AN3155) at 115200 baud, 8E1. Differences: Get ID returns the name of the device, the whole flash memory can't be erased at once, and Go only restarts the device. After erasing flash memory, it waits for the host for as long as the device has power, so that an interrupted update can be resumed. `tools/test-bootloader.py` shows how to use both.
 
 ### Error Handling
 

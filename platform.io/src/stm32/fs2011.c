@@ -113,13 +113,7 @@ void setFastSystemClock(bool value)
 
 // Communications
 
-#if defined(STM32F0) && !defined(GD32)
-const char *const commId = "FS2011 (STM32F051C8);" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
-#elif defined(STM32F0) && defined(GD32)
-const char *const commId = "FS2011 (GD32F150C8);" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
-#elif defined(STM32F1)
-const char *const commId = "FS2011 (GD32F103C8);" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
-#endif
+const char *const commId = DEVICE_NAME ";" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
 
 // Keyboard
 

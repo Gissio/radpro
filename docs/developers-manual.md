@@ -10,6 +10,16 @@ To build the software, follow these steps:
 * Once you've built the firmware, sign the resulting binaries with the `tools/sign.py` script: from a terminal, install the [requirements](reference-manual.md#radpro-tool), go to the `tools` folder and start the `sign.py` script. The signed `.bin` firmware files should appear in the `tools` folder.
 * You can also build the software as a simulator by opening the project's root folder from Visual Studio Code. You'll need the [libsdl2](https://github.com/libsdl-org/SDL) and [libsercomm](https://github.com/ingeniamc/sercomm) library, which you can install using the [vcpkg](https://vcpkg.io/en/getting-started.html) package manager.
 
+## Loaders
+
+On devices whose system bootloader can't use the serial port (currently the FS2011), `START bootloader` receives a loader: a program that runs from RAM and reads, erases and writes the flash memory.
+
+* To build a loader, select its PlatformIO environment (for example, `loader-fs2011-stm32f051c8`). Loaders are not signed.
+* To test it, connect the device, go to the `tools` folder and run `python test-bootloader.py -p [port]`. It saves the content of the flash memory to `flash.bin`, without changing the device.
+* To also install a signed firmware, add `-i [file]`. The settings and the data log are kept. If the installation is interrupted, **do not disconnect the device**: run the command again. Otherwise, the device will not start, and can only be recovered with an ST-LINK.
+
+See the [communications protocol description](comm.md#ram-bootloader) for details.
+
 ## Internal Storage Format
 
 Data is stored internally using a compressed storage format. Integer values are represented in big-endian byte order.

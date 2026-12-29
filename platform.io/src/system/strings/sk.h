@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "UPOZORNENIE\n\nZlyhanie kontrolného súčtu firmvéru."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "Režim aktualizácie"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "UPOZORNENIE\n\nNesprávne hodnoty môžu poškodiť zariadenie."
 

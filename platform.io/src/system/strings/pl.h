@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "OSTRZEŻENIE\n\nNiepowodzenie sumy kontrolnej oprogramowania."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "Tryb aktualizacji"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "OSTRZEŻENIE\n\nNieprawidłowe wartości mogą uszkodzić urządzenie."
 

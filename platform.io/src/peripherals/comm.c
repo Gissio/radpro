@@ -22,6 +22,7 @@
 #include "../system/power.h"
 #include "../system/settings.h"
 #include "../system/system.h"
+#include "../ui/system.h"
 
 #define START_BOOTLOADER_TIME_MS 200
 
@@ -596,9 +597,14 @@ static void processCommTransmitReady(void)
 
         powerOff();
 
-        // Turn off the display immediately; powerOff() alone would leave it on until next event loop.
-        setBacklight(false);
-        setDisplayEnabled(false);
+        // Shown until the bootloader ends: the display keeps its contents
+        drawSplash(getString(STRING_SPLASH_UPDATE_MODE));
+#if defined(DISPLAY_MONOCHROME)
+        refreshDisplay();
+#elif defined(DISPLAY_COLOR)
+        setDisplayEnabled(true);
+#endif
+        setBacklight(true);
 
         startBootloader();
 

@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "CẢNH BÁO\n\nLỗi kiểm tra tổng kiểm firmware."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "Chế độ cập nhật"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "CẢNH BÁO\n\nGiá trị sai có thể làm hỏng thiết bị."
 
