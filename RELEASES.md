@@ -1,6 +1,6 @@
 # Releases
 
-## 4.0
+## 4.0 "Silver Lining"
 
 * Rad Pro is now organized into **apps**: History, Cloud chamber, EMF meter (FNIRSI GC-03), Random generator, Chess, Intervals, Statistics and Settings. Press **Select** in the measurement screens to open the app list, where the settings menu used to open.
 * Added the **Cloud chamber** app, which draws a track for every detected pulse, inspired by the instrument that made radiation visible.
