@@ -29,6 +29,7 @@
 * Bosean FS-600, Bosean FS-1000: Fixed the `START bootloader` command, which could not update the firmware.
 * FS2011, Bosean FS-600, Bosean FS-1000: The web installer can update these counters starting with Rad Pro 4.0. Installing 4.0 itself still requires an ST-LINK.
 * Bosean FS-5000 (from 3.0.2), GQ GMC-800: When updating to 4.0, the web installer keeps the settings, the cumulative dose and the tube life. Any other way of updating to 4.0 resets them, and installing with an ST-LINK also erases the data log: download it, and write down the dose and the tube life, before updating.
+* FNIRSI GC-01 (CH32): Added **chess**, except in Chinese, Japanese and Korean.
 * FNIRSI GC-01 (CH32): Removed the random generator, including `GET randomData`, to make room for the new features.
 * Custom builds can now leave out the Cloud chamber (`APP_CLOUDCHAMBER`), Intervals (`APP_INTERVALS`), the random generator (`APP_RNG`) and chess (`APP_CHESS`, previously `GAME`).
 * Improved the **Korean** translation.

@@ -27,10 +27,12 @@ def write_file(path, env):
 
 # size_cgv: cyrillic, greek, vietnamese
 # size_cjk: chinese, japanese, korean
+# non_cjk_flags: build flags for all other languages
 def build_env(env_name,
               font_small, font_medium, font_large, font_symbols,
               font_low,
-              firmware_size_regular, firmware_size_cgv, firmware_size_cjk):
+              firmware_size_regular, firmware_size_cgv, firmware_size_cjk,
+              non_cjk_flags=[]):
     env = []
 
     # Get list of language header files
@@ -72,6 +74,8 @@ def build_env(env_name,
         env += [f'extends = {env_name}\n']
         env += ['build_flags =\n']
         env += [f'    ${{{env_name}.build_flags}}\n']
+        if language not in ['ja', 'ko', 'zh_CN']:
+            env += [f'    {flag}\n' for flag in non_cjk_flags]
         env += [f'    -DFIRMWARE_SIZE={firmware_size}\n']
         env += [f'    -DLANGUAGE=\'"{language}"\'\n']
         env += [f'    -DSTRINGS=\'"strings/{language}.h"\'\n']
@@ -92,7 +96,9 @@ env += build_env('fs2011-gd32f103c8', 'monochrome', 'monochrome', 'monochrome', 
 env += build_env('bosean-fs600', 'monochrome', 'monochrome', 'monochrome', 'monochrome', False, '0xa800', '0xb000', '0xc800')
 env += build_env('bosean-fs1000', 'monochrome', 'monochrome', 'monochrome', 'monochrome', False, '0xa800', '0xb000', '0xc800')
 env += build_env('bosean-fs5000', 'color_21', 'color_32', 'color_84', 'color', False, '0xd000', '0xe000', '0x14000')
-env += build_env('fnirsi-gc01_ch32f103r8', 'color_21', 'color_32', 'color_115', 'color', True, '0xa800', '0xb000', '0xb800')
+# Chess does not leave enough free space in CJK languages
+env += build_env('fnirsi-gc01_ch32f103r8', 'color_21', 'color_32', 'color_115', 'color', True, '0xa800', '0xb000', '0xb800',
+                 ['-DAPP_CHESS'])
 env += build_env('fnirsi-gc01_apm32f103rb', 'color_21', 'color_32', 'color_115', 'color', False, '0xe000', '0xf000', '0x15000')
 env += build_env('fnirsi-gc03', 'color_21', 'color_32', 'color_84', 'color', False, '0xe000', '0x10000', '0x15000')
 env += build_env('gq-gmc800', 'color_16', 'color_24', 'color_84', 'color', False, '0xd000', '0xe000', '0x14000')
