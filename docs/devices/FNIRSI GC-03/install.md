@@ -2,6 +2,8 @@
 
 This guide explains how to install **Rad Pro** on FNIRSI GC-03 Geiger counters.
 
+If Rad Pro 4.0 or newer is already installed on your device, you can upgrade using the [Rad Pro web installer](https://gissio.github.io/radpro-installer/). If you have an older version of Rad Pro, download the data log before following this guide.
+
 ## What You'll Need
 
 * A **USB data cable** (charging-only cables will not work)
@@ -94,7 +96,7 @@ Once installed, here are the essential controls:
 <!-- Calculated as follows:
 
 * With 1-byte differential values: [42 pages * (1 timestamp record/page [10 bytes] + 4086 differential records/page [1 byte each])] = 171654 records
-* With 2-byte differential values: [42 pages * (1 timestamp record/page [10 bytes] + 2043 differential records/page [2 byte each])] = 85188 records
+* With 2-byte differential values: [42 pages * (1 timestamp record/page [10 bytes] + 2043 differential records/page [2 byte each])] = 85848 records
 
 * 60-minute and 10-minute intervals require 2-byte differential values.
 * 1-minute intervals and less require 1-byte differential values.
@@ -103,7 +105,7 @@ Once installed, here are the essential controls:
 
 ### Data Storage Capacity
 
-Rad Pro stores up to **171,654 measurements**.
+Rad Pro stores up to **171,654 measurements** (fewer in some languages).
 
 At typical background radiation (~20 CPM), this corresponds to:
 

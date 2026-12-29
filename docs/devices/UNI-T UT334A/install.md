@@ -170,11 +170,11 @@ The converter can also be fitted inside the device, on the USB-C socket's D+/Dâˆ
 
 <!-- Calculated as follows:
 
-* Flash: 256 KB, 512-byte pages. Firmware 128 KB + 1 settings page â†’ 255 datalog pages.
+* Flash: 256 KB, 512-byte pages. Firmware 49 KB + 1 settings page â†’ 413 datalog pages.
 * Each page: 4-byte page state + 9-byte absolute record (padded to 12 bytes) â†’ 496 bytes for differential records.
 
-* With 1-byte differential values: [255 pages * (1 absolute record/page + 496 differential records/page [1 byte each])] = 126735 records
-* With 2-byte differential values: [255 pages * (1 absolute record/page + 248 differential records/page [2 bytes each])] = 63495 records
+* With 1-byte differential values: [413 pages * (1 absolute record/page + 496 differential records/page [1 byte each])] = 205261 records
+* With 2-byte differential values: [413 pages * (1 absolute record/page + 248 differential records/page [2 bytes each])] = 102837 records
 
 * 60-minute and 10-minute intervals require 2-byte differential values.
 * 1-minute intervals and less require 1-byte differential values.
@@ -183,15 +183,15 @@ The converter can also be fitted inside the device, on the USB-C socket's D+/Dâˆ
 
 ### Data Storage Capacity
 
-Rad Pro stores up to **126,735 measurements**.
+Rad Pro stores up to **205,261 measurements** (fewer in some languages).
 
 At typical background radiation (~20 CPM), this corresponds to:
 
-* **60-minute interval:** ~2645 days
-* **10-minute interval:** ~440 days
-* **1-minute interval:** ~88 days
-* **10-second interval:** ~14 days
-* **1-second interval:** ~35 hours
+* **60-minute interval:** ~4284 days
+* **10-minute interval:** ~714 days
+* **1-minute interval:** ~142 days
+* **10-second interval:** ~23 days
+* **1-second interval:** ~57 hours
 
 ### High Voltage (HV) Generation
 

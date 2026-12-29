@@ -36,6 +36,8 @@ The device will reboot automatically when installation completes.
 
 ### Installing on the GMC-800V2
 
+If Rad Pro 4.0 or newer is already installed on your device, you can upgrade using the [Rad Pro web installer](https://gissio.github.io/radpro-installer/). If you have an older version of Rad Pro, download the data log before following this guide.
+
 1. **Download the firmware:**
    * Go to the Rad Pro releases page: <https://github.com/Gissio/radpro/releases>
    * Download the latest `radpro-[version].zip`.
@@ -110,6 +112,8 @@ Once installed, here are the essential controls:
 
 ## Hardware Notes
 
+### GMC-800
+
 <!-- Calculated as follows:
 
 * With 1-byte differential values: [101 pages * (1 timestamp record/page [16 bytes] + 2032 differential records/page [1 byte each])] = 205333 records
@@ -120,9 +124,9 @@ Once installed, here are the essential controls:
 
  -->
 
-### Data Storage Capacity
+#### Data Storage Capacity
 
-Rad Pro stores up to **205,333 measurements**.
+Rad Pro stores up to **205,333 measurements** (fewer in some languages).
 
 At typical background radiation (~20 CPM), this corresponds to:
 
@@ -131,6 +135,30 @@ At typical background radiation (~20 CPM), this corresponds to:
 * **1-minute interval:** ~142 days
 * **10-second interval:** ~23 days
 * **1-second interval:** ~57 hours
+
+### GMC-800V2
+
+<!-- Calculated as follows:
+
+* With 1-byte differential values: [91 pages * (1 timestamp record/page [16 bytes] + 2032 differential records/page [1 byte each])] = 185003 records
+* With 2-byte differential values: [91 pages * (1 timestamp record/page [16 bytes] + 1016 differential records/page [2 byte each])] = 92547 records
+
+* 60-minute and 10-minute intervals require 2-byte differential values.
+* 1-minute intervals and less require 1-byte differential values.
+
+ -->
+
+#### Data Storage Capacity
+
+Rad Pro stores up to **185,003 measurements** (fewer in some languages).
+
+At typical background radiation (~20 CPM), this corresponds to:
+
+* **60-minute interval:** ~3856 days
+* **10-minute interval:** ~642 days
+* **1-minute interval:** ~128 days
+* **10-second interval:** ~21 days
+* **1-second interval:** ~51 hours
 
 ### High Voltage (HV) Profiles
 

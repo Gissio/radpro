@@ -256,10 +256,10 @@ for language_file in Path("../platform.io/src/system/strings").glob("*.h"):
         font_small_color_21_descent = None
         font_small_color_21_cap_height = None
 
-    if language in ["en"]:
-        bpp_low = 2
-    else:
+    if language in ["bg", "el", "ru", "uk", "vi", "ja", "ko", "zh_CN"]:
         bpp_low = 1
+    else:
+        bpp_low = 2
 
     # Language-specific fonts
     run_fontconv(

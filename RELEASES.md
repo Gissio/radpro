@@ -17,7 +17,8 @@
 * Resetting the cumulative dose now asks for confirmation.
 * **USB auto power-on** now turns the counter on only when USB is connected. Before, a short press of the power key also turned it on.
 * FNIRSI GC-01: When powered from USB without a battery, the counter should no longer vibrate and wake the screen at random. As a result, it takes 2 to 3 seconds to notice that USB was unplugged.
-* GQ GMC-800V2: The firmware now has 4 kB more space, taken from the data log. Download the data log before updating.
+* FS2011, Bosean FS-600, Bosean FS-1000, FNIRSI GC-01, FNIRSI GC-03, GQ GMC-800V2: Many languages now have a larger data log, especially Chinese, Japanese and Korean: 18 kB instead of 13 kB on the FS2011, and 3 kB instead of 1 kB on the FNIRSI GC-01 (CH32). Download the data log before installing 4.0 on these counters: in most cases, it is lost.
+* FNIRSI GC-01 (CH32): The text is now smooth in most languages, not only in English. In these languages, the data log is 4 kB instead of 5 kB.
 * The counter now shows **Update mode** while its firmware is being updated.
 * The Statistics screen now right-aligns the values, so labels have more room and are no longer cut in most cases.
 * Monochrome displays: The battery icon now shows a lightning bolt while USB is connected.

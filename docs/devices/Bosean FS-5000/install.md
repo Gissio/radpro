@@ -150,7 +150,7 @@ Once installed, here are the essential controls:
 
 ### Data Storage Capacity
 
-Rad Pro stores up to **205,333 measurements**.
+Rad Pro stores up to **205,333 measurements** (fewer in some languages).
 
 At typical background radiation (~20 CPM), this corresponds to:
 

@@ -27,6 +27,7 @@ def write_file(path, env):
 
 # size_cgv: cyrillic, greek, vietnamese
 # size_cjk: chinese, japanese, korean
+# font_low: 2 bpp fonts, or 1 bpp in the size_cgv and size_cjk languages
 # non_cjk_flags: build flags for all other languages
 def build_env(env_name,
               font_small, font_medium, font_large, font_symbols,
@@ -52,7 +53,7 @@ def build_env(env_name,
             firmware_size = firmware_size_regular
 
         if font_low:
-            if language in ['en']:
+            if language not in ['bg', 'el', 'ru', 'uk', 'vi', 'ja', 'ko', 'zh_CN']:
                 font_small_bpp = font_small + '_2bpp'
                 font_medium_bpp = font_medium + '_2bpp'
                 font_large_bpp = font_large + '_2bpp'
@@ -88,21 +89,24 @@ def build_env(env_name,
 
 
 # Build environments
+#
+# The settings and the data log follow the firmware: changing a firmware size
+# loses the data log in an update
 env = read_file(get_radpro_path() + 'tools/platformio.ini.base')
 
-env += build_env('fs2011-stm32f051c8', 'monochrome', 'monochrome', 'monochrome', 'monochrome', False,  '0xa800', '0xb000', '0xc800')
-env += build_env('fs2011-gd32f150c8', 'monochrome', 'monochrome', 'monochrome', 'monochrome', False, '0xa800', '0xb000', '0xc800')
-env += build_env('fs2011-gd32f103c8', 'monochrome', 'monochrome', 'monochrome', 'monochrome', False, '0xa800', '0xb000', '0xc800')
-env += build_env('bosean-fs600', 'monochrome', 'monochrome', 'monochrome', 'monochrome', False, '0xa800', '0xb000', '0xc800')
-env += build_env('bosean-fs1000', 'monochrome', 'monochrome', 'monochrome', 'monochrome', False, '0xa800', '0xb000', '0xc800')
+env += build_env('fs2011-stm32f051c8', 'monochrome', 'monochrome', 'monochrome', 'monochrome', False,  '0xa000', '0xa800', '0xb400')
+env += build_env('fs2011-gd32f150c8', 'monochrome', 'monochrome', 'monochrome', 'monochrome', False, '0xa000', '0xa800', '0xb400')
+env += build_env('fs2011-gd32f103c8', 'monochrome', 'monochrome', 'monochrome', 'monochrome', False, '0xa000', '0xa800', '0xb400')
+env += build_env('bosean-fs600', 'monochrome', 'monochrome', 'monochrome', 'monochrome', False, '0xa000', '0xa800', '0xb800')
+env += build_env('bosean-fs1000', 'monochrome', 'monochrome', 'monochrome', 'monochrome', False, '0xa000', '0xa800', '0xb800')
 env += build_env('bosean-fs5000', 'color_21', 'color_32', 'color_84', 'color', False, '0xd000', '0xe000', '0x14000')
 # Chess does not leave enough free space in CJK languages
-env += build_env('fnirsi-gc01_ch32f103r8', 'color_21', 'color_32', 'color_115', 'color', True, '0xa800', '0xb000', '0xb800',
+env += build_env('fnirsi-gc01_ch32f103r8', 'color_21', 'color_32', 'color_115', 'color', True, '0xac00', '0xac00', '0xb000',
                  ['-DAPP_CHESS'])
-env += build_env('fnirsi-gc01_apm32f103rb', 'color_21', 'color_32', 'color_115', 'color', False, '0xe000', '0xf000', '0x15000')
-env += build_env('fnirsi-gc03', 'color_21', 'color_32', 'color_84', 'color', False, '0xe000', '0x10000', '0x15000')
+env += build_env('fnirsi-gc01_apm32f103rb', 'color_21', 'color_32', 'color_115', 'color', False, '0xcc00', '0xdc00', '0x12800')
+env += build_env('fnirsi-gc03', 'color_21', 'color_32', 'color_84', 'color', False, '0xe000', '0xf000', '0x13000')
 env += build_env('gq-gmc800', 'color_16', 'color_24', 'color_84', 'color', False, '0xd000', '0xe000', '0x14000')
-env += build_env('gq-gmc800v2', 'color_16', 'color_24', 'color_84', 'color', False, '0xe000', '0xf000', '0x14000')
-env += build_env('uni-t-ut334a', 'color_21', 'color_32', 'color_84', 'color', False, '0xe000', '0x10000', '0x15000')
+env += build_env('gq-gmc800v2', 'color_16', 'color_24', 'color_84', 'color', False, '0xd000', '0xd800', '0x11000')
+env += build_env('uni-t-ut334a', 'color_21', 'color_32', 'color_84', 'color', False, '0xc400', '0xd000', '0x11c00')
 
 write_file(get_radpro_path() + 'platform.io/platformio.ini', env)

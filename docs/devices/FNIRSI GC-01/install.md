@@ -110,8 +110,8 @@ If readings are too low:
 
 <!-- Calculated as follows:
 
-* With 1-byte differential values: [5 pages * (1 timestamp record/page [10 bytes] + 1014 differential records/page [1 byte each])] = 5075 records
-* With 2-byte differential values: [5 pages * (1 timestamp record/page [10 bytes] + 507 differential records/page [2 byte each])] = 2540 records
+* With 1-byte differential values: [4 pages * (1 timestamp record/page [10 bytes] + 1014 differential records/page [1 byte each])] = 4060 records
+* With 2-byte differential values: [4 pages * (1 timestamp record/page [10 bytes] + 507 differential records/page [2 byte each])] = 2032 records
 
 * 60-minute and 10-minute intervals require 2-byte differential values.
 * 1-minute intervals and less require 1-byte differential values.
@@ -120,15 +120,15 @@ If readings are too low:
 
 #### Data Storage Capacity
 
-Rad Pro stores up to **5,075 measurements**.
+Rad Pro stores up to **4,060 measurements** (fewer in some languages).
 
 At typical background radiation (~20 CPM), this corresponds to:
 
-* **60-minute interval:** ~105 days
-* **10-minute interval:** ~17 days
-* **1-minute interval:** ~84 hours
-* **10-second interval:** ~14 hours
-* **1-second interval:** ~84 minutes
+* **60-minute interval:** ~84 days
+* **10-minute interval:** ~14 days
+* **1-minute interval:** ~67 hours
+* **10-second interval:** ~11 hours
+* **1-second interval:** ~67 minutes
 
 #### High Voltage (HV) Profiles
 
@@ -139,8 +139,8 @@ At typical background radiation (~20 CPM), this corresponds to:
 
 <!-- Calculated as follows:
 
-* With 1-byte differential values: [71 pages * (1 timestamp record/page [10 bytes] + 1014 differential records/page [1 byte each])] = 72065 records
-* With 2-byte differential values: [71 pages * (1 timestamp record/page [10 bytes] + 507 differential records/page [2 byte each])] = 36068 records
+* With 1-byte differential values: [60 pages * (1 timestamp record/page [10 bytes] + 1014 differential records/page [1 byte each])] = 60900 records
+* With 2-byte differential values: [60 pages * (1 timestamp record/page [10 bytes] + 507 differential records/page [2 byte each])] = 30480 records
 
 * 60-minute and 10-minute intervals require 2-byte differential values.
 * 1-minute intervals and less require 1-byte differential values.
@@ -149,12 +149,12 @@ At typical background radiation (~20 CPM), this corresponds to:
 
 #### Data Storage Capacity
 
-Rad Pro stores up to **72,065 measurements**.
+Rad Pro stores up to **60,900 measurements** (fewer in some languages).
 
 At typical background radiation (~20 CPM), this corresponds to:
 
-* **60-minute interval:** ~1502 days
-* **10-minute interval:** ~250 days
-* **1-minute interval:** ~50 days
-* **10-second interval:** ~8 days
-* **1-second interval:** ~20 hours
+* **60-minute interval:** ~1270 days
+* **10-minute interval:** ~211 days
+* **1-minute interval:** ~42 days
+* **10-second interval:** ~7 days
+* **1-second interval:** ~16 hours

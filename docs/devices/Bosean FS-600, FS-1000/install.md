@@ -143,8 +143,8 @@ Once installed, here are the essential controls:
 
 <!-- Calculated as follows:
 
-* With 1-byte differential values: [42 pages * (1 timestamp record/page [16 bytes] + 2032 differential records/page [1 byte each])] = 85386 records
-* With 2-byte differential values: [42 pages * (1 timestamp record/page [16 bytes] + 1016 differential records/page [2 byte each])] = 42714 records
+* With 1-byte differential values: [43 pages * (1 timestamp record/page [16 bytes] + 2032 differential records/page [1 byte each])] = 87419 records
+* With 2-byte differential values: [43 pages * (1 timestamp record/page [16 bytes] + 1016 differential records/page [2 byte each])] = 43731 records
 
 * 60-minute and 10-minute intervals require 2-byte differential values.
 * 1-minute intervals and less require 1-byte differential values.
@@ -153,15 +153,15 @@ Once installed, here are the essential controls:
 
 ### Data Storage Capacity
 
-Rad Pro stores up to **85,386 measurements**.
+Rad Pro stores up to **87,419 measurements** (fewer in some languages).
 
 At typical background radiation (~20 CPM), this corresponds to:
 
-* **60-minute interval:** ~1779 days
-* **10-minute interval:** ~296 days
-* **1-minute interval:** ~59 days
-* **10-second interval:** ~9 days
-* **1-second interval:** ~23 hours
+* **60-minute interval:** ~1822 days
+* **10-minute interval:** ~303 days
+* **1-minute interval:** ~60 days
+* **10-second interval:** ~10 days
+* **1-second interval:** ~24 hours
 
 ### Electrical Characteristics
 

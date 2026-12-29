@@ -178,8 +178,8 @@ Communications are enabled automatically while the converter is connected to USB
 
 <!-- Calculated as follows:
 
-* With 1-byte differential values: [21 pages * (1 timestamp record/page [10 bytes] + 1014 differential records/page [1 byte each])] = 21315 records
-* With 2-byte differential values: [21 pages * (1 timestamp record/page [10 bytes] + 507 differential records/page [2 byte each])] = 10668 enrecordtries
+* With 1-byte differential values: [23 pages * (1 timestamp record/page [10 bytes] + 1014 differential records/page [1 byte each])] = 23345 records
+* With 2-byte differential values: [23 pages * (1 timestamp record/page [10 bytes] + 507 differential records/page [2 byte each])] = 11684 records
 
 * 60-minute and 10-minute intervals require 2-byte differential values.
 * 1-minute intervals and less require 1-byte differential values.
@@ -188,15 +188,15 @@ Communications are enabled automatically while the converter is connected to USB
 
 ### Data Storage Capacity
 
-Rad Pro stores up to **21,315 measurements**.
+Rad Pro stores up to **23,345 measurements** (fewer in some languages).
 
 At typical background radiation (~20 CPM), this corresponds to:
 
-* **60-minute interval:** ~444 days
-* **10-minute interval:** ~74 days
-* **1-minute interval:** ~14 days
-* **10-second interval:** ~59 hours
-* **1-second interval:** ~5 hours
+* **60-minute interval:** ~486 days
+* **10-minute interval:** ~81 days
+* **1-minute interval:** ~16 days
+* **10-second interval:** ~64 hours
+* **1-second interval:** ~6 hours
 
 ### Electrical Characteristics
 
