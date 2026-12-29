@@ -23,14 +23,14 @@
 
 static const MenuView appsMenuOptions[] = {
     {STRING_HISTORY, showHistoryView},
+#if defined(APP_CLOUDCHAMBER)
+    {STRING_CLOUD_CHAMBER, showCloudChamberView},
+#endif
 #if defined(APP_INTERVALS)
     {STRING_INTERVALS, showIntervalsView},
 #endif
 #if defined(EMFMETER)
     {STRING_EMF_METER, showEMFMeterView},
-#endif
-#if defined(APP_CLOUDCHAMBER)
-    {STRING_CLOUD_CHAMBER, showCloudChamberView},
 #endif
 #if defined(APP_RNG)
     {STRING_RANDOM_GENERATOR, showRNGMenu},

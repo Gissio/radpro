@@ -157,7 +157,6 @@ screenshot
 set rateWarning 0
 press right
 press down
-press down
 press right
 usvh 5
 wait 15
@@ -168,6 +167,7 @@ screenshot
     'view-intervals': (SETUP + '''
 usvh 0.2
 press right
+press down
 press down
 press right
 wait 3600

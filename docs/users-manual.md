@@ -59,9 +59,9 @@ While the instantaneous rate tells you "how intense right now", the dose tells y
 The home screen, **Radiation**, shows the instantaneous rate, the average rate and the cumulative dose. Everything else is organized into apps:
 
 * **History:** radiation levels over time
+* **Cloud chamber** (if supported): a track on the screen for every detected pulse
 * **Intervals** (if supported): how much time passes between pulses
 * **EMF meter** (if supported): electric and magnetic field strength
-* **Cloud chamber** (if supported): a track on the screen for every detected pulse
 * **Random generator** (if supported): random numbers from radioactive decay
 * **Chess** (if supported): play against the device
 * **Statistics:** tube and device information

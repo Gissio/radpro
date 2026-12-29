@@ -15,14 +15,14 @@
 typedef enum
 {
     APPS_MENU_HISTORY,
+#if defined(APP_CLOUDCHAMBER)
+    APPS_MENU_CLOUDCHAMBER,
+#endif
 #if defined(APP_INTERVALS)
     APPS_MENU_INTERVALS,
 #endif
 #if defined(EMFMETER)
     APPS_MENU_EMFMETER,
-#endif
-#if defined(APP_CLOUDCHAMBER)
-    APPS_MENU_CLOUDCHAMBER,
 #endif
 #if defined(APP_RNG)
     APPS_MENU_RNG,

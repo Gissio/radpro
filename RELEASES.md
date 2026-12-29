@@ -2,7 +2,7 @@
 
 ## 4.0
 
-* Rad Pro is now organized into **apps**: History, Intervals, EMF meter (FNIRSI GC-03), Cloud chamber, Random generator, Chess, Statistics and Settings. Press **Select** in the measurement screens to open the app list, where the settings menu used to open.
+* Rad Pro is now organized into **apps**: History, Cloud chamber, Intervals, EMF meter (FNIRSI GC-03), Random generator, Chess, Statistics and Settings. Press **Select** in the measurement screens to open the app list, where the settings menu used to open.
 * Added the **Cloud chamber** app, which draws a track for every detected pulse, inspired by the instrument that made radiation visible.
 * Added the **Intervals** app, which shows how much time passes between pulses, from 10 µs to 100 s.
 * **The controls are now the same everywhere**: the arrow keys change views, **Select** selects, **Back** goes back (in the measurement screens, it switches the secondary value), and holding **Back** resets the measurement. In History, the arrow keys change the time period.
