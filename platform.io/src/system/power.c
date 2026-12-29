@@ -142,10 +142,13 @@ void boot(void)
     sleep(KEY_TICKS);
 
     // Power on after a watchdog reset (crash recovery), a long power key
-    // press, or with USB auto power-on; otherwise show the battery indicator
+    // press, or when USB is connected with USB auto power-on; otherwise show
+    // the battery indicator
     if (wasResetByWatchdog() ||
-        (isPowerKeyDown() && waitLongKeyPress()) ||
-        settings.powerUSBAutoPowerOn)
+#if defined(USB_AUTOPOWER_ON)
+        (settings.powerUSBAutoPowerOn && isUSBPowered()) ||
+#endif
+        (isPowerKeyDown() && waitLongKeyPress()))
         powerOn();
     else
         powerOffWithBatteryIndicator(true);

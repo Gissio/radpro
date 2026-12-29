@@ -15,6 +15,7 @@
 * The History scale now shows cps values below 1 as decimals (0.1 instead of 100 m).
 * When the battery runs out, the counter now gives three short beeps and vibrations as it powers off, following the alert sound and vibration settings.
 * Resetting the cumulative dose now asks for confirmation.
+* **USB auto power-on** now turns the counter on only when USB is connected. Before, a short press of the power key also turned it on.
 * GQ GMC-800V2: The firmware now has 4 kB more space, taken from the data log. Download the data log before updating.
 * FNIRSI GC-01 (CH32): Removed the random generator, including `GET randomData`, to make room for the new features.
 * Custom builds can now leave out the Cloud chamber (`APP_CLOUDCHAMBER`), Intervals (`APP_INTERVALS`), the random generator (`APP_RNG`) and chess (`APP_CHESS`, previously `GAME`).
