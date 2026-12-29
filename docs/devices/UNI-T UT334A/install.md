@@ -90,17 +90,9 @@ If the installer reports that the device is **read-protected**, stop: the origin
 
 ### Updating Rad Pro
 
-Rad Pro leaves the SWD pins free, so no NRST hold is needed once it is installed. Connect the ST-LINK as for the installation, **switch the device on** (while off, the MCU sleeps and does not answer the programmer), and run the update script instead of the installer:
+Updating erases the settings, the cumulative dose, the tube life and the data log: write down what you need and [download the data log](../../users-manual.md#43-export) first (requires the [serial connection](#add-a-serial-connection)).
 
-* **Windows:** double-click `update.bat`
-* **Linux:** run `./update.sh` in a terminal
-* **macOS:** open Terminal and run `update.sh`
-
-When prompted, enter the language of the installed firmware.
-
-The device's flash memory, including the data log, is first **backed up** into the `backup/` folder. The settings are also kept, unless the release notes say that the new version resets them.
-
-The update stops without changing the device if the new firmware stores the data log elsewhere in memory (which can happen when you choose a different language). In that case, [download the data log](../../users-manual.md#43-export) first (requires the [serial connection](#add-a-serial-connection)), then use the installer.
+Rad Pro leaves the SWD pins free, so no NRST hold is needed once it is installed. Connect the ST-LINK as for the installation, **switch the device on** (while off, the MCU sleeps and does not answer the programmer), and run the installer again.
 
 ## Step 4: Reassemble the Device
 

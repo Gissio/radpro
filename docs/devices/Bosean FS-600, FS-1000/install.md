@@ -2,7 +2,7 @@
 
 This guide explains how to install **Rad Pro** on Bosean FS-600 and FS-1000 Geiger counters.
 
-If Rad Pro is already installed on your device, see [Updating Rad Pro](#updating-rad-pro).
+If Rad Pro 4.0 or newer is already installed on your device, you can upgrade using the [Rad Pro web installer](https://gissio.github.io/radpro-installer/). If you have an older version of Rad Pro, following this guide erases the settings, the cumulative dose, the tube life and the data log: write down what you need and [download the data log](../../users-manual.md#43-export) first.
 
 ## What You'll Need
 
@@ -76,20 +76,6 @@ Rad Pro is flashed to the device.
 
 * **Windows:** drag the backup file onto `install.bat`
 * **Linux/macOS:** pass the backup file to `install.sh`
-
-### Updating Rad Pro
-
-To update Rad Pro without losing the data log, connect the ST-LINK as for the installation and run the update script instead of the installer:
-
-* **Windows:** double-click `update.bat`
-* **Linux:** run `./update.sh` in a terminal
-* **macOS:** open Terminal and run `update.sh`
-
-When prompted, enter the language of the installed firmware.
-
-The device's flash memory, including the data log, is first **backed up** into the `backup/` folder. The settings are also kept, unless the release notes say that the new version resets them.
-
-The update stops without changing the device if the installed firmware is older than Rad Pro 3.1, or if the new firmware stores the data log elsewhere in memory (which can happen when you choose a different language). In that case, [download the data log](../../users-manual.md#43-export) first, then use the installer.
 
 ## Step 5: Reassemble the Device
 
