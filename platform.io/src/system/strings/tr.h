@@ -135,7 +135,6 @@
 #define STRING_RANDOM_GENERATOR "Rastgele üreteç"
 #define STRING_GAME "Satranç"
 #define STRING_STATISTICS "İstatistikler"
-#define STRING_DATAMODE "Veri modu"
 
 // Pulses menu items
 #define STRING_SOUND "Ses"

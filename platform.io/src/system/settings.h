@@ -479,7 +479,7 @@ enum
     FIELD(powerBatteryType, 1)         \
     FIELD(powerUSBAutoPowerOn, 1)      \
                                        \
-    FIELD(dataMode, 1)                 \
+    FIELD(unused, 1) /* Data mode */   \
                                        \
     FIELD(gameStrength, 3)
 

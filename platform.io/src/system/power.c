@@ -357,7 +357,11 @@ void updatePowerState(void)
     bool usbPowered = isUSBPowered();
     uint32_t batteryLowCount = 0;
     if (power.poweredOn &&
+#if !defined(PWR_USB_USART)
+        // With PWR_USB_USART, USB replaces the batteries, and may be reported
+        // as connected after unplugging it
         !usbPowered &&
+#endif
         (voltage < batteryLow[settings.powerBatteryType]))
         batteryLowCount = power.batteryLowCount + 1;
     power.batteryLowCount = batteryLowCount;
@@ -424,9 +428,6 @@ static const MenuToggle powerMenuOptions[] = {
 #endif
 #if defined(USB_AUTOPOWER_ON)
     {STRING_USB_AUTOPOWER_ON, SETTING_OFFSET(powerUSBAutoPowerOn)},
-#endif
-#if defined(DATA_MODE)
-    {STRING_DATAMODE, SETTING_OFFSET(dataMode)},
 #endif
 };
 

@@ -135,7 +135,6 @@
 #define STRING_RANDOM_GENERATOR "随机生成"
 #define STRING_GAME "国际象棋"
 #define STRING_STATISTICS "统计"
-#define STRING_DATAMODE "数据模式"
 
 // Pulses menu items
 #define STRING_SOUND "声音"

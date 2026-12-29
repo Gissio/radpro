@@ -136,7 +136,6 @@
 #define STRING_RANDOM_GENERATOR "Nejaušo skaitļu ģenerators"
 #define STRING_GAME "Šahs"
 #define STRING_STATISTICS "Statistika"
-#define STRING_DATAMODE "Datu režīms"
 
 // Pulses menu items
 #define STRING_SOUND "Skaņa"

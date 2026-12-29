@@ -21,7 +21,7 @@ Technical notes for developers. To install Rad Pro, see the [installation guide]
 | --- | --- | --- | --- |
 | PA1 | Input | TUBE_DET2 | Not used by Rad Pro |
 | PA2 | AF (USART2) | USART_TX | |
-| PA3 | AF (USART2) | USART_RX | |
+| PA3 | AF (USART2), pull-down | USART_RX | High while the USB-to-serial mod is connected |
 | PA4 | Analog | PWR_BAT | |
 | PA5 | Input, pull-up | PWR_CHRG | Not used by Rad Pro |
 | PA6 | Input, pull-up | TUBE_DET | |

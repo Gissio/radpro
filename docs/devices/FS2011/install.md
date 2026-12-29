@@ -167,6 +167,8 @@ Once installed, here are the essential controls:
 * MCU PA2 → converter RX
 * MCU PA3 → converter TX
 
+Communications are enabled automatically while the converter is connected to USB.
+
 ### Vibration feedback
 
 * Add a small vibration motor between Q5 output and 3.3 V

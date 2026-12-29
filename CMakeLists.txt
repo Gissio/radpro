@@ -30,7 +30,6 @@ add_definitions(-DFIRMWARE_SIZE=0)
 add_definitions(-DSTART_POWERED)
 # add_definitions(-DUSB_AUTOPOWER_ON)
 # add_definitions(-DBATTERY_REMOVABLE)
-# add_definitions(-DDATA_MODE)
 
 add_definitions(-DTUBE_HV_PWM)
 add_definitions(-DSIMULATE_PULSES)

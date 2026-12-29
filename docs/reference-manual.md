@@ -103,8 +103,6 @@ To start logging:
 2. Enable data logging in **Settings**. Data logs automatically in the background.
 3. When memory is full, older data is overwritten.
 
-**USB connection:** Some devices require enabling **Data mode** in settings. Disable it after use to save power.
-
 **Downloading/logging:** Use [GeigerLog](https://sourceforge.net/projects/geigerlog/) to download logs or log live data. The CPS (counts per second) data is raw; use the **MvAvg** function to average it.
 
 **Note:** Data logging pauses during downloads.

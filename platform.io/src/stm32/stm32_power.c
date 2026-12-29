@@ -9,10 +9,11 @@
 
 #if defined(STM32)
 
+#include "../system/events.h"
 #include "../system/power.h"
 #include "../stm32/device.h"
 
-// pull: FLOATING or PULLUP
+// pull: FLOATING, PULLUP or PULLDOWN
 #if defined(STM32F0) || defined(STM32G0) || defined(STM32L4)
 #define setupOutput(port, pin) \
     gpio_setup_output(port, pin, GPIO_OUTPUTTYPE_PUSHPULL, GPIO_OUTPUTSPEED_2MHZ, GPIO_PULL_FLOATING)
@@ -45,6 +46,10 @@ void initPower(bool value)
 #endif
 #endif
 
+#if defined(PWR_USB_USART)
+    setupInput(USART_RX_PORT, USART_RX_PIN, PULLDOWN);
+#endif
+
 #if defined(PWR_CHRG_PORT)
     // With PWR_CHRG_CHANNEL, the pin is sampled by the ADC but must stay in
     // input mode: analog mode would disconnect the pull-up, which creates
@@ -65,7 +70,32 @@ void setPowerEnabled(bool value)
     gpio_modify(PWR_EN_PORT, PWR_EN_PIN, value);
 }
 
-#if !defined(PWR_CHRG_CHANNEL)
+#if defined(PWR_USB_USART)
+
+// The RX line is high while the serial adapter is connected, except for short
+// times while it sends data: ignore changes that do not last. Connecting is
+// faster, as it must fit between the requests of a host that keeps trying, and
+// immediate at startup.
+//
+// The USB-to-serial mod powers the device like the batteries do, so batteries
+// also power the adapter: with them, the line stays high after unplugging USB.
+#define USB_CONNECT_TICKS ((uint32_t)(0.05 * SYSTICK_FREQUENCY))
+#define USB_DISCONNECT_TICKS ((uint32_t)(1.0 * SYSTICK_FREQUENCY))
+
+bool isUSBPowered(void)
+{
+    static bool usbPowered;
+    static uint32_t steadyTick = -USB_CONNECT_TICKS;
+
+    if (gpio_get(USART_RX_PORT, USART_RX_PIN) == usbPowered)
+        steadyTick = currentTick;
+    else if ((currentTick - steadyTick) >= (usbPowered ? USB_DISCONNECT_TICKS : USB_CONNECT_TICKS))
+        usbPowered = !usbPowered;
+
+    return usbPowered;
+}
+
+#elif !defined(PWR_CHRG_CHANNEL)
 
 bool isUSBPowered(void)
 {
@@ -79,6 +109,10 @@ bool isUSBPowered(void)
 #endif
     return value;
 }
+
+#endif
+
+#if !defined(PWR_CHRG_CHANNEL)
 
 bool isBatteryCharging(void)
 {

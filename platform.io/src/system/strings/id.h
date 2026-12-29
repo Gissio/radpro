@@ -135,7 +135,6 @@
 #define STRING_RANDOM_GENERATOR "Pembangkit acak"
 #define STRING_GAME "Catur"
 #define STRING_STATISTICS "Statistik"
-#define STRING_DATAMODE "Mode data"
 
 // Pulses menu items
 #define STRING_SOUND "Suara"

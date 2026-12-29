@@ -135,7 +135,6 @@
 #define STRING_RANDOM_GENERATOR "Slumpgenerator"
 #define STRING_GAME "Schack"
 #define STRING_STATISTICS "Statistik"
-#define STRING_DATAMODE "Dateläge"
 
 // Pulses menu items
 #define STRING_SOUND "Ljud"

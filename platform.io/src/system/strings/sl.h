@@ -135,7 +135,6 @@
 #define STRING_RANDOM_GENERATOR "Naključni generator"
 #define STRING_GAME "Šah"
 #define STRING_STATISTICS "Statistika"
-#define STRING_DATAMODE "Način podatkov"
 
 // Pulses menu items
 #define STRING_SOUND "Zvok"

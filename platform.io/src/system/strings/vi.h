@@ -135,7 +135,6 @@
 #define STRING_RANDOM_GENERATOR "Tạo số ngẫu nhiên"
 #define STRING_GAME "Cờ vua"
 #define STRING_STATISTICS "Thống kê"
-#define STRING_DATAMODE "Chế độ dữ liệu"
 
 // Pulses menu items
 #define STRING_SOUND "Âm thanh"

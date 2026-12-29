@@ -135,7 +135,6 @@
 #define STRING_RANDOM_GENERATOR "Generator aleator"
 #define STRING_GAME "Șah"
 #define STRING_STATISTICS "Statistici"
-#define STRING_DATAMODE "Mod date"
 
 // Pulses menu items
 #define STRING_SOUND "Sunet"

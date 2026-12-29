@@ -135,7 +135,6 @@
 #define STRING_RANDOM_GENERATOR "Atsitiktinis generatorius"
 #define STRING_GAME "Šachmatai"
 #define STRING_STATISTICS "Statistika"
-#define STRING_DATAMODE "Duomenų režimas"
 
 // Pulses menu items
 #define STRING_SOUND "Garsas"

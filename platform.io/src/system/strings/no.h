@@ -135,7 +135,6 @@
 #define STRING_RANDOM_GENERATOR "Tilfeldig generator"
 #define STRING_GAME "Sjakk"
 #define STRING_STATISTICS "Statistikk"
-#define STRING_DATAMODE "Datamodus"
 
 // Pulses menu items
 #define STRING_SOUND "Lyd"

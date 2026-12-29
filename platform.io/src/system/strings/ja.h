@@ -135,7 +135,6 @@
 #define STRING_RANDOM_GENERATOR "乱数生成"
 #define STRING_GAME "チェス"
 #define STRING_STATISTICS "統計"
-#define STRING_DATAMODE "データモード"
 
 // Pulses menu items
 #define STRING_SOUND "音"

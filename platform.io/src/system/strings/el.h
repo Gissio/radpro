@@ -135,7 +135,6 @@
 #define STRING_RANDOM_GENERATOR "Γεννήτρια τυχαίων"
 #define STRING_GAME "Σκάκι"
 #define STRING_STATISTICS "Στατιστικά"
-#define STRING_DATAMODE "Λειτουργία δεδομένων"
 
 // Pulses menu items
 #define STRING_SOUND "Ήχος"

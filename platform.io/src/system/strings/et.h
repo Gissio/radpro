@@ -135,7 +135,6 @@
 #define STRING_RANDOM_GENERATOR "Juhuarvugeneraator"
 #define STRING_GAME "Male"
 #define STRING_STATISTICS "Statistika"
-#define STRING_DATAMODE "Andmerežiim"
 
 // Pulses menu items
 #define STRING_SOUND "Heli"

@@ -135,7 +135,6 @@
 #define STRING_RANDOM_GENERATOR "Satunnaisgeneraattori"
 #define STRING_GAME "Shakki"
 #define STRING_STATISTICS "Tilastot"
-#define STRING_DATAMODE "Datatila"
 
 // Pulses menu items
 #define STRING_SOUND "Ääni"

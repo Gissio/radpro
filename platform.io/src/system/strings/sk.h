@@ -135,7 +135,6 @@
 #define STRING_RANDOM_GENERATOR "Generátor náhodných čísel"
 #define STRING_GAME "Šach"
 #define STRING_STATISTICS "Štatistiky"
-#define STRING_DATAMODE "Dátový režim"
 
 // Pulses menu items
 #define STRING_SOUND "Zvuk"

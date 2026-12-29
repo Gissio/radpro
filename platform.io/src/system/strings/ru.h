@@ -135,7 +135,6 @@
 #define STRING_RANDOM_GENERATOR "Генератор случайных чисел"
 #define STRING_GAME "Шахматы"
 #define STRING_STATISTICS "Статистика"
-#define STRING_DATAMODE "Режим данных"
 
 // Pulses menu items
 #define STRING_SOUND "Звук"

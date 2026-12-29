@@ -15,7 +15,7 @@
 
 #include "../ui/menu.h"
 
-#if defined(BATTERY_REMOVABLE) || defined(USB_AUTOPOWER_ON) || defined(DATA_MODE)
+#if defined(BATTERY_REMOVABLE) || defined(USB_AUTOPOWER_ON)
 #define POWER_MENU
 #endif
 

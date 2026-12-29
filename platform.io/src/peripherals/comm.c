@@ -631,11 +631,7 @@ static void processCommTransmitReady(void)
 void updateComm(void)
 {
     // Update comm state
-#if defined(DATA_MODE)
-    bool commShouldBeOpen = settings.dataMode;
-#else
     bool commShouldBeOpen = isUSBPowered();
-#endif
     if (!comm.open && commShouldBeOpen)
         openComm();
     else if (comm.open && !commShouldBeOpen)

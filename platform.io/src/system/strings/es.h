@@ -135,7 +135,6 @@
 #define STRING_RANDOM_GENERATOR "Generador aleatorio"
 #define STRING_GAME "Ajedrez"
 #define STRING_STATISTICS "Estadísticas"
-#define STRING_DATAMODE "Modo de datos"
 
 // Pulses menu items
 #define STRING_SOUND "Sonido"

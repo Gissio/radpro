@@ -24,6 +24,15 @@
 
 #if defined(USART_INTERFACE)
 
+// The pull-down detects when the serial adapter is disconnected
+#if defined(PWR_USB_USART)
+#define USART_RX_PULL GPIO_PULL_PULLDOWN
+#define USART_RX_MODE GPIO_MODE_INPUT_PULLDOWN
+#else
+#define USART_RX_PULL GPIO_PULL_FLOATING
+#define USART_RX_MODE GPIO_MODE_INPUT_FLOATING
+#endif
+
 void openComm(void)
 {
     // RCC
@@ -32,10 +41,10 @@ void openComm(void)
 
     // GPIO
 #if defined(STM32F0) || defined(STM32G0) || defined(STM32L4)
-    gpio_setup_af(USART_RX_PORT, USART_RX_PIN, GPIO_OUTPUTTYPE_PUSHPULL, GPIO_OUTPUTSPEED_50MHZ, GPIO_PULL_FLOATING, USART_RX_AF);
+    gpio_setup_af(USART_RX_PORT, USART_RX_PIN, GPIO_OUTPUTTYPE_PUSHPULL, GPIO_OUTPUTSPEED_50MHZ, USART_RX_PULL, USART_RX_AF);
     gpio_setup_af(USART_TX_PORT, USART_TX_PIN, GPIO_OUTPUTTYPE_PUSHPULL, GPIO_OUTPUTSPEED_50MHZ, GPIO_PULL_FLOATING, USART_TX_AF);
 #elif defined(STM32F1)
-    gpio_setup(USART_RX_PORT, USART_RX_PIN, GPIO_MODE_INPUT_FLOATING);
+    gpio_setup(USART_RX_PORT, USART_RX_PIN, USART_RX_MODE);
     gpio_setup(USART_TX_PORT, USART_TX_PIN, GPIO_MODE_OUTPUT_50MHZ_AF_PUSHPULL);
 #endif
 
@@ -64,10 +73,14 @@ void closeComm(void)
 
     // GPIO
 #if defined(STM32F0) || defined(STM32G0) || defined(STM32L4)
-    gpio_setup_analog(USART_RX_PORT, USART_RX_PIN, GPIO_PULL_FLOATING);
+#if defined(PWR_USB_USART)
+    gpio_setup_input(USART_RX_PORT, USART_RX_PIN, USART_RX_PULL);
+#else
+    gpio_setup_analog(USART_RX_PORT, USART_RX_PIN, USART_RX_PULL);
+#endif
     gpio_setup_analog(USART_TX_PORT, USART_TX_PIN, GPIO_PULL_FLOATING);
 #elif defined(STM32F1)
-    // RX stays a floating input
+    // RX stays an input
     gpio_setup(USART_TX_PORT, USART_TX_PIN, GPIO_MODE_INPUT_FLOATING);
 #endif
 

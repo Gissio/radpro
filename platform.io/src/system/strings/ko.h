@@ -135,7 +135,6 @@
 #define STRING_RANDOM_GENERATOR "난수 생성기"
 #define STRING_GAME "체스"
 #define STRING_STATISTICS "통계"
-#define STRING_DATAMODE "데이터 모드"
 
 // Pulses menu items
 #define STRING_SOUND "소리"

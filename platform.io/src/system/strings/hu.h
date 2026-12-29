@@ -135,7 +135,6 @@
 #define STRING_RANDOM_GENERATOR "Véletlenszám-generátor"
 #define STRING_GAME "Sakk"
 #define STRING_STATISTICS "Statisztika"
-#define STRING_DATAMODE "Adatmód"
 
 // Pulses menu items
 #define STRING_SOUND "Hang"

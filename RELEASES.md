@@ -18,6 +18,7 @@
 * **USB auto power-on** now turns the counter on only when USB is connected. Before, a short press of the power key also turned it on.
 * FNIRSI GC-01: When powered from USB without a battery, the counter should no longer vibrate and wake the screen at random. As a result, it takes 2 to 3 seconds to notice that USB was unplugged.
 * GQ GMC-800V2: The firmware now has 4 kB more space, taken from the data log. Download the data log before updating.
+* FS2011: Removed **Data mode**. With the USB-to-serial mod, communications are now enabled automatically while USB is connected.
 * FNIRSI GC-01 (CH32): Removed the random generator, including `GET randomData`, to make room for the new features.
 * Custom builds can now leave out the Cloud chamber (`APP_CLOUDCHAMBER`), Intervals (`APP_INTERVALS`), the random generator (`APP_RNG`) and chess (`APP_CHESS`, previously `GAME`).
 * Improved the **Korean** translation.
