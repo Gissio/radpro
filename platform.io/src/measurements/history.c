@@ -15,7 +15,6 @@
 #include "../measurements/measurements.h"
 #include "../peripherals/keyboard.h"
 #include "../peripherals/rtc.h"
-#include "../peripherals/voice.h"
 #include "../system/cmath.h"
 #include "../system/events.h"
 #include "../system/settings.h"
@@ -274,13 +273,6 @@ static void onHistoryViewEvent(ViewEvent event)
         requestViewUpdate();
 
         break;
-
-#if defined(VOICE)
-    case EVENT_KEY_PLAY:
-        playVoiceInstantaneousRate();
-
-        break;
-#endif
 
     case EVENT_DRAW:
         drawHistoryView();

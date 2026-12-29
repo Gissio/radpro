@@ -15,6 +15,7 @@
 * The History scale now shows cps values below 1 as decimals (0.1 instead of 100 m).
 * When the battery runs out, the counter now gives three short beeps and vibrations as it powers off, following the alert sound and vibration settings.
 * Resetting the cumulative dose now asks for confirmation.
+* GQ GMC-800, GQ GMC-800V2: The History app no longer reads the instantaneous rate aloud, as it doesn't show it.
 * **USB auto power-on** now turns the counter on only when USB is connected. Before, a short press of the power key also turned it on.
 * FNIRSI GC-01: When powered from USB without a battery, the counter should no longer vibrate and wake the screen at random. As a result, it takes 2 to 3 seconds to notice that USB was unplugged.
 * FS2011, Bosean FS-600, Bosean FS-1000, FNIRSI GC-01, FNIRSI GC-03, GQ GMC-800V2: Many languages now have a larger data log, especially Chinese, Japanese and Korean: 18 kB instead of 13 kB on the FS2011, and 3 kB instead of 1 kB on the FNIRSI GC-01 (CH32). Download the data log before installing 4.0 on these counters: in most cases, it is lost.

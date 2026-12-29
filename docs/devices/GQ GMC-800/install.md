@@ -94,7 +94,7 @@ Once installed, here are the essential controls:
 ### Measurement Screen
 
 * **Hold Back:** Reset measurement / dismiss alerts (in any app)
-* **Hold Up:** Voice play current measurement
+* **Hold Up:** Read the measurement aloud (while locked: the instantaneous rate)
 * **Hold Down:** Toggle pulse sound
 
 ### Random generator
