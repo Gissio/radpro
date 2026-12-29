@@ -2094,6 +2094,15 @@ __STATIC_INLINE bool usart_is_transmission_complete(const USART_TypeDef *base)
 #endif
 }
 
+__STATIC_INLINE void usart_clear_transmission_complete(USART_TypeDef *base)
+{
+#if defined(STM32F0) || defined(STM32G0) || defined(STM32L4)
+    base->ICR = USART_ICR_TCCF;
+#elif defined(STM32F1)
+    base->SR = ~USART_SR_TC;
+#endif
+}
+
 __STATIC_INLINE bool usart_is_overrun(const USART_TypeDef *base)
 {
 #if defined(STM32F0) || defined(STM32G0) || defined(STM32L4)

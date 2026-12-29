@@ -24,23 +24,33 @@
 
 #if defined(USART_INTERFACE)
 
-// The pull-down detects when the serial adapter is disconnected
+// Pins. With PWR_USB_USART, a pull-down on RX detects when the serial adapter is
+// disconnected, also while the comm is closed.
+#if defined(STM32F0) || defined(STM32G0) || defined(STM32L4)
 #if defined(PWR_USB_USART)
 #define USART_RX_PULL GPIO_PULL_PULLDOWN
-#define USART_RX_MODE GPIO_MODE_INPUT_PULLDOWN
+#define disableRX()
 #else
 #define USART_RX_PULL GPIO_PULL_FLOATING
-#define USART_RX_MODE GPIO_MODE_INPUT_FLOATING
+#define disableRX() gpio_setup_analog(USART_RX_PORT, USART_RX_PIN, GPIO_PULL_FLOATING)
 #endif
-
-static void driveTX(void)
-{
-#if defined(STM32F0) || defined(STM32G0) || defined(STM32L4)
-    gpio_setup_af(USART_TX_PORT, USART_TX_PIN, GPIO_OUTPUTTYPE_PUSHPULL, GPIO_OUTPUTSPEED_50MHZ, GPIO_PULL_FLOATING, USART_TX_AF);
+#define enableRX() \
+    gpio_setup_af(USART_RX_PORT, USART_RX_PIN, GPIO_OUTPUTTYPE_PUSHPULL, GPIO_OUTPUTSPEED_50MHZ, USART_RX_PULL, USART_RX_AF)
+#define enableTX() \
+    gpio_setup_af(USART_TX_PORT, USART_TX_PIN, GPIO_OUTPUTTYPE_PUSHPULL, GPIO_OUTPUTSPEED_50MHZ, GPIO_PULL_FLOATING, USART_TX_AF)
+#define pullUpTX() gpio_setup_input(USART_TX_PORT, USART_TX_PIN, GPIO_PULL_PULLUP)
+#define disableTX() gpio_setup_analog(USART_TX_PORT, USART_TX_PIN, GPIO_PULL_FLOATING)
 #elif defined(STM32F1)
-    gpio_setup(USART_TX_PORT, USART_TX_PIN, GPIO_MODE_OUTPUT_50MHZ_AF_PUSHPULL);
+#if defined(PWR_USB_USART)
+#define enableRX() // Set up by initPower()
+#else
+#define enableRX() gpio_setup(USART_RX_PORT, USART_RX_PIN, GPIO_MODE_INPUT_FLOATING)
 #endif
-}
+#define disableRX() // Stays an input
+#define enableTX() gpio_setup(USART_TX_PORT, USART_TX_PIN, GPIO_MODE_OUTPUT_50MHZ_AF_PUSHPULL)
+#define pullUpTX() gpio_setup(USART_TX_PORT, USART_TX_PIN, GPIO_MODE_INPUT_PULLUP)
+#define disableTX() gpio_setup(USART_TX_PORT, USART_TX_PIN, GPIO_MODE_INPUT_FLOATING)
+#endif
 
 void openComm(void)
 {
@@ -49,12 +59,10 @@ void openComm(void)
     rcc_enable_usart(USART_INTERFACE);
 
     // GPIO
-#if defined(STM32F0) || defined(STM32G0) || defined(STM32L4)
-    gpio_setup_af(USART_RX_PORT, USART_RX_PIN, GPIO_OUTPUTTYPE_PUSHPULL, GPIO_OUTPUTSPEED_50MHZ, USART_RX_PULL, USART_RX_AF);
-#elif defined(STM32F1)
-    gpio_setup(USART_RX_PORT, USART_RX_PIN, USART_RX_MODE);
+    enableRX();
+#if !defined(PWR_USB_USART)
+    enableTX();
 #endif
-    driveTX();
 
     // USART
     usart_setup_8n1(USART_INTERFACE, (USART_APB_FREQUENCY + COMM_SERIAL_BAUDRATE / 2) / COMM_SERIAL_BAUDRATE);
@@ -69,28 +77,11 @@ void openComm(void)
 
 void closeComm(void)
 {
-    // USART
     NVIC_DisableIRQ(USART_IRQ);
 
-    usart_disable_receive_interrupt(USART_INTERFACE);
-    usart_disable_transmit_interrupt(USART_INTERFACE);
-
-    // Let the last character leave the shift register
-    while (!usart_is_transmission_complete(USART_INTERFACE))
-        ;
-
     // GPIO
-#if defined(STM32F0) || defined(STM32G0) || defined(STM32L4)
-#if defined(PWR_USB_USART)
-    gpio_setup_input(USART_RX_PORT, USART_RX_PIN, USART_RX_PULL);
-#else
-    gpio_setup_analog(USART_RX_PORT, USART_RX_PIN, USART_RX_PULL);
-#endif
-    gpio_setup_analog(USART_TX_PORT, USART_TX_PIN, GPIO_PULL_FLOATING);
-#elif defined(STM32F1)
-    // RX stays an input
-    gpio_setup(USART_TX_PORT, USART_TX_PIN, GPIO_MODE_INPUT_FLOATING);
-#endif
+    disableRX();
+    disableTX();
 
     // RCC
     rcc_disable_usart(USART_INTERFACE);
@@ -105,7 +96,7 @@ void transmitComm(void)
     comm.state = COMM_TX;
 
 #if defined(PWR_USB_USART)
-    driveTX();
+    enableTX();
 #endif
 
     usart_enable_transmit_interrupt(USART_INTERFACE);
@@ -149,7 +140,13 @@ void USART_IRQ_HANDLER(void)
         {
             c = comm.buffer[comm.bufferIndex++];
             if (c != '\0')
+            {
                 usart_send(USART_INTERFACE, c);
+#if defined(PWR_USB_USART) && !defined(STM32F1)
+                // On GD32F150, sending does not clear the flag
+                usart_clear_transmission_complete(USART_INTERFACE);
+#endif
+            }
             else
             {
                 usart_disable_transmit_interrupt(USART_INTERFACE);
@@ -638,13 +635,7 @@ void pollComm(void)
     if (comm.open &&
         (comm.state == COMM_RX) &&
         usart_is_transmission_complete(USART_INTERFACE))
-    {
-#if defined(STM32F0) || defined(STM32G0) || defined(STM32L4)
-        gpio_setup_input(USART_TX_PORT, USART_TX_PIN, GPIO_PULL_PULLUP);
-#elif defined(STM32F1)
-        gpio_setup(USART_TX_PORT, USART_TX_PIN, GPIO_MODE_INPUT_PULLUP);
-#endif
-    }
+        pullUpTX();
 #endif
 }
 
