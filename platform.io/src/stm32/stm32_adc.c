@@ -14,8 +14,12 @@
 
 #define ADC_VALUE_MAX ((1 << 12) - 1)
 
-// 55.5 cycles (F0/F1), 39.5 cycles (G0), 92.5 cycles (L4)
+// 55.5 cycles (F0/F1), 79.5 cycles (G0), 92.5 cycles (L4)
+#if defined(STM32G0)
+#define ADC_SAMPLETIME_DEFAULT 6
+#else
 #define ADC_SAMPLETIME_DEFAULT 5
+#endif
 // VREFINT requires >= 17.1 us sampling time on F1-class MCUs:
 // 239.5 cycles (F0/F1), 160.5 cycles (G0), 640.5 cycles (L4)
 #define ADC_SAMPLETIME_VREF 7

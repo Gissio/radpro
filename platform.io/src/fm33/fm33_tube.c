@@ -64,6 +64,9 @@ void setTubeHVEnabled(bool value)
 {
     tubeHardware.enabled = value;
 
+    // The interval up to the next pulse is not valid
+    tubeHardware.skipInterval = true;
+
     if (!value)
         gpio_clear(TUBE_HV_PORT, TUBE_HV_PIN);
 }

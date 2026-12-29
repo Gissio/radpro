@@ -27,8 +27,8 @@
 
 #else
 
-// Polls of the serial port before giving up (about 10 s at 8 MHz)
-#define BOOTLOADER_RECEIVE_POLLS 4000000
+// Polls of the serial port before giving up (about 10 s at 16 MHz)
+#define BOOTLOADER_RECEIVE_POLLS 8000000
 
 // Top of the RAM, used by the stack of the receiver
 #define BOOTLOADER_STACK_SIZE 0x200

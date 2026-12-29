@@ -45,13 +45,13 @@
 #define LOADER_WRITE 0x31
 #define LOADER_ERASE 0x43
 
-// Polls of the serial port (at 8 MHz) or USB (at 72 MHz) before giving up on a
+// Polls of the serial port (at 16 MHz) or USB (at 72 MHz) before giving up on a
 // byte (about 1 s), and number of times this can happen between commands before
 // restarting
 #if defined(USB_INTERFACE)
 #define LOADER_RECEIVE_POLLS 1000000
 #else
-#define LOADER_RECEIVE_POLLS 250000
+#define LOADER_RECEIVE_POLLS 500000
 #endif
 #define LOADER_IDLE_TIMEOUTS 30
 

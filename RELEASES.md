@@ -22,6 +22,7 @@
 * The Statistics screen now right-aligns the values, so labels have more room and are no longer cut in most cases.
 * Monochrome displays: The battery icon now shows a lightning bolt while USB is connected.
 * FS2011: Removed **Data mode**. With the USB-to-serial mod, communications are now enabled automatically while USB is connected.
+* FS2011, Bosean FS-600, Bosean FS-1000: Counting pulses now takes less processing time, and the processor runs at 16 MHz instead of 8 MHz, to keep up with rates of up to 100,000 cps. This uses slightly more battery.
 * FS2011: Added the `START bootloader` command, which allows updating over the serial port (see the developer's manual).
 * FNIRSI GC-01, FNIRSI GC-03, GQ GMC-800V2: Added the `START bootloader` command, which allows updating over USB (see the developer's manual).
 * FNIRSI GC-01, FNIRSI GC-03, GQ GMC-800V2: Fixed firmware built with older versions of PlatformIO's CMSIS package, which did not start. The released firmware was not affected.

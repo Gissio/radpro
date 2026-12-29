@@ -141,10 +141,10 @@ void setMeasurementsEnabled(bool value)
 {
     measurements.enabled = value;
 
-    setTubeHVEnabled(value);
 #if defined(APP_INTERVALS)
     startIntervals();
 #endif
+    setTubeHVEnabled(value);
 
     updateMeasurementsDevices();
 

@@ -46,31 +46,35 @@ void initSystem(void)
 }
 
 // Fast clock: HSI / 2 * 8 = 32 MHz, 1 flash wait state;
-// slow clock: HSI = 8 MHz, 0 wait states. APB clocks are 4 MHz in both.
+// slow clock: HSI / 2 * 4 = 16 MHz, 0 wait states. APB clocks are 8 MHz in both.
 #define FAST_AHB_FREQUENCY 32000000
 
 #if defined(STM32F0)
 #define FAST_FLASH_LATENCY FLASH_ACR_LATENCY
 #define FAST_CFGR (RCC_CFGR_SW_HSI |          \
                    RCC_CFGR_HPRE_DIV1 |       \
-                   RCC_CFGR_PPRE_DIV8 |       \
+                   RCC_CFGR_PPRE_DIV4 |       \
                    RCC_CFGR_PLLSRC_HSI_DIV2 | \
                    RCC_CFGR_PLLMUL8)
-#define SLOW_CFGR (RCC_CFGR_SW_HSI |    \
-                   RCC_CFGR_HPRE_DIV1 | \
-                   RCC_CFGR_PPRE_DIV2)
+#define SLOW_CFGR (RCC_CFGR_SW_HSI |          \
+                   RCC_CFGR_HPRE_DIV1 |       \
+                   RCC_CFGR_PPRE_DIV2 |       \
+                   RCC_CFGR_PLLSRC_HSI_DIV2 | \
+                   RCC_CFGR_PLLMUL4)
 #elif defined(STM32F1)
 #define FAST_FLASH_LATENCY FLASH_ACR_LATENCY_1WS
 #define FAST_CFGR (RCC_CFGR_SW_HSI |          \
                    RCC_CFGR_HPRE_DIV1 |       \
-                   RCC_CFGR_PPRE1_DIV8 |      \
-                   RCC_CFGR_PPRE2_DIV8 |      \
+                   RCC_CFGR_PPRE1_DIV4 |      \
+                   RCC_CFGR_PPRE2_DIV4 |      \
                    RCC_CFGR_PLLSRC_HSI_DIV2 | \
                    RCC_CFGR_PLLMULL8)
-#define SLOW_CFGR (RCC_CFGR_SW_HSI |     \
-                   RCC_CFGR_HPRE_DIV1 |  \
-                   RCC_CFGR_PPRE1_DIV2 | \
-                   RCC_CFGR_PPRE2_DIV2)
+#define SLOW_CFGR (RCC_CFGR_SW_HSI |          \
+                   RCC_CFGR_HPRE_DIV1 |       \
+                   RCC_CFGR_PPRE1_DIV2 |      \
+                   RCC_CFGR_PPRE2_DIV2 |      \
+                   RCC_CFGR_PLLSRC_HSI_DIV2 | \
+                   RCC_CFGR_PLLMULL4)
 #endif
 
 void setFastSystemClock(bool value)
@@ -89,26 +93,26 @@ void setFastSystemClock(bool value)
         modify_bits(FLASH->ACR, FLASH_ACR_LATENCY_Msk, FAST_FLASH_LATENCY);
         RCC->CFGR = FAST_CFGR;
 
-        // Enable PLL
-        set_bits(RCC->CR, RCC_CR_PLLON);
-        wait_until_bits_set(RCC->CR, RCC_CR_PLLRDY);
-
-        // Set PLL as system clock
-        modify_bits(RCC->CFGR, RCC_CFGR_SW_Msk, RCC_CFGR_SW_PLL);
-        wait_until_bits_value(RCC->CFGR, RCC_CFGR_SWS_Msk, RCC_CFGR_SWS_PLL);
-
         // Update sys tick
         SysTick->LOAD = FAST_AHB_FREQUENCY / SYSTICK_FREQUENCY - 1;
     }
     else
     {
-        // Set 0 wait states for flash; configure SW, AHB and APB
+        // Set 0 wait states for flash; configure SW, AHB, APB and PLL
         clear_bits(FLASH->ACR, FLASH_ACR_LATENCY_Msk);
         RCC->CFGR = SLOW_CFGR;
 
         // Update sys tick
         SysTick->LOAD = AHB_FREQUENCY / SYSTICK_FREQUENCY - 1;
     }
+
+    // Enable PLL
+    set_bits(RCC->CR, RCC_CR_PLLON);
+    wait_until_bits_set(RCC->CR, RCC_CR_PLLRDY);
+
+    // Set PLL as system clock
+    modify_bits(RCC->CFGR, RCC_CFGR_SW_Msk, RCC_CFGR_SW_PLL);
+    wait_until_bits_value(RCC->CFGR, RCC_CFGR_SWS_Msk, RCC_CFGR_SWS_PLL);
 }
 
 // Communications

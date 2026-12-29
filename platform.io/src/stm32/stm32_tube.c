@@ -29,7 +29,7 @@ static struct
 {
     bool enabled;
 
-    uint16_t previousTimerCount;
+    uint32_t previousTimerCount;
 } tubeHardware;
 
 void initTubeHardware(void)
@@ -83,6 +83,9 @@ void setTubeHVEnabled(bool value)
 {
     tubeHardware.enabled = value;
 
+    // Set the overflow flag: the interval up to the next pulse is not valid
+    tim_generate_update(TUBE_DET_TIMER);
+
     updateTubeHV();
 }
 
@@ -103,24 +106,26 @@ void updateTubeHV(void)
 #endif
 }
 
-void TUBE_DET_IRQ_HANDLER(void)
+// Optimized for speed: this limits the maximum pulse rate
+__attribute__((optimize("O2"))) void TUBE_DET_IRQ_HANDLER(void)
 {
     exti_clear_pending_interrupt(TUBE_DET_PIN);
 
+    // Without a 16-bit timer wrap since the previous pulse, the interval is
+    // valid. Flash operations also set UIF (see stm32_flash.c), as they delay
+    // this interrupt and its timestamp.
     // Read and clear the overflow flag before sampling the counter, so a
-    // wrap in between is caught by the next pulse
-    uint32_t timerStatus = TUBE_DET_TIMER->SR;
-    TUBE_DET_TIMER->SR = 0;
+    // wrap in between is caught by the next pulse. Peripheral accesses are
+    // slow: only clear the flag when set.
+    bool isValid = !(TUBE_DET_TIMER->SR & TIM_SR_UIF);
+    if (!isValid)
+        TUBE_DET_TIMER->SR = 0;
     uint32_t timerCount = TUBE_DET_TIMER->CNT;
 
     tubePulseCount++;
 
     tubeRandomBits = (tubeRandomBits << TUBE_BITS_PER_PULSE) | (timerCount & TUBE_BITS_PER_PULSE_MASK);
 
-    // Without a 16-bit timer wrap since the previous pulse, the interval is
-    // valid. Flash operations also set UIF (see stm32_flash.c), as they delay
-    // this interrupt and its timestamp.
-    bool isValid = !(timerStatus & TIM_SR_UIF);
     uint16_t pulseInterval = timerCount - tubeHardware.previousTimerCount;
     if (isValid && (pulseInterval < tubeDeadTime))
         tubeDeadTime = pulseInterval;
