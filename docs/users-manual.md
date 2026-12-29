@@ -47,7 +47,7 @@ In practice:
 While the instantaneous rate tells you "how intense right now", the dose tells you "how much over time".
 
 * Continuously accumulated during operation
-* Stored periodically to prevent data loss
+* Saved when you turn off the device: if it loses power while on, the dose accumulated since you turned it on is lost
 * Useful for tracking total exposure
 
 ## 2. Using the Device
