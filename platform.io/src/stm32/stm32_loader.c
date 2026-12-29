@@ -13,9 +13,9 @@
 // platformio.ini.
 //
 // It speaks the protocol of the STM32 system bootloader (AN3155), except that
-// the baud rate is fixed, the synchronization byte is always acknowledged,
-// Get ID returns the name of the device, and the whole flash memory can't be
-// erased at once.
+// the baud rate is that of the firmware (115200), the synchronization byte is
+// always acknowledged, Get ID returns the name of the device, and the whole
+// flash memory can't be erased at once.
 
 #if defined(STM32) && defined(LOADER)
 
@@ -29,8 +29,6 @@
 #include "../stm32/stm32_usb.h"
 #include "../system/events.h"
 #endif
-
-#define LOADER_BAUDRATE 115200
 
 #define LOADER_VERSION 0x10
 
@@ -408,7 +406,8 @@ static __attribute__((noreturn)) void startLoader(void)
 #else
     erased = false;
 
-    usart_setup_8e1(USART_INTERFACE, (USART_APB_FREQUENCY + LOADER_BAUDRATE / 2) / LOADER_BAUDRATE);
+    // Keep the baud rate divider: the clock depends on the version of the firmware
+    usart_setup_8e1(USART_INTERFACE, USART_INTERFACE->BRR);
 #endif
 
     processCommands();
