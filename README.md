@@ -1,4 +1,4 @@
-[![Rad Pro Simulator - Try me!](https://gissio.github.io/radpro-simulator/radpro-title-tryme.png)](https://gissio.github.io/radpro-simulator/)
+[![Rad Pro Simulator - Try me!](docs/img/radpro-title-tryme.png)](https://gissio.github.io/radpro-simulator/)
 
 [![License](https://img.shields.io/github/license/Gissio/radpro)](https://github.com/Gissio/radpro/blob/main/LICENSE)
 [![Last Commit](https://img.shields.io/github/last-commit/Gissio/radpro)](https://github.com/Gissio/radpro/commits/main/)
