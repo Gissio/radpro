@@ -9,7 +9,7 @@
 * Bosean FS-1000, Bosean FS-5000: In the measurement screens, the up key (FS-1000: **Mode**) now goes to the next view, and the down key (FS-1000: **Set**) switches the secondary value. On the Bosean FS-5000, **OK**, which used to switch it, turns the display off.
 * GQ GMC-800, GQ GMC-800V2: In the measurement screens, the up key now goes to the next view, the down key switches the secondary value, and **Back** turns the display off.
 * Alerts can now be dismissed in any app, by holding **Back**.
-* **Lock mode** now shows a lock screen with the essentials: the instantaneous rate and the cumulative dose (FNIRSI GC-03: also the electric and magnetic fields). Unlocking returns to the app you were using.
+* **Lock mode** now shows a lock screen with the essentials: the instantaneous rate and the cumulative dose (FNIRSI GC-03: also the electric and magnetic fields). Unlocking returns to the app you were using. The key that turns the display off now always works while locked.
 * On color displays, secondary values are now also colored when they are in alert.
 * Added support for the UNI-T UT334A.
 * Added **Roentgen** dose units (R/h and R), using the usual 1 R = 0.01 Sv (1 µSv/h = 100 µR/h). Voice alerts read Roentgen rates in µR/h without saying the unit.

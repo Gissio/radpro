@@ -52,8 +52,8 @@ void updateView(void)
         }
 
 #if defined(KEYBOARD_4_KEYS)
-        // There is no display off key: Back is free in the home screen
-        if ((event == EVENT_KEY_BACK) && !view.lockModeEnabled && isHomeScreen())
+        // There is no display off key: Back is free in the home and lock screens
+        if ((event == EVENT_KEY_BACK) && (view.lockModeEnabled || isHomeScreen()))
             event = EVENT_KEY_TOGGLEBACKLIGHT;
 #endif
 

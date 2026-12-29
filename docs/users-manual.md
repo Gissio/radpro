@@ -134,7 +134,7 @@ Rad Pro records the intervals from power-on, also while you use other apps. Hold
 
 * Shows the essentials on a single screen: the instantaneous rate and the cumulative dose, plus the electric (E) and magnetic (M) fields on devices with an EMF meter
 * Shows a padlock in the title bar, which alternates with the bell during an alert
-* Ignores all keys, except to wake up the display, to dismiss alerts and, on devices with voice, to hear the instantaneous rate
+* Ignores all keys, except to turn the display on and off, to dismiss alerts and, on devices with voice, to hear the instantaneous rate
 * Requires a key combination to lock and unlock
 * Unlocking returns to the app you were using
 

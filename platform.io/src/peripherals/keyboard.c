@@ -64,13 +64,9 @@ static struct
     volatile ViewEvent eventQueue[EVENT_QUEUE_SIZE];
 } keyboard;
 
-#if defined(VOICE)
-// The lock screen, which may cover a menu, plays the voice like the
-// measurement views
+// The lock screen, which may cover a menu, turns the display off and plays the
+// voice like the measurement views
 #define IS_MEASUREMENT_MODE() ((keyboard.mode == KEYBOARD_MODE_MEASUREMENT) || isLockModeEnabled())
-#else
-#define IS_MEASUREMENT_MODE() (keyboard.mode == KEYBOARD_MODE_MEASUREMENT)
-#endif
 
 // Key map
 //
@@ -131,7 +127,7 @@ static ViewEvent getKeyReleaseEvent(Key key, uint32_t ticks)
     if (ticks < KEY_PRESSED_LONG)
     {
         if (key == KEY_OK)
-            return (isHomeScreen() && !isLockModeEnabled()) ? EVENT_KEY_TOGGLEBACKLIGHT : EVENT_KEY_SELECT;
+            return (isHomeScreen() || isLockModeEnabled()) ? EVENT_KEY_TOGGLEBACKLIGHT : EVENT_KEY_SELECT;
         // See getKeyHoldEvent()
         if ((key == KEY_LEFT) && isAlertPending())
             return EVENT_KEY_BACK;
