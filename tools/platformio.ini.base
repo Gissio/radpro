@@ -170,6 +170,17 @@ build_flags =
     -DFIRMWARE_BASE=0x08006000
     -Wl,--defsym=LOADER_BASE=0x20005400
 
+[env:loader-gq-gmc800v2]
+extends = loader-usb
+board = gd32f303rc
+build_flags =
+    ${loader-usb.build_flags}
+    -DGMC800
+    -DGMC800V2
+    -DFIRMWARE_BASE=0x08005000
+    -DSTM32_SYNC_PERIPHERALS
+    -Wl,--defsym=LOADER_BASE=0x20004000
+
 [bosean-fs600_fs1000]
 extends = stm32
 board = stm32g070cb
@@ -347,6 +358,8 @@ build_flags =
     -DGMC800V2
     -DFIRMWARE_BASE=0x08005000
     -DSTM32_SYNC_PERIPHERALS
+    -DBOOTLOADER
+    -DBOOTLOADER_RAM
     -DUSB_AUTOPOWER_ON
     -DUSBD_ASM_DRIVER
     -DUSB_PMASIZE=0x200

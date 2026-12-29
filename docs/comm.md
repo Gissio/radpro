@@ -345,7 +345,7 @@ A previous client that closed the port before reading its response may leave tha
 
 * **Request**: `START bootloader\r\n`
 * **Response**: `OK\r\n`
-* **Description**: Powers off the measurements, shows "Update mode" and starts the bootloader. On most devices, this is the system bootloader of the microcontroller. On the FS2011, FS-600, FS-1000, GC-01 and GC-03, it is the RAM bootloader described below.
+* **Description**: Powers off the measurements, shows "Update mode" and starts the bootloader. On most devices, this is the system bootloader of the microcontroller. On the FS2011, FS-600, FS-1000, GC-01, GC-03 and GMC-800V2, it is the RAM bootloader described below.
 * **Example**:
 
   ```text
@@ -364,15 +364,15 @@ The RAM bootloader receives a program and runs it from RAM. It uses the same ser
    * The program.
 3. The device checks the program and runs it.
 
-If the checksum is wrong, the program is too large (the last 512 bytes of the RAM are reserved; on the GC-01, the maximum is 6144 bytes; on the GC-03, 7168 bytes), or no byte arrives for about 10 seconds, the device restarts.
+If the checksum is wrong, the program is too large (the last 512 bytes of the RAM are reserved; on the GC-01, the maximum is 6144 bytes; on the GC-03 and GMC-800V2, 7168 bytes), or no byte arrives for about 10 seconds, the device restarts.
 
 The checksum is the value that becomes zero after doing the following for every byte of the program: subtract the byte, then rotate left by one bit. To calculate it, start from zero and go through the program backwards: rotate right by one bit, then add the byte.
 
-The program is stored at the start of the RAM (`0x20000000`; on the GC-01, `0x20003400`; on the GC-03, `0x20005400`) and must begin with its initial stack pointer and the address of its first function. The power stays on, also when USB is disconnected. The program starts with interrupts disabled and the watchdog running (it must be reloaded at least every 0.5 seconds), and never returns: to restart the device, stop reloading the watchdog.
+The program is stored at the start of the RAM (`0x20000000`; on the GC-01, `0x20003400`; on the GC-03, `0x20005400`; on the GMC-800V2, `0x20004000`) and must begin with its initial stack pointer and the address of its first function. The power stays on, also when USB is disconnected. The program starts with interrupts disabled and the watchdog running (it must be reloaded at least every 0.5 seconds), and never returns: to restart the device, stop reloading the watchdog.
 
-The microcontroller of the GC-01 and GC-03 is itself the USB device. The program must therefore start USB again: the serial port disappears for a moment, and comes back with the same serial number. To restart the device, the program must start the firmware directly, with its initial stack pointer: after a reset, the manufacturer's bootloader can stay active while a computer is connected.
+The microcontroller of the GC-01, GC-03 and GMC-800V2 is itself the USB device. The program must therefore start USB again: the serial port disappears for a moment, and comes back with the same serial number. To restart the device, the program must start the firmware directly, with its initial stack pointer: after a reset, the manufacturer's bootloader can stay active while a computer is connected.
 
-`platform.io/src/stm32/stm32_loader.c` is such a program. It speaks the protocol of the STM32 system bootloader (ST application note AN3155) at 115200 baud, 8E1. Differences: Get ID returns the name of the device, the whole flash memory can't be erased at once, and Go only restarts the device (on the GC-01 and GC-03, the serial port disappears again for a moment). After erasing flash memory, it waits for the host for as long as the device has power, so that an interrupted update can be resumed. `tools/test-bootloader.py` shows how to use both.
+`platform.io/src/stm32/stm32_loader.c` is such a program. It speaks the protocol of the STM32 system bootloader (ST application note AN3155) at 115200 baud, 8E1. Differences: Get ID returns the name of the device, the whole flash memory can't be erased at once, and Go only restarts the device (on the GC-01, GC-03 and GMC-800V2, the serial port disappears again for a moment). After erasing flash memory, it waits for the host for as long as the device has power, so that an interrupted update can be resumed. `tools/test-bootloader.py` shows how to use both.
 
 ### Error Handling
 

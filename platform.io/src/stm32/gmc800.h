@@ -9,6 +9,12 @@
 
 #include "stm32-ext.h"
 
+#if defined(GMC800V2)
+#define DEVICE_NAME "GQ GMC-800V2"
+#else
+#define DEVICE_NAME "GQ GMC-800"
+#endif
+
 #define SYSCLK_FREQUENCY 72000000
 #define AHB_FREQUENCY (SYSCLK_FREQUENCY / 1)
 #define APB1_FREQUENCY (AHB_FREQUENCY / 2)
@@ -106,6 +112,11 @@
 #define USB_WAKEUP_PIN 18
 #define USB_WAKEUP_IRQ OTG_FS_WKUP_IRQn
 #define USB_WAKEUP_IRQ_HANDLER OTG_FS_WKUP_IRQHandler
+
+// RAM for the loader: from the end of the firmware's variables (checked by the
+// linker script) to its stack
+#define BOOTLOADER_PROGRAM_BASE 0x20004000
+#define BOOTLOADER_PROGRAM_SIZE 0x1c00
 #else
 #define USART_INTERFACE USART1
 #define USART_TX_PORT GPIOA

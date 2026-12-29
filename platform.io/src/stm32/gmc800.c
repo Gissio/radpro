@@ -159,6 +159,8 @@ void initSystem(void)
 
 // Bootloader
 
+#if !defined(BOOTLOADER_RAM)
+
 void startBootloader(void)
 {
     // Disable interrupts
@@ -188,13 +190,11 @@ void startBootloader(void)
     SYSTEM_VECTOR_TABLE->onReset();
 }
 
+#endif
+
 // Communications
 
-#if defined(GMC800V2)
-const char *const commId = "GQ GMC-800V2;" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
-#else
-const char *const commId = "GQ GMC-800;" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
-#endif
+const char *const commId = DEVICE_NAME ";" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
 
 // Keyboard
 

@@ -499,7 +499,7 @@ static void processCommCommand(void)
         strcpy(comm.buffer, "\xde\xca\xfb\xad\xc0\xff\xee");
         comm.transmitState = TRANSMIT_RAW;
     }
-#if defined(BOOTLOADER)
+#if defined(BOOTLOADER) && !defined(BOOTLOADER_RAM)
     else if (parseToken(&s, "<BOOTLOADER1>>"))
     {
         strcpy(comm.buffer, "BOOTLOADER");

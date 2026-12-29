@@ -43,6 +43,7 @@ DEVICES = {
     "FNIRSI GC-01 (CH32F103C8)": ("loader-fnirsi-gc01_ch32f103r8", 0x08000000, 0x10000, 0x400, 0x4000, True),
     "FNIRSI GC-01 (APM32F103CB)": ("loader-fnirsi-gc01_apm32f103rb", 0x08000000, 0x20000, 0x400, 0x4000, True),
     "FNIRSI GC-03": ("loader-fnirsi-gc03", 0x08000000, 0x40000, 0x1000, 0x6000, True),
+    "GQ GMC-800V2": ("loader-gq-gmc800v2", 0x08000000, 0x40000, 0x800, 0x5000, True),
 }
 
 
