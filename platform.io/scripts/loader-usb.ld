@@ -1,11 +1,11 @@
-/* Programs run from RAM by the bootloader, on devices with USB. The origin is
-   BOOTLOADER_PROGRAM_BASE in gc01.h. */
+/* Programs run from RAM by the bootloader, on devices with USB. LOADER_BASE is
+   BOOTLOADER_PROGRAM_BASE of the device, and is set in platformio.ini. */
 
 ENTRY(loaderVectorTable)
 
 MEMORY
 {
-  RAM (xrw) : ORIGIN = 0x20003400, LENGTH = 7K
+  RAM (xrw) : ORIGIN = LOADER_BASE, LENGTH = 7K
 }
 
 _estack = ORIGIN(RAM) + LENGTH(RAM);

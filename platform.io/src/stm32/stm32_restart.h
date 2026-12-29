@@ -39,9 +39,12 @@ static __attribute__((noreturn)) void restart(void)
     }
 
     iwdg_reload();
-    __enable_irq();
 
-    ((void (*)(void))((const uint32_t *)FIRMWARE_BASE)[1])();
+    const VectorTable *firmware = (const VectorTable *)FIRMWARE_BASE;
+    __asm__ volatile("msr msp, %0\n"
+                     "cpsie i\n"
+                     "bx %1\n"
+                     : : "r"(firmware->sp), "r"(firmware->onReset));
 #endif
 
     // Let the watchdog reset the device: the firmware then powers on by itself

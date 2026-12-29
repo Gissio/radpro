@@ -164,6 +164,9 @@ SECTIONS
     __bss_end__ = _ebss;
   } >RAM
 
+  /* BOOTLOADER_PROGRAM_BASE in gc03.h */
+  ASSERT(_ebss <= 0x20005400, "The variables overlap the loader")
+
   /* User_heap_stack section, used to check that there is enough "RAM" Ram  type memory left */
   ._user_heap_stack :
   {

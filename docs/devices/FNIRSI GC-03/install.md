@@ -32,7 +32,8 @@ If successful, the screen will display:
 3. Open the extracted firmware folder: `fnirsi-gc03/firmware/`
 4. Choose the correct firmware file: `radpro-fnirsi-gc03-[language]-x.y.z.bin`
    * `[language]` is a two-letter code (e.g., `en`, `es`)
-5. Copy the file to the USB drive.
+5. **Wait at least 10 seconds after the drive appears.** Windows writes its own files to it first, which can damage the installation.
+6. Copy the file to the USB drive using File Explorer.
 
 The device will automatically reboot when the transfer completes.
 
@@ -48,12 +49,11 @@ After reboot, **Rad Pro is installed**.
 
 **Installation fails:**
 
-* Safely eject the drive and reconnect
-* Try copying the file again
+* Disconnect the device, enter update mode again, wait 10 seconds and copy the file again
 
 **Want to restore the original firmware?**
 
-* Copy the stock firmware from the [firmware](firmware) folder to the device using the same process
+* Copy the stock firmware from the [firmware](firmware) folder to the device using the same process, including the 10-second wait
 
 ## Step 4: Basic Controls
 

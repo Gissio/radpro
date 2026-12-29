@@ -42,7 +42,13 @@ DEVICES = {
     "Bosean FS-1000": ("loader-bosean-fs1000", 0x08000000, 0x20000, 0x800, 0, False),
     "FNIRSI GC-01 (CH32F103C8)": ("loader-fnirsi-gc01_ch32f103r8", 0x08000000, 0x10000, 0x400, 0x4000, True),
     "FNIRSI GC-01 (APM32F103CB)": ("loader-fnirsi-gc01_apm32f103rb", 0x08000000, 0x20000, 0x400, 0x4000, True),
+    "FNIRSI GC-03": ("loader-fnirsi-gc03", 0x08000000, 0x40000, 0x1000, 0x6000, True),
 }
+
+
+def is_erased(data):
+    # The CH32F2 erases to 0xe339
+    return data in (b"\xff" * len(data), b"\x39\xe3" * (len(data) // 2))
 
 
 def get_checksum(data):
@@ -198,9 +204,9 @@ def check_firmware(firmware, name, flash, page_size, offset):
     if name.encode("ascii") + b";" not in firmware:
         raise BootloaderError("the firmware is for another device")
     # Location of the settings, which is written by sign.py. An unfinished
-    # update has no firmware to compare with.
-    installed = flash[offset : offset + page_size]
-    if installed != b"\xff" * page_size and firmware[0x20:0x28] != installed[0x20:0x28]:
+    # update has none to compare with.
+    installed = flash[offset + 0x20 : offset + 0x28]
+    if not is_erased(installed) and firmware[0x20:0x28] != installed:
         raise BootloaderError("the firmware stores the settings elsewhere")
 
 
@@ -219,8 +225,7 @@ def write_page(loader, flash_base, page, data):
             # Backwards: a manufacturer's bootloader stays active until the start
             # of the firmware is written
             for j in reversed(range(0, page_size, BLOCK_SIZE)):
-                if data[j : j + BLOCK_SIZE] != b"\xff" * BLOCK_SIZE:
-                    loader.write_memory(address + j, data[j : j + BLOCK_SIZE])
+                loader.write_memory(address + j, data[j : j + BLOCK_SIZE])
             if read_page(loader, address, page_size) == data:
                 return
             error = "verification failed"
@@ -251,14 +256,15 @@ def install(loader, flash_base, page_size, firmware, first_page):
 def test_page(loader, flash_base, page_size, flash):
     """Tests erasing and writing on an empty page"""
 
-    empty = b"\xff" * page_size
-    pages = [i for i in range(len(flash) // page_size) if flash[i * page_size : (i + 1) * page_size] == empty]
+    pages = [i for i in range(len(flash) // page_size) if is_erased(flash[i * page_size : (i + 1) * page_size])]
     if not pages:
         raise BootloaderError("there is no empty page")
     page = pages[-1]
 
     write_page(loader, flash_base, page, bytes((i * 7 + i // 256) & 0xFF for i in range(page_size)))
-    write_page(loader, flash_base, page, empty)
+    loader.erase(page)
+    if not is_erased(read_page(loader, flash_base + page * page_size, page_size)):
+        raise BootloaderError("can't erase the page")
     print(f"Tested erasing and writing on empty page {page}")
 
 
@@ -318,7 +324,7 @@ def test_bootloader(port, build_path, output, firmware=None, page_test=False):
     _, flash_base, flash_size, page_size, offset, is_usb = DEVICES[name]
 
     flash = read_flash(loader, flash_base, flash_size)
-    if flash[offset : offset + page_size] != b"\xff" * page_size:
+    if not is_erased(flash[offset : offset + page_size]):
         with open(output, "wb") as f:
             f.write(flash)
         print("Saved to " + output)

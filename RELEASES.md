@@ -22,7 +22,7 @@
 * Monochrome displays: The battery icon now shows a lightning bolt while USB is connected.
 * FS2011: Removed **Data mode**. With the USB-to-serial mod, communications are now enabled automatically while USB is connected.
 * FS2011: Added the `START bootloader` command, which allows updating over the serial port (see the developer's manual).
-* FNIRSI GC-01: Added the `START bootloader` command, which allows updating over USB (see the developer's manual).
+* FNIRSI GC-01, FNIRSI GC-03: Added the `START bootloader` command, which allows updating over USB (see the developer's manual).
 * Bosean FS-600, Bosean FS-1000: Fixed the `START bootloader` command, which could not update the firmware.
 * FS2011, Bosean FS-600, Bosean FS-1000: The web installer can update these counters starting with Rad Pro 4.0. Installing 4.0 itself still requires an ST-LINK.
 * FNIRSI GC-01 (CH32): Removed the random generator, including `GET randomData`, to make room for the new features.

@@ -20,6 +20,13 @@
 #define FLASH_INVERT16 0x1cc6
 #define FLASH_INVERT32 0x1cc61cc6
 
+#define FLASH_FAST_PAGE_SIZE 256
+#define FLASH_MODEKEYR (*(__IO uint32_t *)(FLASH_R_BASE + 0x24))
+#define FLASH_SR_WRBSY (1 << 1)
+#define FLASH_CR_FLOCK (1 << 15)
+#define FLASH_CR_FTPG (1 << 16)
+#define FLASH_CR_PGSTRT (1 << 21)
+
 static uint8_t flashBuffer[FLASH_PAGE_SIZE];
 #else
 #define FLASH_INVERT16 0
@@ -123,6 +130,39 @@ static bool finishFlashOperation(void)
     return !flash_has_errors();
 }
 
+#if defined(CH32F2) && defined(LOADER)
+
+// The firmware is written without inverting bits, one fast page at a time, like
+// the manufacturer's bootloader does.
+bool writeFlash(uint32_t address, const uint8_t *data, uint32_t count)
+{
+    if ((address % FLASH_FAST_PAGE_SIZE) || (count != FLASH_FAST_PAGE_SIZE))
+        return false;
+
+    flash_unlock();
+    FLASH_MODEKEYR = FLASH_KEY1;
+    FLASH_MODEKEYR = FLASH_KEY2;
+
+    flash_clear_status();
+    FLASH->CR = FLASH_CR_FTPG;
+
+    for (uint32_t i = 0; i < count; i += 4)
+    {
+        wait_until_bits_clear(FLASH->SR, FLASH_SR_BSY | FLASH_SR_WRBSY);
+        *(__IO uint32_t *)(address + i) = __UNALIGNED_UINT32_READ(data + i);
+    }
+    wait_until_bits_clear(FLASH->SR, FLASH_SR_WRBSY);
+
+    set_bits(FLASH->CR, FLASH_CR_PGSTRT);
+    flash_wait_while_busy();
+
+    FLASH->CR = FLASH_CR_LOCK | FLASH_CR_FLOCK;
+
+    return !flash_has_errors();
+}
+
+#else
+
 bool writeFlash(uint32_t address, const uint8_t *data, uint32_t count)
 {
     // No retries: a failed word is no longer erased, so reprogramming
@@ -146,6 +186,8 @@ bool writeFlash(uint32_t address, const uint8_t *data, uint32_t count)
 
     return true;
 }
+
+#endif
 
 bool eraseFlash(uint32_t address)
 {
