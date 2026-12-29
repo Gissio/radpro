@@ -26,9 +26,6 @@ static const MenuView appsMenuOptions[] = {
 #if defined(APP_CLOUDCHAMBER)
     {STRING_CLOUD_CHAMBER, showCloudChamberView},
 #endif
-#if defined(APP_INTERVALS)
-    {STRING_INTERVALS, showIntervalsView},
-#endif
 #if defined(EMFMETER)
     {STRING_EMF_METER, showEMFMeterView},
 #endif
@@ -37,6 +34,9 @@ static const MenuView appsMenuOptions[] = {
 #endif
 #if defined(APP_CHESS)
     {STRING_GAME, showGameMenu},
+#endif
+#if defined(APP_INTERVALS)
+    {STRING_INTERVALS, showIntervalsView},
 #endif
     {STRING_STATISTICS, showStatisticsView},
     {STRING_SETTINGS, showSettingsMenu},

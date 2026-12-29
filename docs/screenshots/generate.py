@@ -167,8 +167,9 @@ screenshot
     'view-intervals': (SETUP + '''
 usvh 0.2
 press right
-press down
-press down
+press up
+press up
+press up
 press right
 wait 3600
 clock 15:39
@@ -225,11 +226,10 @@ cps 50
 press right
 press down
 press down
-press down
 press right
 press down
 press right
-wait 20
+wait 21
 clock 15:40
 screenshot
 ''', None),

@@ -18,9 +18,6 @@ typedef enum
 #if defined(APP_CLOUDCHAMBER)
     APPS_MENU_CLOUDCHAMBER,
 #endif
-#if defined(APP_INTERVALS)
-    APPS_MENU_INTERVALS,
-#endif
 #if defined(EMFMETER)
     APPS_MENU_EMFMETER,
 #endif
@@ -29,6 +26,9 @@ typedef enum
 #endif
 #if defined(APP_CHESS)
     APPS_MENU_CHESS,
+#endif
+#if defined(APP_INTERVALS)
+    APPS_MENU_INTERVALS,
 #endif
     APPS_MENU_STATISTICS,
     APPS_MENU_SETTINGS,
