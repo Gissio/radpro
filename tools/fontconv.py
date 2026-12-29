@@ -223,9 +223,6 @@ def load_vector_font(path, codepoints, font, pixels, pixel_bitnum):
 #   bits depend on the bits before them. Fonts of 1 bpp have only two levels, so
 #   only the first bit.
 
-# As in mcu-renderer.h
-GLYPH_WIDTH_MAX = 64
-
 GLYPH_LEVELS_MAX = 3
 GLYPH_CONTEXTS = 2 * GLYPH_LEVELS_MAX ** 3
 
@@ -377,8 +374,14 @@ def encode_font(font):
     left, bottom, right, top = boundingbox
     glyphs = [glyph for _, glyph in sorted(font.glyphs.items())]
 
-    if max(glyph.width for glyph in glyphs) > GLYPH_WIDTH_MAX:
-        raise RuntimeError(f'glyphs wider than {GLYPH_WIDTH_MAX} pixels')
+    # The renderer keeps glyph metrics in 8 bits
+    if (not all(-128 <= value <= 127
+                for glyph in glyphs
+                for value in (glyph.left, glyph.bottom)) or
+        not all(0 <= value <= 255
+                for glyph in glyphs
+                for value in (glyph.width, glyph.height, glyph.advance))):
+        raise RuntimeError('glyphs too large')
 
     field_bitnums = [max(values).bit_length()
                      for values in zip(*(get_glyph_fields(glyph, boundingbox)
@@ -584,7 +587,12 @@ def main():
               build_codepoint_set(missing_codepoints))
 
     # Encode and write
-    encoded_font = encode_font(font)
+    try:
+        encoded_font = encode_font(font)
+    except RuntimeError as e:
+        print(f'error: {e}')
+        exit(1)
+
     write_encoded_font(font, encoded_font, args.output_filename,
                        args.extern_filename)
 

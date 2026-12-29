@@ -474,6 +474,47 @@ static MR_NO_INLINE uint32_t mr_get_glyph_bit(mr_glyph_t *glyph,
 // top-left pixels, and whether the top-right pixel is not black
 #define MR_GLYPH_CONTEXTS (MR_GLYPH_LEVELS_MAX * MR_GLYPH_LEVELS_MAX * MR_GLYPH_LEVELS_MAX * 2)
 
+// Levels of a row of pixels, and of a black pixel after the last one
+#if defined(MCURENDERER_GLYPH_WIDTH_MAX)
+
+// One byte per level: smaller and faster code, for glyphs up to this width
+#define MR_GLYPH_LEVELS_SIZE (MCURENDERER_GLYPH_WIDTH_MAX + 1)
+
+static MR_ALWAYS_INLINE uint32_t mr_get_glyph_level(const uint8_t *levels,
+                                                    uint32_t x)
+{
+    return levels[x];
+}
+
+static MR_ALWAYS_INLINE void mr_set_glyph_level(uint8_t *levels,
+                                                uint32_t x,
+                                                uint32_t level)
+{
+    levels[x] = level;
+}
+
+#else
+
+// Four levels per byte: holds glyphs of any width, as widths are 8 bits
+#define MR_GLYPH_LEVELS_SIZE (256 / 4)
+
+static MR_ALWAYS_INLINE uint32_t mr_get_glyph_level(const uint8_t *levels,
+                                                    uint32_t x)
+{
+    return (levels[x / 4] >> (2 * (x % 4))) & 0b11;
+}
+
+static MR_ALWAYS_INLINE void mr_set_glyph_level(uint8_t *levels,
+                                                uint32_t x,
+                                                uint32_t level)
+{
+    uint32_t shift = 2 * (x % 4);
+
+    levels[x / 4] = (levels[x / 4] & ~(0b11 << shift)) | (level << shift);
+}
+
+#endif
+
 typedef struct
 {
     mr_glyph_t *glyph;
@@ -486,7 +527,7 @@ typedef struct
     uint32_t top_left_level;
 
     // Levels of the last row: from x on, those of the row above
-    uint8_t levels[MCURENDERER_GLYPH_WIDTH_MAX + 1];
+    uint8_t levels[MR_GLYPH_LEVELS_SIZE];
 } mr_glyph_decoder_t;
 
 static void mr_init_glyph_decoder(mr_t *mr,
@@ -511,13 +552,13 @@ static uint32_t mr_get_glyph_pixel(mr_glyph_decoder_t *decoder)
     mr_glyph_t *glyph = decoder->glyph;
     uint32_t pixel_white = decoder->pixel_white;
     uint32_t level_num = decoder->level_num;
-    uint8_t *top_levels = &decoder->levels[decoder->x];
-    uint32_t top_level = top_levels[0];
+    int32_t x = decoder->x;
+    uint32_t top_level = mr_get_glyph_level(decoder->levels, x);
 
     uint32_t context = decoder->left_level;
     context = context * level_num + top_level;
     context = context * level_num + decoder->top_left_level;
-    context = context * 2 + (top_levels[1] != 0);
+    context = context * 2 + (mr_get_glyph_level(decoder->levels, x + 1) != 0);
 
     // The level is that of the left pixel, or one of the next ones, cyclically
     const uint8_t *probabilities = glyph->probabilities;
@@ -543,7 +584,7 @@ static uint32_t mr_get_glyph_pixel(mr_glyph_decoder_t *decoder)
         value &= pixel_white;
     }
 
-    top_levels[0] = level;
+    mr_set_glyph_level(decoder->levels, x, level);
     decoder->left_level = level;
     decoder->top_left_level = top_level;
 

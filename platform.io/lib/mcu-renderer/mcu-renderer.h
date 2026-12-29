@@ -108,11 +108,6 @@ void mr_draw_rectangle_framebuffer_color(mr_t *mr,
 
 // Text
 
-// Largest width of a glyph, in pixels
-#if !defined(MCURENDERER_GLYPH_WIDTH_MAX)
-#define MCURENDERER_GLYPH_WIDTH_MAX 64
-#endif
-
 typedef struct
 {
     // Arithmetic decoder
