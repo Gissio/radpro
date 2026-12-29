@@ -70,8 +70,6 @@ static struct
     bool previousUSBPowered;
 } power;
 
-static void powerOffWithBatteryIndicator(bool batteryIndicator);
-
 #if defined(BATTERY_REMOVABLE)
 static const Menu powerBatteryTypeMenu;
 #endif
@@ -255,7 +253,7 @@ static void onPowerOffViewEvent(ViewEvent event)
     }
 }
 
-static void powerOffWithBatteryIndicator(bool batteryIndicator)
+void powerOffWithBatteryIndicator(bool batteryIndicator)
 {
 #if defined(APP_CHESS)
     stopGameSearch();

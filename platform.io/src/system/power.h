@@ -35,6 +35,7 @@ void clearResetFlags(void);
 void boot(void);
 void powerOn(void);
 void powerOff(void);
+void powerOffWithBatteryIndicator(bool batteryIndicator);
 bool isPoweredOn(void);
 
 void updatePowerState(void);

@@ -595,12 +595,12 @@ static void processCommTransmitReady(void)
     case TRANSMIT_BOOTLOADER:
         sleep(START_BOOTLOADER_TIME_MS);
 
-        powerOff();
-
 #if defined(BOOTLOADER_RAM)
-        // Stay on, even if USB does not power the device or is disconnected
-        // during an update
-        setPowerEnabled(true);
+        // The battery indicator keeps the power enabled: USB may not power the
+        // device by itself, or may be disconnected during an update
+        powerOffWithBatteryIndicator(true);
+#else
+        powerOff();
 #endif
 
         // Shown until the bootloader ends: the display keeps its contents
