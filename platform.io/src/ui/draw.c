@@ -521,7 +521,12 @@ void setupBatteryIcon(char *text)
     ColorIndex colorIndex;
     uint8_t level = getBatteryLevel();
 
+    // Without colors, the charging icons show that USB is connected
+#if defined(DISPLAY_MONOCHROME)
+    if (isUSBPowered())
+#else
     if (isBatteryCharging())
+#endif
     {
         colorIndex = COLOR_RUNNING;
         level = chargingIcons[level];
