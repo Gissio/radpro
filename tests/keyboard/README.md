@@ -1,6 +1,6 @@
 # Keyboard check
 
-Checks what the keys of each model do, and the number of tracks of the Cloud chamber. Run it after any change to the keyboard, the lock mode, the app list or the menus.
+Checks what the keys of each model do, the display sleep and the number of tracks of the Cloud chamber. Run it after any change to the keyboard, the lock mode, the app list or the menus.
 
 ```sh
 python check.py                  # about 15 s
@@ -26,6 +26,7 @@ Requires `gcc`, `nm` and Pillow. On Windows, run it from PowerShell or the MSYS2
 2. **Apps:** in History, Cloud chamber, Intervals and Statistics, Select does nothing and Back goes back. Also starts Intervals over.
 3. **Lock mode**, with and without an alert: the display off key works, other keys only turn on the display, and nothing powers it off.
 4. **Cloud chamber:** one track per pulse up to a sensitivity of 600 cpm/µSv/h, and as many as with 600 above it.
+5. **Display sleep:** the display stays on in the Cloud chamber, and turns off in the other screens and in lock mode.
 
 If you change the keys on purpose, change `KEY_MAPS` in `check.py` the same way.
 

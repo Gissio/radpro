@@ -12,6 +12,8 @@ state of the firmware:
             other keys only turn on the display, and nothing powers it off.
   4. cloud  The Cloud chamber draws one track per pulse up to a sensitivity of
             600 cpm/uSv/h, and as many as with 600 above it.
+  5. sleep  The display stays on in the Cloud chamber, and turns off in other
+            screens and in lock mode.
 
 Usage: python check.py [key map ...]
 Needs gcc and nm on the PATH (on Windows, for example MSYS2 UCRT64; run it from
@@ -362,6 +364,38 @@ def check_cloud(name, program, index, rate):
     return []
 
 
+def check_sleep(name, program):
+    check = Check(name, program)
+    # 30 seconds
+    check.add('set displaySleep 1')
+    expected = {}
+
+    def wait(label, seconds, display):
+        check.add('wait %d' % seconds)
+        check.state(label)
+        expected[label] = display
+
+    wait('home', 32, '0')
+    check.press('next tab')  # Turns on the display
+    check.open_app(APPS['Cloud chamber'][0])
+    wait('Cloud chamber', 1000, '1')
+    check.press('lock')
+    wait('lock', 1, '0')
+    check.press('next tab')
+    wait('locked, after a key', 5, '1')
+    wait('locked', 10, '0')
+    check.press('next tab')
+    check.press('lock')
+    wait('unlocked', 1000, '1')
+    check.press('back')
+    wait('app list', 20, '1')
+    wait('app list, later', 12, '0')
+    states = check.run()
+
+    return ['%s: display is %s' % (label, states[label]['display'])
+            for label in expected if states[label]['display'] != expected[label]]
+
+
 def main():
     names = sys.argv[1:] or list(KEY_MAPS)
     unknown = [name for name in names if name not in KEY_MAPS]
@@ -377,6 +411,7 @@ def main():
             checks += [(check_home, name, action) for action in HOME_CHANGES]
             checks += [(check_app, name, app) for app in APPS]
             checks += [(check_lock, name, screen, alert) for screen in LOCKED_SCREENS for alert in (False, True)]
+            checks.append((check_sleep, name))
         checks += [(check_cloud, names[0], index, rate) for index in (122, 241) for rate in (1.2, 10)]
 
         futures = [(check, executor.submit(check[0], check[1], programs[check[1]], *check[2:]))

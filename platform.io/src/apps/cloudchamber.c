@@ -128,6 +128,11 @@ static void onCloudChamberViewEvent(ViewEvent event)
     }
 }
 
+bool isCloudChamberViewShown(void)
+{
+    return isViewShown(onCloudChamberViewEvent);
+}
+
 void showCloudChamberView(void)
 {
     // Start without tracks

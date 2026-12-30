@@ -10,6 +10,10 @@
 #if !defined(CLOUDCHAMBER_H)
 #define CLOUDCHAMBER_H
 
+#include <stdbool.h>
+
 void showCloudChamberView(void);
+
+bool isCloudChamberViewShown(void);
 
 #endif

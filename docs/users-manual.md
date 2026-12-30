@@ -122,6 +122,7 @@ The **Cloud chamber** app imitates its look:
 
 * Each track is a real pulse from the Geiger tube, drawn in the second it was detected (up to 200 per second)
 * More tracks mean more radiation
+* The display stays on while you watch, whatever the display sleep setting (except **Always off**)
 * The position, direction and thickness of the tracks are decorative: a Geiger tube cannot tell where a particle came from or what kind it was
 
 ### 2.5 Lock Mode
